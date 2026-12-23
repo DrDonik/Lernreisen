@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waldreise</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Waldreise">
+<meta name="description" content="Waldreise: interaktive Lernreise zum Thema Wald für Kinder der 2. Klasse. Ein Waldkauz führt mit vorgelesenen Texten durch acht Stationen: Stockwerke des Waldes, Teile des Baumes, Jahreszeiten und Jahresringe, Laubbäume mit Blättern und Früchten, Tiergruppen, Waldregeln sowie Rotfuchs und Waldkauz. Aquarell-Illustrationen, Tippspiele, Quiz und eine gemischte Schlussprüfung mit Eicheln als Belohnung.">
+<style>
+/* Schriften lokal eingebettet (SIL Open Font License), kein Abruf bei Google */
+@font-face{font-family:'Andika';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/andika-400.woff2) format('woff2')}
+@font-face{font-family:'Andika';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/andika-700.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/fredoka.woff2) format('woff2')}
+</style>
+<style>
+:root{color-scheme:light;--bg:#1d3a2a;--bg2:#264b36;--paper:#fbf7ee;--ink:#2b2a22;--soft:#6b6656;--acc:#e07a2f;--moss:#7aa340;--ok:#4f9a3a;--bad:#c4472f;--line:#e6dfcc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+img{display:block;max-width:100%}
+h1,h2,h3{font-family:Fredoka,Andika,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--bg);color:var(--paper)}
+.top h1{font-size:22px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:99px;padding:6px 14px 6px 8px;font-weight:700;min-height:44px}
+.icon-btn{width:44px;height:44px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;color:var(--paper)}
+.icon-btn svg{width:24px;height:24px}
+main{max-width:1100px;margin:0 auto;padding:0 14px 150px}@media (max-width:600px){main{padding-bottom:230px}}
+.view{display:none}.view.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+/* home */
+.hero{position:relative;border-radius:22px;overflow:hidden;margin-top:6px}
+.hero img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.hero .hot{position:absolute;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-start;justify-content:center}
+.hero .hot span{background:var(--paper);color:var(--bg);font-weight:700;font-size:14px;padding:3px 10px;border-radius:12px;box-shadow:0 2px 6px #0005;white-space:nowrap}
+@media (max-width:600px){.hero .hot span{font-size:11px;padding:2px 7px}}
+.ctarow{display:flex;justify-content:center;margin:12px 0 4px}.ctarow .cta{white-space:nowrap}
+.hero .hid{position:absolute;width:var(--w);height:var(--h);min-width:40px;min-height:40px;transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;border-radius:50%;z-index:2}
+.hero .hid.wig{animation:wig .5s}
+@keyframes wig{30%{transform:translate(-50%,-50%) scale(1.25)}}
+.big{background:var(--acc);color:#fff;font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;padding:14px 30px;border-radius:99px;box-shadow:0 6px 0 #a9561c;min-height:56px;display:inline-flex;align-items:center;gap:10px}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 #a9561c}
+.big.green{background:var(--moss);box-shadow:0 6px 0 #4e6f24}
+.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.cta.pulse{animation:pulse2 1.6s infinite}
+@keyframes pulse2{50%{transform:scale(1.06)}}
+.trail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+.st{background:var(--paper);border-radius:18px;overflow:hidden;text-align:left;position:relative;box-shadow:0 5px 0 #0f2418;transition:transform .15s}
+.st:hover{transform:translateY(-3px)}
+.st img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.st span{display:block;padding:8px 12px 12px;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;line-height:1.1}
+.st b{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;background:var(--bg);color:#fff;display:grid;place-items:center;font-family:Fredoka;font-size:18px}
+.st.done b{background:var(--ok)}
+.st.done::after{content:"";position:absolute;top:6px;right:6px;width:40px;height:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%234f9a3a'/%3E%3Cpath d='M11 21l6 6 12-14' stroke='white' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.st.final{grid-column:1/-1;display:flex;align-items:center;background:var(--acc);color:#fff}
+.st.final img{width:38%;max-width:240px;aspect-ratio:4/3}
+.st.final span{font-size:24px;padding:14px 18px}
+.st.bonus{background:#5b7f3a}.st.locked{filter:grayscale(.8);opacity:.6}.st small{font-size:15px;font-weight:400}
+.bhead{margin:18px 0 8px;font-size:20px}
+/* Grossansicht beim Antippen einer Lernkarte */
+.detail{margin:12px auto 4px;max-width:620px;background:#fff;border-radius:18px;padding:10px;box-shadow:0 0 0 3px var(--moss);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;animation:pop .25s}
+.detail img{width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#fbf8f0}
+.detail p{grid-column:1/-1;margin:2px 4px 4px;font-size:18px;text-align:center}
+@keyframes pop{from{transform:scale(.96);opacity:.4}}
+.note{color:#cfe0c8;font-size:14px;margin:22px 4px 0;line-height:1.5}
+.note a{color:#fff}
+details.note summary{cursor:pointer;font-weight:700;color:#fff;min-height:44px;display:flex;align-items:center}
+details.note ul{padding-left:20px;margin:6px 0}
+/* station */
+.stage{background:var(--paper);border-radius:22px;padding:16px;margin-top:6px;box-shadow:0 6px 0 #0f2418}
+.stage h2{font-size:30px;margin:2px 0 12px;display:flex;align-items:center;gap:10px}
+.steps{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.steps i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+.steps i.y{background:var(--moss)}.steps i.n{background:#e9b9a6}
+.cap{font-size:15px;color:var(--soft);margin:8px 2px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin-top:14px}
+/* scene with hotspots / bands */
+.scene{position:relative;margin:0 auto;max-width:520px;border-radius:16px;overflow:hidden;user-select:none}
+.scene img{width:100%}
+.band{position:absolute;left:0;right:0;border:0;background:transparent;transition:background .2s}
+.band:hover{background:rgba(255,255,255,.12)}
+.band.hl{background:rgba(255,230,120,.28);box-shadow:inset 0 0 0 4px #ffd23f}
+.band.good{background:rgba(79,154,58,.35)}.band.bad{background:rgba(196,71,47,.35)}
+.band em{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--paper);border-radius:10px;padding:3px 10px;font-style:normal;font-weight:700;font-size:16px;box-shadow:0 2px 6px #0004;opacity:0;transition:opacity .3s}
+.band.seen em{opacity:.95}
+.dot{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.75);border:4px solid var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 2px 8px #0005;animation:pulse 1.8s infinite}
+.dot.sm{width:32px;height:32px;margin:-16px 0 0 -16px;border-width:3px}
+.dot.seen{border-color:var(--ok);animation:none}
+.dot.good{background:var(--ok);border-color:#fff}.dot.bad{background:var(--bad);border-color:#fff}
+.dot em{position:absolute;top:44px;white-space:nowrap;background:var(--paper);padding:2px 8px;border-radius:8px;font-style:normal;font-size:15px;box-shadow:0 2px 6px #0004}
+/* cards & choices */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
+.card{background:#fff;border-radius:16px;padding:8px;box-shadow:0 3px 0 var(--line),0 0 0 2px var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:700;transition:transform .15s,box-shadow .15s;position:relative}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px}
+.card.wide img{aspect-ratio:4/3;object-fit:cover}
+.card:hover{transform:translateY(-2px)}
+.card.seen{box-shadow:0 3px 0 var(--line),0 0 0 3px var(--moss)}
+.card.good{box-shadow:0 0 0 5px var(--ok);background:#eaf6e4}
+.card.bad{box-shadow:0 0 0 5px var(--bad);background:#fbe9e4;animation:shake .4s}
+.card.reading{box-shadow:0 0 0 5px #ffd23f}
+.cards.list{grid-template-columns:1fr}
+.cards.even{grid-template-columns:repeat(auto-fit,minmax(140px,160px));justify-content:center}
+.card.txt{padding:14px;font-size:19px;font-weight:400;flex-direction:row;text-align:left;justify-content:flex-start}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.q{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0 6px}
+.q .pic{width:min(260px,60vw);border-radius:16px;background:#fff;padding:6px;box-shadow:0 0 0 2px var(--line)}
+.q .pic.wide{width:min(380px,86vw)}
+.qtext{font-size:22px;font-weight:700;text-align:center;margin:6px 0}
+.say{width:44px;height:44px;flex:none;border-radius:50%;background:var(--bg);color:#fff;display:grid;place-items:center}
+.say svg{width:22px;height:22px}
+.houses{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.house{padding:12px 8px;font-size:18px}
+.house svg{width:70px;height:56px}
+.tf{display:flex;gap:18px;justify-content:center;margin-top:16px}
+.tf button{width:120px;height:110px;border-radius:22px;background:#fff;box-shadow:0 0 0 3px var(--line),0 4px 0 var(--line);display:grid;place-items:center;font-weight:700}
+.tf button svg{width:56px;height:56px}
+.tf .good{box-shadow:0 0 0 6px var(--ok)}.tf .bad{box-shadow:0 0 0 6px var(--bad);animation:shake .4s}
+.tower{display:flex;flex-direction:column-reverse;gap:4px;max-width:340px;margin:10px auto}
+.tower div{border-radius:10px;padding:8px 12px;color:#fff;font-weight:700;text-align:center;animation:fade .4s}
+.fl-wurzel{background:#6d4a2f}.fl-boden{background:#8a6a3b}.fl-kraut{background:#7aa340}.fl-strauch{background:#4f8a3a}.fl-baum{background:#2f6a3a}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.opt{background:#fff;border-radius:14px;padding:12px 18px;font-weight:700;font-size:20px;box-shadow:0 0 0 3px var(--line),0 4px 0 var(--line);min-height:52px}
+.opt.good{box-shadow:0 0 0 5px var(--ok);background:#eaf6e4}.opt.bad{box-shadow:0 0 0 5px var(--bad);animation:shake .4s}.opt.used{opacity:.35;pointer-events:none}
+.next{margin-top:16px;text-align:center}
+/* seasons + rings */
+.seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.seasons button{background:#fff;border-radius:14px;padding:6px;box-shadow:0 0 0 2px var(--line);font-weight:700}
+.seasons button.on{box-shadow:0 0 0 4px var(--acc)}
+.seasons svg{width:100%;height:auto}
+.bigtree{max-width:340px;margin:0 auto}
+.bigtree svg{width:100%;height:auto}
+.leaf-fall{animation:fall 3.2s linear infinite}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(-30px,170px) rotate(260deg);opacity:0}}
+.rings{max-width:330px;margin:0 auto;touch-action:manipulation}
+.rings svg{width:100%;height:auto}
+.rings .ring{cursor:pointer}
+.count{font-family:Fredoka;font-size:44px;text-align:center;color:var(--acc);min-height:52px}
+/* fox/owl */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.duo .head{border-radius:16px;overflow:hidden;position:relative}
+.duo .head img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.duo .head h3{position:absolute;left:10px;bottom:10px;background:var(--paper);padding:6px 12px;border-radius:10px;font-size:22px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,170px));justify-content:center;gap:12px;margin-top:12px}
+@media (max-width:560px){.facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.facts button{background:#fff;border-radius:12px;padding:4px;box-shadow:0 0 0 2px var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:700}
+.facts button img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.facts button.seen{box-shadow:0 0 0 3px var(--moss)}
+/* guide */
+.guide{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;display:flex;align-items:flex-end;gap:10px;max-width:1100px;margin:0 auto;pointer-events:none}
+.guide .av{width:86px;height:86px;border-radius:50%;overflow:hidden;flex:none;border:4px solid var(--paper);box-shadow:0 4px 12px #0007;background:var(--paper);pointer-events:auto}
+.guide .av img{width:100%;height:100%;object-fit:cover;transform:scale(1.35) translateY(8%)}
+.guide.talk .av{animation:talk .5s infinite alternate}
+@keyframes talk{to{transform:rotate(-4deg) scale(1.04)}}
+.bubble{background:var(--paper);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:15px;line-height:1.35;box-shadow:0 4px 12px #0006;max-width:640px;min-width:0;display:flex;gap:10px;align-items:flex-start;pointer-events:auto;max-height:min(45vh,260px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.bubble:empty{display:none}
+.bubble p{margin:0;flex:1}
+.fly{position:fixed;z-index:50;width:44px;height:44px;pointer-events:none;transition:all .8s cubic-bezier(.5,-0.4,.6,1)}
+.end{text-align:center}
+.end .acorns{font-family:Fredoka;font-size:56px;color:var(--acc)}
+.badge{width:200px;margin:10px auto}
+.confetti{position:fixed;top:-20px;width:14px;height:22px;z-index:60;pointer-events:none;animation:drop 2.6s linear forwards}
+@keyframes drop{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-width:600px){.dot{width:40px;height:40px;margin:-20px 0 0 -20px}.big{font-size:21px;padding:12px 22px}.top h1{font-size:18px}.stage{padding:12px}.stage h2{font-size:24px}.guide .av{width:56px;height:56px}.bubble{font-size:14px;padding:8px 10px;gap:6px}.bubble .say{flex:none}.st.final{flex-direction:column}.st.final img{width:100%;max-width:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn" id="homeBtn" aria-label="Zur Waldkarte"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></button>
+  <h1>Waldreise mit Kauzi</h1>
+  <div class="pill" aria-label="Gesammelte Eicheln"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><use href="#acorn"/></svg><span id="acornCount">0</span></div>
+  <button class="icon-btn" id="muteBtn" aria-label="Ton aus"><svg viewBox="0 0 24 24" fill="currentColor" id="muteIcon"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8a5 5 0 010 8M18.5 5.5a8.5 8.5 0 010 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="acorn" viewBox="0 0 40 40"><path d="M10 17c0 10 4 18 10 20 6-2 10-10 10-20z" fill="#c98a3e"/><path d="M14 19c1 7 3 12 6 15" stroke="#e7b06a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M6 17c0-6 6-10 14-10s14 4 14 10z" fill="#7a5230"/><path d="M9 14h22M8 17h24" stroke="#5e3d22" stroke-width="1.5"/><path d="M20 7c0-3 1-5 3-6" stroke="#5e3d22" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 010 8" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+<main>
+  <section class="view on" id="v-home">
+    <div class="hero">
+      <img src="img/cover.webp" alt="Ein sonniger Wald mit einem Weg, einem Fuchs und einem Waldkauz auf einem Ast">
+      <button class="hot" id="hotFuchs" style="left:16%;top:34%;width:22%;height:62%" aria-label="Extra: Die Sinne vom Fuchs"><span>Fuchs-Extra</span></button>
+      <button class="hot" id="hotKauz" style="left:68%;top:20%;width:24%;height:60%" aria-label="Extra: Eulen in der Schweiz"><span>Eulen-Extra</span></button>
+      <button class="hid" data-snd="specht" style="left:6.5%;top:28%;--w:6%;--h:17%" aria-label="Verstecktes Tier"></button>
+      <button class="hid" data-snd="eichhoernchen" style="left:17.5%;top:13%;--w:7%;--h:11%" aria-label="Verstecktes Tier"></button>
+      <button class="hid" data-snd="meise" style="left:77.5%;top:16%;--w:6.5%;--h:8%" aria-label="Verstecktes Tier"></button>
+      <button class="hid" data-snd="reh" style="left:39.5%;top:45.5%;--w:5%;--h:12%" aria-label="Verstecktes Tier"></button>
+      <button class="hid" data-snd="hirsch" style="left:83.5%;top:35%;--w:6%;--h:16%" aria-label="Verstecktes Tier"></button>
+      <button class="hid" data-snd="wildschwein" style="left:63.5%;top:56.5%;--w:11%;--h:11%" aria-label="Verstecktes Tier"></button>
+      <button class="hid" data-snd="frosch" style="left:47.5%;top:94.5%;--w:6%;--h:8%" aria-label="Verstecktes Tier"></button>
+      <button class="hid" data-snd="biene" style="left:8.8%;top:71.5%;--w:4.5%;--h:7%" aria-label="Verstecktes Tier"></button>
+      <button class="hid" data-snd="kroete" style="left:18%;top:92%;--w:6%;--h:7.5%" aria-label="Verstecktes Tier"></button>
+    </div>
+    <div class="ctarow"><button class="big cta pulse" id="startBtn"><svg width="26" height="26" viewBox="0 0 24 24"><use href="#spk"/></svg> Los geht's!</button></div>
+    <div class="trail" id="trail"></div>
+    <details class="note"><summary>Für Eltern: Hinweise, Aufbau und Quellen</summary>
+    <p>Alle Texte werden vorgelesen (Ton einschalten). Die Lernreise folgt den Lernzielen aus dem Schulmäppchen. Eicheln gibt es für Antworten, die beim ersten Versuch stimmen. Der Fortschritt (Eicheln, erledigte Stationen, bester Versuch) wird nur im Browser dieses Geräts gespeichert. Antworten und Ergebnisse werden an keinen Server übertragen. Geladen wird nur die Seite selbst mit Bildern, Tönen und Schriften von GitHub Pages. Am meisten bringt es, die Schlussprüfung an mehreren Tagen zu wiederholen. Die Schlussprüfung stellt zu jedem der sieben Lernziele zwei Fragen, also 14. Jahreszeiten und Jahresringe stehen nicht in den Lernzielen und kommen darum nur in Station 3 vor. Die Bonusstation (Funktionen und Gefährdung des Waldes) stammt aus dem Mäppchen, gehört aber nicht zu den Lernzielen. Sie öffnet sich nach der ersten Waldprüfung. Im Startbild führen Fuchs und Kauz zu zwei Extras (Sinne vom Fuchs, Eulen in der Schweiz), auch sie sind kein Prüfungsstoff. Im Startbild sind ausserdem neun Tiere versteckt (Buntspecht, Eichhörnchen, Kohlmeise, Reh, Rothirsch, Wildschwein, Grasfrosch, Erdkröte, Biene). Wer sie antippt, hört ihren echten Laut.</p>
+    <ul>
+    <li>Gesprochen statt gelesen, Bild und Ton zusammen (Modalitäts- und Multimediaprinzip): <a href="https://doi.org/10.1111/jcal.12197">Mayer 2017</a>, <a href="https://doi.org/10.1037/0022-0663.91.2.358">Moreno &amp; Mayer 1999</a>.</li>
+    <li>Kleine Schritte, das Kind bestimmt das Tempo; keine Hintergrundmusik, damit nicht zu viel gleichzeitig passiert: <a href="https://doi.org/10.1016/j.learninstruc.2023.101749">Li &amp; Bus 2023</a>.</li>
+    <li>Erst entdecken, dann aus dem Gedächtnis abrufen, mit sofortiger Rückmeldung und richtiger Lösung: <a href="https://doi.org/10.1037/bul0000309">Yang et al. 2021</a>, <a href="https://doi.org/10.3389/fpsyg.2016.00350">Karpicke et al. 2016</a>, <a href="https://doi.org/10.1007/s10648-021-09595-9">Agarwal et al. 2021</a>.</li>
+    <li>Gemischte Schlussprüfung (Interleaving) und Wiederholen an mehreren Tagen: <a href="https://doi.org/10.1007/s10648-026-10225-5">Ruitenburg et al. 2026</a>.</li>
+    <li>Spielelemente nur sparsam (Eicheln, Begleitfigur), weil sie bei Primarschulkindern die Motivation nur wenig steigern: <a href="https://doi.org/10.1002/pits.70056">Kurnaz &amp; Koçtürk 2025</a>, <a href="https://doi.org/10.1007/s10648-019-09498-w">Sailer &amp; Homner 2019</a>.</li>
+    </ul>
+    <p>Bilder und Stimme wurden mit KI erzeugt. Die Tiergeräusche sind echte Aufnahmen von Wikimedia Commons und xeno-canto, gekürzt: Waldkauz von Jugrü, <a href="https://commons.wikimedia.org/wiki/File:Waldkauz.ogg">Quelle</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; Buntspecht von Lawrence, British Library (W1CDR0001405 BD15), <a href="https://commons.wikimedia.org/wiki/File:Great_Spotted_Woodpecker_(Picoides_major)_(W1CDR0001405_BD15).ogg">Quelle</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; Biene von Spanac (Free Sounds Library), <a href="https://commons.wikimedia.org/wiki/File:Bee_buzzing_sound_(animal_noises).opus">Quelle</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; Grasfrosch von Rabe19, <a href="https://commons.wikimedia.org/wiki/File:Grasfrosch_Paarungsrufe.OGG">Quelle</a>, gemeinfrei; Erdkröte von Rabe19, <a href="https://commons.wikimedia.org/wiki/File:Erdkr%C3%B6te_Paarungsruf.OGG">Quelle</a>, gemeinfrei, gekürzt und tiefes Rauschen herausgefiltert; Fuchs von Jugrü, <a href="https://commons.wikimedia.org/wiki/File:Bellender_Fuchs.ogg">Quelle</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; Rothirsch von Alexander Kürthy (SanoAK), <a href="https://commons.wikimedia.org/wiki/File:DM550106_CervusElaphus_Slovakia_hill_Volovec.ogg">Quelle</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; Kohlmeise von Oona Räisänen (Mysid), <a href="https://commons.wikimedia.org/wiki/File:Parus_major.ogg">Quelle</a>, gemeinfrei; Eichhörnchen von Lennart Jeppsson, <a href="https://xeno-canto.org/1190601">xeno-canto XC1190601</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, gekürzt und Vogelstimmen herausgefiltert, nur für nicht kommerzielle Nutzung; Reh von Morgan Demus, <a href="https://xeno-canto.org/1156831">xeno-canto XC1156831</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, gekürzt, nur für nicht kommerzielle Nutzung. Wildschwein von Stanislas Wroza, <a href="https://xeno-canto.org/790812">xeno-canto XC790812</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, gekürzt, nur für nicht kommerzielle Nutzung. Die Fakten zu Rotfuchs und Waldkauz stammen aus den Steckbriefen der Schule. Die Bäume in Station 4 stammen von den Baumarten-Blättern der Schule (Laubbäume: Buche, Eiche, Ahorn, Hasel, Linde; Nadelbäume als Zusatz: Tanne, Fichte, Eibe). Die Rosskastanie ist ein Zusatz ohne Prüfungsfrage. Höhen und Alter sind mit Steckbriefen der Schutzgemeinschaft Deutscher Wald und waldwissen.net abgeglichen. Wo die Angaben auseinandergehen (Buche, Ahorn, Linde), sagt Kauzi «mehrere» oder «viele hundert Jahre».</p>
+    <p>Waldreise von DrDonik, lizenziert unter <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Die Tiergeräusche behalten ihre eigenen, oben genannten Lizenzen.</p>
+    </details>
+  </section>
+  <section class="view" id="v-station"><div class="stage" id="stage"></div></section>
+</main>
+<div class="guide" id="guide">
+  <div class="av"><img src="img/a_waldkauz.webp" alt="Kauzi, der Waldkauz"></div>
+  <div class="bubble" id="bubble"></div>
+</div>
+<script>
+{
+const CLIPS = {"intro": "Hallo! Ich bin Kauzi, der Waldkauz. Ich wohne hier im Wald. Komm mit, ich zeige dir meinen Wald! Auf dem Waldweg gibt es acht Stationen. Bei jeder Station kannst du Eicheln sammeln.", "map": "Tippe auf eine Station. Du kannst vorne anfangen oder dort, wo du Lust hast.", "again": "Komm morgen wieder und mach die grosse Waldprüfung nochmals. So bleibt alles gut im Kopf.", "learn_done": "Zeig mir, was du kannst!", "ok1": "Super!", "ok2": "Genau richtig!", "ok3": "Bravo!", "ok4": "Toll gemacht!", "ok5": "Ja, stimmt!", "no1": "Hmm, nicht ganz. Probier es nochmals!", "no2": "Fast! Schau noch einmal genau hin.", "show": "Schau, das ist die richtige Antwort.", "st_done": "Station geschafft! Super gemacht. Weiter geht es auf dem Waldweg.", "s1_intro": "Der Wald ist wie ein Hochhaus mit fünf Stockwerken. Tippe auf ein Stockwerk und hör gut zu!", "s1_wurzel": "Ganz unten, unter der Erde, ist der Keller: die Wurzelschicht. Hier haben alle Waldpflanzen ihre Wurzeln. Hier wohnen Regenwürmer und Tausendfüsser. Mäuse und Füchse graben hier ihre Tunnel und Baue.", "s1_boden": "Darüber ist die Bodenschicht. Hier stehen deine Füsse, wenn du im Wald bist. Es gibt Moos, Pilze und alte Blätter. Hier leben Insekten, Spinnen und Schnecken. Auch die Maus und der Igel.", "s1_kraut": "Der erste Stock ist die Krautschicht. Sie ist etwa einen Meter hoch. Hier wachsen Gräser, Farne und Blumen. Hier fliegen Schmetterlinge und Bienen, und Käfer krabbeln herum. Auch den Fuchs kann man hier antreffen.", "s1_strauch": "Der zweite Stock ist die Strauchschicht. Sie ist etwa fünf Meter hoch. Hier wachsen Haselnuss, Himbeeren, Brombeeren und Holunder. Hier leben das Reh, das Wildschwein und kleine Vögel.", "s1_baum": "Ganz oben ist das Dach des Waldes: die Baumschicht. Hier sind die Kronen der Bäume. Die höchsten Bäume sind über vierzig Meter hoch. Vögel und Eichhörnchen bauen hier ihre Nester. Fledermäuse, Eulen und Spechte wohnen in Höhlen im Stamm.", "n_wurzel": "Wurzelschicht", "n_boden": "Bodenschicht", "n_kraut": "Krautschicht", "n_strauch": "Strauchschicht", "n_baum": "Baumschicht", "q_order": "Bau das Wald-Hochhaus! Fang ganz unten an. Welches Stockwerk kommt zuerst?", "q_order_next": "Und welches Stockwerk kommt jetzt?", "order_done": "Das Hochhaus steht! Von unten nach oben: Wurzelschicht, Bodenschicht, Krautschicht, Strauchschicht, Baumschicht.", "q_floor": "Wo wohnt dieses Tier? Tippe auf sein Stockwerk.", "s2_intro": "Ein Baum hat viele Teile. Tippe auf den Baum und finde alle sieben!", "t_krone": "Die Krone. Sie besteht aus Ästen, Zweigen und Blättern. Sie fängt das Sonnenlicht ein.", "t_stamm": "Der Stamm. Er trägt die ganze Krone. Er leitet Wasser und Nährstoffe von den Wurzeln nach oben.", "t_wurzel": "Die Wurzel. Sie hält den Baum fest im Boden. Sie saugt Wasser und Nährstoffe aus der Erde.", "t_ast": "Der Ast. Er wächst vom Stamm weg und trägt die kleineren Zweige.", "t_zweig": "Der Zweig. Er ist ein dünner Teil vom Ast. An ihm wachsen die Blätter.", "t_blatt": "Das Blatt. Es sammelt Sonnenlicht und macht daraus Nahrung für den Baum. Und es gibt Sauerstoff ab, den wir zum Atmen brauchen.", "t_rinde": "Die Rinde. Sie schützt den Baum wie eine Haut. So kommen Krankheiten und Schädlinge nicht hinein.", "q_krone": "Wo ist die Krone?", "q_stamm": "Wo ist der Stamm?", "q_wurzel": "Wo ist die Wurzel?", "q_ast": "Wo ist ein Ast?", "q_zweig": "Wo ist ein Zweig?", "q_blatt": "Wo ist ein Blatt?", "q_rinde": "Wo ist die Rinde?", "q_part_job": "Welcher Teil vom Baum macht das? Hör zu und tippe auf den richtigen Teil.", "j_krone": "Ich fange mit Ästen, Zweigen und Blättern das Sonnenlicht ein.", "j_stamm": "Ich trage die ganze Krone und leite das Wasser nach oben.", "j_wurzel": "Ich halte den Baum fest im Boden und sauge Wasser aus der Erde.", "j_rinde": "Ich schütze den Baum wie eine Haut.", "j_blatt": "Ich mache aus Sonnenlicht Nahrung und gebe Sauerstoff ab.", "s3_intro": "Ein Laubbaum verändert sich im Lauf des Jahres. Tippe auf eine Jahreszeit.", "j_fruehling": "Im Frühling bekommt der Baum wieder mehr Sonne und Wasser. Neue, hellgrüne Blätter wachsen.", "j_sommer": "Im Sommer ist der Baum dicht und grün. Er wächst schnell.", "j_herbst": "Im Herbst werden die Blätter gelb, rot und braun und fallen ab. Vorher holt der Baum das wertvolle Blattgrün aus den Blättern zurück.", "j_winter": "Im Winter ist der Baum kahl. Der Boden ist gefroren, und der Baum bekommt kein Wasser. Ohne Blätter trocknet er nicht aus. Und auf kahlen Ästen bleibt weniger schwerer Schnee liegen. So brechen sie nicht so leicht ab.", "q_why_fall": "Warum verliert der Baum im Herbst seine Blätter? Tippe auf die richtige Antwort.", "a_fall1": "Im Winter bekommt der Baum kein Wasser. Ohne Blätter trocknet er nicht aus.", "a_fall2": "Der Wind ist im Herbst so stark.", "a_fall3": "Die Tiere fressen alle Blätter weg.", "q_season": "Welche Jahreszeit ist das?", "w_fruehling": "Frühling", "w_sommer": "Sommer", "w_herbst": "Herbst", "w_winter": "Winter", "r_intro": "Schau dir diesen Baumstamm an. Siehst du die Ringe? Jedes Jahr wächst ein neuer Ring dazu. Das sind die Jahresringe. Wenn du sie zählst, weisst du, wie alt der Baum ist. In einem Jahr mit viel Regen wird der Ring dick, in einem trockenen Jahr dünn.", "r_count": "Tippe jeden Ring an und zähle mit. Wie alt ist dieser Baum?", "r_wrong": "Zähl nochmals ganz langsam, von innen nach aussen.", "y3": "Drei Jahre alt.", "y4": "Vier Jahre alt.", "y5": "Fünf Jahre alt.", "y6": "Sechs Jahre alt.", "y7": "Sieben Jahre alt.", "y8": "Acht Jahre alt.", "y9": "Neun Jahre alt.", "y10": "Zehn Jahre alt.", "s4_intro": "Im Laubwald wachsen Laubbäume. Jeder Baum hat eigene Blätter und eigene Früchte. Tippe auf einen Baum.", "b_buche": "Die Buche. Ihr Blatt ist oval und hat einen glatten Rand. Ihre Früchte heissen Bucheckern. Sie sind klein und dreieckig und stecken in einer stacheligen Hülle.", "b_eiche": "Die Eiche. Ihr Blatt hat runde Buchten am Rand. Ihre Frucht ist die Eichel. Sie sitzt in einem kleinen Hütchen.", "b_ahorn": "Der Ahorn. Sein Blatt hat fünf spitze Zacken. Seine Früchte haben Flügel. Beim Herunterfallen drehen sie sich wie ein Propeller.", "b_kastanie": "Die Rosskastanie. Ihr Blatt hat fünf bis sieben lange Finger, wie eine grosse Hand. Ihre Frucht ist die braune, glänzende Kastanie in einer stacheligen Schale.", "q_fruit": "Welche Frucht gehört zu diesem Blatt?", "q_leafname": "Von welchem Baum ist dieses Blatt?", "s5_intro": "Im Wald in der Schweiz leben etwa siebentausend Tierarten! Wir sortieren sie in vier Gruppen. Tippe auf eine Gruppe.", "k_saeuger": "Säugetiere haben ein Fell und fast immer vier Beine. Die Jungen kommen lebend zur Welt und trinken Milch bei ihrer Mutter. Zum Beispiel das Reh, der Fuchs und das Eichhörnchen.", "k_vogel": "Vögel haben Federn, einen Schnabel und Krallen an den Füssen. Fast alle können fliegen. Vögel legen Eier. Zum Beispiel die Eule, der Specht und die Meise.", "k_insekt": "Insekten haben sechs Beine und oft Flügel. Sie haben kein Skelett, sondern eine harte Hülle aussen. Sie schlüpfen als Raupe oder Larve aus dem Ei. Zum Beispiel die Ameise, der Schmetterling und die Biene.", "k_amphib": "Amphibien leben im Wasser und an Land und haben eine feuchte Haut. Reptilien haben eine Haut aus Schuppen und müssen sich häuten. Die meisten legen Eier. Zum Beispiel der Frosch, der Salamander, die Eidechse und die Schlange.", "q_class": "Zu welcher Gruppe gehört dieses Tier? Tippe auf das richtige Haus.", "g_saeuger": "Das ist ein Säugetier. Säugetiere haben ein Fell und trinken Milch.", "g_vogel": "Das ist ein Vogel. Vögel haben Federn und legen Eier.", "g_insekt": "Das ist ein Insekt. Insekten haben sechs Beine.", "g_amphib": "Das gehört zu den Amphibien und Reptilien.", "x_fledermaus": "Die Fledermaus kann fliegen, aber sie hat ein Fell und ihre Jungen trinken Milch. Darum ist sie ein Säugetier!", "x_blindschleiche": "Die Blindschleiche sieht aus wie eine Schlange. Aber sie ist eine Eidechse ohne Beine. Sie ist ein Reptil.", "q_sound": "Hör mal! Welches Tier macht dieses Geräusch?", "s6_intro": "Wenn wir den Wald besuchen, halten wir uns an Regeln. So schützen wir Tiere und Pflanzen. Tippe auf eine Regel und hör, warum sie wichtig ist.", "rg1": "Bleib auf den Wegen.", "rg2": "Jage keine Tiere.", "rg3": "Pflücke keine geschützten Pflanzen.", "rg4": "Lass keinen Abfall im Wald liegen.", "rg5": "Verhalte dich leise.", "rg6": "Mach kein Feuer im Wald.", "rg7": "Nimm Hunde an die Leine.", "wg1": "Wenn du im Wald herumläufst, zertrampelst du die Pflanzen.", "wg2": "Tiere haben Stress und erschrecken, wenn Menschen sie verfolgen.", "wg3": "Pflanzen sind Futter für die Wildtiere.", "wg4": "Abfall kann für Tiere lebensgefährlich sein.", "wg5": "Laute Stimmen verjagen die Wildtiere. Dann kannst du sie nicht beobachten.", "wg6": "Ein Funke kann schnell einen Waldbrand auslösen.", "wg7": "Hunde hetzen und jagen Wildtiere.", "q_rule": "Warum gibt es diese Regel? Tippe auf den richtigen Grund.", "s7_intro": "Jetzt lernst du den Rotfuchs kennen. Tippe auf alle Bilder.", "f1": "Der Rotfuchs ist ein Säugetier. Er ist mit dem Hund und dem Wolf verwandt. Sein Fell ist rotbraun. Die Schwanzspitze ist weiss oder dunkel.", "f2": "Ein Fuchs ist etwa 80 Zentimeter lang und 40 Zentimeter hoch. Er wiegt etwa 7 Kilogramm. Sein Schwanz ist halb so lang wie der ganze Fuchs.", "f3": "Füchse sind in der Nacht und in der Dämmerung unterwegs. Sie schlafen in einem Bau unter der Erde. Manchmal graben sie ihn selbst. Manchmal ziehen sie in die Höhle von einem Dachs oder Kaninchen.", "f4": "Der Fuchs ist ein Allesfresser. Er frisst Mäuse, Insekten und Vögel. Er mag aber auch Früchte und Beeren.", "f5": "Füchse sind sehr schnell. Sie springen bis zu 5 Meter weit und 2 Meter hoch. Ein Fuchs kann 12 Jahre alt werden.", "f6": "Im Frühling kommen 3 bis 5 Junge auf die Welt. Sie sind blind und haben ein dunkelgraues Fell. Nach 4 Monaten verlassen sie den Bau und ihre Mutter.", "e1": "Der Waldkauz ist ein Vogel. Er gehört zu den Eulen. Seine Federn sind braun, rostrot oder grau. So ist er im Wald gut getarnt. Seine Augen sind dunkel, fast schwarz.", "e2": "Ein Waldkauz ist etwa 40 Zentimeter gross. Mit offenen Flügeln ist er einen Meter breit. Er wiegt etwa 600 Gramm. Das ist so schwer wie 6 Tafeln Schokolade.", "e3": "Am Tag schläft er versteckt in einer Baumhöhle oder in einer Baumkrone. In der Dämmerung und in der Nacht geht er auf die Jagd.", "e4": "Er hat besondere Federn. Damit fliegt er fast lautlos und überrascht seine Beute im Dunkeln. Er frisst vor allem Mäuse.", "e5": "Der Waldkauz lebt im Wald oder in Pärken. Er braucht alte Bäume mit Höhlen, denn er baut seine Höhle nicht selbst.", "e6": "In der Höhle brütet er jedes Jahr 3 bis 6 Eier aus. Die Jungen haben weissliche Federn. Nach 30 Tagen verlassen sie das Nest. Die Eltern füttern sie noch 3 Monate lang.", "q_tf": "Stimmt das, oder stimmt das nicht?", "tf1": "Der Fuchs ist mit dem Hund und dem Wolf verwandt.", "tf2": "Der Waldkauz fliegt fast lautlos.", "tf3": "Ein Fuchs ist so schwer wie ein Pferd.", "tf4": "Der Waldkauz ist ein Säugetier.", "tf5": "Ein Fuchs kann 5 Meter weit springen.", "tf6": "Der Waldkauz jagt am liebsten am hellen Tag.", "tf7": "Junge Füchse sind blind, wenn sie auf die Welt kommen.", "tf8": "Der Waldkauz baut seine Höhle selbst.", "tf9": "Ein Waldkauz wiegt so viel wie 6 Tafeln Schokolade.", "tf10": "Der Fuchs frisst nur Fleisch.", "final_intro": "Jetzt kommt die grosse Waldprüfung! Vierzehn Fragen aus dem ganzen Wald, alles gemischt. Bist du bereit?", "final_top": "Wow! Du bist jetzt ein echter Waldforscher! Ich bin stolz auf dich.", "final_ok": "Gut gemacht! Spiel morgen nochmals, dann wirst du noch besser.", "a_reh": "Das Reh.", "a_hirsch": "Der Hirsch.", "a_wildschwein": "Das Wildschwein.", "a_fuchs": "Der Fuchs.", "a_eichhoernchen": "Das Eichhörnchen.", "a_maus": "Die Maus.", "a_igel": "Der Igel.", "a_fledermaus": "Die Fledermaus.", "a_waldkauz": "Der Waldkauz.", "a_specht": "Der Specht.", "a_meise": "Die Meise.", "a_ameise": "Die Ameise.", "a_schmetterling": "Der Schmetterling.", "a_biene": "Die Biene.", "a_kaefer": "Der Käfer.", "a_salamander": "Der Feuersalamander.", "a_kroete": "Die Kröte.", "a_frosch": "Der Frosch.", "a_eidechse": "Die Eidechse.", "a_blindschleiche": "Die Blindschleiche.", "a_schlange": "Die Ringelnatter.", "a_regenwurm": "Der Regenwurm.", "a_tausendfuesser": "Der Tausendfüsser.", "a_schnecke": "Die Schnecke.", "a_spinne": "Die Spinne.", "b_intro": "Das ist eine Bonusstation. Sie gehört nicht zur Prüfung. Hier erfährst du, wozu wir den Wald brauchen und was ihm schadet. Tippe auf alle Bilder.", "b_locked": "Die Bonusstation öffnet sich, wenn du die grosse Waldprüfung einmal gemacht hast.", "bf1": "Die Bäume machen die Luft sauber. Sie geben uns Sauerstoff zum Atmen.", "bf2": "Der Wald speichert Regenwasser und macht es sauber.", "bf3": "Der Wald ist das Zuhause von vielen Tieren und Pflanzen.", "bf4": "Aus Holz machen wir Möbel, Papier und viele andere Dinge.", "bf5": "Im Wald können wir uns ausruhen, frische Luft atmen und neue Kraft tanken.", "bf6": "Die Bäume schützen uns vor Lawinen und vor starkem Wind. Ihre Wurzeln halten den Boden fest.", "bg1": "Menschen fällen sehr viele Bäume. Sie brauchen Platz für Felder, Strassen und Häuser.", "bg2": "Es wird auf der Erde wärmer. Dann ist es oft zu trocken, und es gibt mehr Waldbrände.", "bg3": "Der Borkenkäfer ist ein kleiner Käfer. Er macht Bäume krank und kann ganze Wälder zerstören.", "bg4": "Abfall im Wald und Abgase von Autos und Fabriken schaden den Bäumen.", "bnf1": "Saubere Luft", "bnf2": "Sauberes Wasser", "bnf3": "Zuhause für Tiere", "bnf4": "Holz", "bnf5": "Erholung", "bnf6": "Schutz", "bng1": "Bäume fällen", "bng2": "Klimawandel", "bng3": "Borkenkäfer", "bng4": "Abfall und Abgase", "b_qf": "Wozu ist der Wald hier gut? Tippe auf die richtige Antwort.", "b_qg": "Was schadet dem Wald hier? Tippe auf die richtige Antwort.", "b_qh": "Was kannst du selbst für den Wald tun?", "b_h1": "Meinen Abfall wieder mitnehmen.", "b_h2": "Ein Feuer im Wald machen.", "b_h3": "Junge Bäume ausreissen.", "b_hx": "Genau. Wer seinen Abfall mitnimmt, hilft dem Wald.", "f7": "Die Feinde vom Fuchs sind der Adler und der Wolf. Am meisten bedroht ihn aber der Mensch. Früher wurde er wegen seinem schönen Fell gejagt.", "f8": "Jäger haben eigene Wörter für den Fuchs. Der Schwanz heisst Lunte, die Schwanzspitze heisst Blume. Die Augen heissen Seher, und die Beine heissen Läufe.", "e7": "Ein Waldkauz kann 20 Jahre alt werden. Seine Feinde sind der Habicht und der Uhu. In der Nacht hört man seinen Ruf: Huuu, hu-hu-huhuuu.", "tf11": "Die Feinde vom Waldkauz sind der Habicht und der Uhu.", "tf12": "Der Fuchs hat keine Feinde.", "tf13": "Ein Waldkauz kann 20 Jahre alt werden.", "tf14": "Der Fuchs schläft in einem Nest oben im Baum.", "ow_intro": "Das ist ein Extra vom Kauz. In der Schweiz leben noch andere Eulen. Tippe auf die Bilder. Übrigens: Der Waldkauz hat keine Federohren.", "ow1": "Die Schleiereule hat ein weisses Gesicht. Es sieht aus wie ein Herz.", "ow2": "Die Zwergohreule ist ganz klein, kleiner als eine Amsel. Sie hat kleine Federohren.", "ow3": "Der Uhu ist die grösste Eule. Er hat lange Federohren und orange Augen.", "ow4": "Die Waldohreule hat auch lange Federohren und orange Augen. Aber sie ist viel kleiner und schlanker als der Uhu.", "ow_q": "Welche Eule ist das?", "own1": "Schleiereule", "own2": "Zwergohreule", "own3": "Uhu", "own4": "Waldohreule", "bp_fuchs_lunte": "Die Lunte. So heisst der Schwanz vom Fuchs.", "bpq_fuchs_lunte": "Wo ist die Lunte? Tippe darauf.", "bp_fuchs_blume": "Die Blume. So heisst die Schwanzspitze.", "bpq_fuchs_blume": "Wo ist die Blume? Tippe darauf.", "bp_fuchs_seher": "Die Seher. So heissen die Augen vom Fuchs.", "bpq_fuchs_seher": "Wo sind die Seher? Tippe darauf.", "bp_fuchs_fell": "Das Fell. Es ist rotbraun und hält warm.", "bpq_fuchs_fell": "Wo ist das Fell? Tippe darauf.", "bp_fuchs_vorderlauf": "Der Vorderlauf. So heisst das Vorderbein.", "bpq_fuchs_vorderlauf": "Wo ist der Vorderlauf? Tippe darauf.", "bp_fuchs_hinterlauf": "Der Hinterlauf. So heisst das Hinterbein.", "bpq_fuchs_hinterlauf": "Wo ist der Hinterlauf? Tippe darauf.", "bp_kauz_ohren": "Die Ohren. Man sieht sie nicht. Sie sind seitlich am Kopf unter den Federn versteckt.", "bpq_kauz_ohren": "Wo sind die Ohren? Tippe darauf.", "bp_kauz_augen": "Die Augen. Sie sind gross und dunkel.", "bpq_kauz_augen": "Wo sind die Augen? Tippe darauf.", "bp_kauz_schnabel": "Der Schnabel. Er ist kurz und krumm.", "bpq_kauz_schnabel": "Wo ist der Schnabel? Tippe darauf.", "bp_kauz_fluegel": "Die Flügel. Damit fliegt der Kauz fast lautlos.", "bpq_kauz_fluegel": "Wo sind die Flügel? Tippe darauf.", "bp_kauz_gefieder": "Das Gefieder. So heissen alle Federn zusammen.", "bpq_kauz_gefieder": "Wo ist das Gefieder? Tippe darauf.", "bp_kauz_krallen": "Die Krallen. Damit packt er die Maus.", "bpq_kauz_krallen": "Wo sind die Krallen? Tippe darauf.", "bpi": "Tippe auf die Punkte. Dann hörst du, wie die Körperteile heissen.", "b_zusatz": "Zusatz: Die Sinne vom Fuchs und die Eulen in der Schweiz. Tippe auf die Bilder.", "sn1": "Sehen: In der Nähe und in der Dämmerung sieht der Fuchs alles scharf. In die Weite sehen Menschen besser.", "sn2": "Hören: Der Fuchs dreht seine Ohren hin und her. So weiss er genau, wo die Maus ist.", "sn3": "Tasten: An den Beinen, am Kopf und an den Pfoten hat er extra lange Haare. So läuft er im Dunkeln nirgends dagegen.", "sn4": "Riechen: Mit seiner Nase kann der Fuchs viele Gerüche gleichzeitig auseinanderhalten.", "snn1": "Sehen", "snn2": "Hören", "snn3": "Tasten", "snn4": "Riechen", "sn_q": "Welcher Sinn hilft dem Fuchs hier?", "xf_intro": "Das ist ein Extra vom Fuchs. Hier lernst du seine Sinne kennen. Tippe auf die Bilder.", "s8_intro": "Jetzt lernst du mich kennen, den Waldkauz! Tippe auf alle Bilder.", "wd1a": "Damit deine Schuhe nicht schmutzig werden.", "wd1b": "Weil neben den Wegen gefährliche Schlangen wohnen.", "wd2a": "Weil du die Tiere sowieso nie fangen kannst.", "wd2b": "Weil die Tiere dann nicht mehr mit dir spielen wollen.", "wd3a": "Weil geschützte Pflanzen giftig sind.", "wd3b": "Weil die Pflanzen dem Förster gehören.", "wd4a": "Damit der Wind den Abfall nicht in die Stadt weht.", "wd4b": "Weil die Ameisen sonst den Abfall wegtragen müssen.", "wd5a": "Damit die Bäume schlafen können.", "wd5b": "Weil laute Stimmen die Blätter abfallen lassen.", "wd6a": "Weil der Rauch die Vögel schwarz färbt.", "wd6b": "Weil das Feuer die Füchse anlockt.", "wd7a": "Weil Hunde im Wald Angst haben.", "wd7b": "Damit der Hund keine Pilze frisst.", "q_fn_wurzel": "Wo ist die Wurzelschicht? Tippe darauf.", "q_fn_boden": "Wo ist die Bodenschicht? Tippe darauf.", "q_fn_kraut": "Wo ist die Krautschicht? Tippe darauf.", "q_fn_strauch": "Wo ist die Strauchschicht? Tippe darauf.", "q_fn_baum": "Wo ist die Baumschicht? Tippe darauf.", "bz_buche": "Eine Buche kann 40 Meter hoch und mehrere hundert Jahre alt werden.", "bz_eiche": "Eine Eiche kann 40 Meter hoch und bis zu 1000 Jahre alt werden.", "bz_ahorn": "Ein Ahorn kann 30 Meter hoch und mehrere hundert Jahre alt werden.", "b_hasel": "Die Hasel. Ihr Blatt ist rundlich, hat eine kleine Spitze und einen gezackten Rand. Ihre Frucht ist die Haselnuss mit einer harten, braunen Schale.", "bz_hasel": "Die Hasel ist eigentlich ein Strauch. Sie wird nur drei bis sechs Meter hoch.", "b_linde": "Die Linde. Ihr Blatt hat die Form eines Herzens. Ihre Früchte sind kleine, runde Nüsschen. Sie hängen an einem langen, hellen Blatt und segeln damit durch die Luft.", "bz_linde": "Eine Linde kann 30 Meter hoch und viele hundert Jahre alt werden.", "nd_intro": "Im Wald gibt es auch Nadelbäume. Sie haben Nadeln statt Blättern. Tippe auf alle drei.", "nd_tanne": "Die Tanne. Ihre Nadeln sind weich und stechen nicht. Unten haben sie zwei weisse Streifen. Ihre Zapfen stehen aufrecht auf dem Ast und fallen dort auseinander. Eine Tanne kann 50 Meter hoch und 600 Jahre alt werden.", "nd_fichte": "Die Fichte. Ihre Nadeln sind spitz und stechen. Ihre Zapfen hängen nach unten und fallen ganz herunter. Die Zapfen, die du im Wald findest, sind darum meistens Fichtenzapfen.", "nd_eibe": "Die Eibe. Sie hat weiche, dunkelgrüne Nadeln und rote Früchte. Achtung, die Eibe ist giftig! Nimm nichts von ihr in den Mund. Eine Eibe kann 1000 Jahre alt werden.", "nd_q": "Welcher Nadelbaum ist das?", "bz_kastanie": "Eine Rosskastanie kann 30 Meter hoch und mehrere hundert Jahre alt werden."};
+const ANIMALS = {"reh": "das Reh", "hirsch": "der Hirsch", "wildschwein": "das Wildschwein", "fuchs": "der Fuchs", "eichhoernchen": "das Eichhörnchen", "maus": "die Maus", "igel": "der Igel", "fledermaus": "die Fledermaus", "waldkauz": "der Waldkauz", "specht": "der Specht", "meise": "die Meise", "ameise": "die Ameise", "schmetterling": "der Schmetterling", "biene": "die Biene", "kaefer": "der Käfer", "salamander": "der Feuersalamander", "kroete": "die Kröte", "frosch": "der Frosch", "eidechse": "die Eidechse", "blindschleiche": "die Blindschleiche", "schlange": "die Ringelnatter", "regenwurm": "der Regenwurm", "tausendfuesser": "der Tausendfüsser", "schnecke": "die Schnecke", "spinne": "die Spinne"};
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cap = t => t[0].toUpperCase() + t.slice(1);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const SPK = '<svg viewBox="0 0 24 24"><use href="#spk"/></svg>';
+
+/* ---------- Speicher ---------- */
+const KEY = 'waldreise-v1';
+let save = { done: {}, acorns: 0, best: 0 };
+try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+/* ---------- Ton: vorgelesene Clips, Fallback Sprachsynthese ---------- */
+let muted = false, token = 0, lastSeq = [], curDone = null;
+// Laufenden Clip beim Abbrechen sauber beenden, sonst wartet die Frage ewig
+const endCur = () => { const d = curDone; curDone = null; if (d) d(false); };
+const audio = new Audio();
+const guide = $('#guide'), bubble = $('#bubble');
+function showText(id) {
+  const t = CLIPS[id]; if (!t) return;
+  bubble.innerHTML = '<p>' + esc(t) + '</p><button class="say" aria-label="Nochmals hören">' + SPK + '</button>';
+  bubble.querySelector('button').onclick = () => say(lastSeq);
+}
+function playOne(id, my) {
+  return new Promise(res => {
+    if (my !== token) return res(false);
+    showText(id);
+    if (muted) return setTimeout(() => res(true), window.__FAST ? 30 : Math.min(4000, 500 + (CLIPS[id] || '').length * 25));
+    guide.classList.add('talk');
+    let settled = false;
+    const done = ok => { if (settled) return; settled = true; if (curDone === done) curDone = null; guide.classList.remove('talk'); res(ok); };
+    curDone = done;
+    audio.onended = () => done(true);
+    audio.onerror = () => { if (settled || my !== token) return done(false); speakFallback(id).then(() => done(true)); };
+    audio.src = 'audio/' + id + '.mp3';
+    audio.play().catch(e => { if (settled || my !== token || (e && e.name === 'AbortError')) return done(false); speakFallback(id).then(() => done(true)); });
+  });
+}
+function speakFallback(id) {
+  return new Promise(res => {
+    try {
+      const u = new SpeechSynthesisUtterance(CLIPS[id] || '');
+      u.lang = 'de-CH'; u.rate = .9;
+      const v = speechSynthesis.getVoices().find(v => /^de/.test(v.lang)); if (v) u.voice = v;
+      u.onend = res; u.onerror = res; speechSynthesis.speak(u);
+    } catch (e) { res(); }
+  });
+}
+async function say(seq, onEach) {
+  seq = [].concat(seq).filter(Boolean); lastSeq = seq;
+  const my = ++token; audio.pause(); endCur();
+  try { speechSynthesis.cancel(); } catch (e) {}
+  for (let i = 0; i < seq.length; i++) {
+    if (onEach) onEach(i);
+    const ok = await playOne(seq[i], my);
+    if (!ok || my !== token) return false;
+    await wait(250);
+  }
+  if (onEach) onEach(-1);
+  return true;
+}
+const stopTalk = () => { token++; audio.pause(); endCur(); try { sndAudio.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} guide.classList.remove('talk'); };
+$('#muteBtn').onclick = () => {
+  muted = !muted; if (muted) stopTalk();
+  $('#muteBtn').setAttribute('aria-label', muted ? 'Ton an' : 'Ton aus');
+  $('#muteIcon').innerHTML = muted ? '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' : '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8a5 5 0 010 8M18.5 5.5a8.5 8.5 0 010 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>';
+};
+
+/* ---------- Tiergeräusche (echte Aufnahmen, Quellen im Elternteil) ---------- */
+const sndAudio = new Audio();
+function playSound(k) { if (muted) return; stopTalk(); try { sndAudio.src = 'audio/snd_' + k + '.mp3'; sndAudio.currentTime = 0; sndAudio.play().catch(() => {}); } catch (e) {} }
+
+/* ---------- Eicheln ---------- */
+function updAcorns() { $('#acornCount').textContent = save.acorns; }
+function giveAcorn(fromEl) {
+  save.acorns++; persist();
+  const r = fromEl ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  const tgt = $('#acornCount').getBoundingClientRect();
+  const f = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  f.setAttribute('viewBox', '0 0 40 40'); f.classList.add('fly'); f.innerHTML = '<use href="#acorn"/>';
+  f.style.left = (r.left + r.width / 2 - 22) + 'px'; f.style.top = (r.top + r.height / 2 - 22) + 'px';
+  document.body.appendChild(f);
+  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = (tgt.left - 30) + 'px'; f.style.top = (tgt.top - 10) + 'px'; f.style.transform = 'scale(.6)'; }));
+  setTimeout(() => { f.remove(); updAcorns(); }, 850);
+}
+function confetti() {
+  const cols = ['#e07a2f', '#7aa340', '#ffd23f', '#c4472f', '#4f8a3a'];
+  for (let i = 0; i < 40; i++) {
+    const d = document.createElement('div'); d.className = 'confetti';
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = pick(cols); d.style.animationDelay = Math.random() * .8 + 's';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3600);
+  }
+}
+
+/* ---------- Daten ---------- */
+const FLOORS = [
+  { id: 'wurzel', name: 'Wurzelschicht', top: 84, bot: 100 },
+  { id: 'boden', name: 'Bodenschicht', top: 74, bot: 84 },
+  { id: 'kraut', name: 'Krautschicht', top: 60, bot: 74 },
+  { id: 'strauch', name: 'Strauchschicht', top: 40, bot: 60 },
+  { id: 'baum', name: 'Baumschicht', top: 0, bot: 40 },
+];
+const FLOOR_ANIMALS = { wurzel: ['regenwurm', 'tausendfuesser'], boden: ['schnecke', 'spinne', 'igel'], kraut: ['schmetterling', 'biene', 'kaefer'], strauch: ['reh', 'wildschwein'], baum: ['eichhoernchen', 'specht', 'fledermaus', 'waldkauz'] };
+const PARTS = [
+  { id: 'krone', name: 'Krone', x: 50, y: 15 }, { id: 'blatt', name: 'Blatt', x: 88, y: 33 }, { id: 'zweig', name: 'Zweig', x: 26, y: 51 },
+  { id: 'ast', name: 'Ast', x: 66, y: 48 }, { id: 'stamm', name: 'Stamm', x: 52, y: 57 }, { id: 'rinde', name: 'Rinde', x: 44, y: 70 },
+  { id: 'wurzel', name: 'Wurzel', x: 30, y: 88 },
+];
+const TREES = [
+  { id: 'buche', name: 'Buche', fruit: 'Buchecker' }, { id: 'eiche', name: 'Eiche', fruit: 'Eichel' },
+  { id: 'ahorn', name: 'Ahorn', fruit: 'Flügelfrucht' }, { id: 'hasel', name: 'Hasel', fruit: 'Haselnuss' },
+  { id: 'linde', name: 'Linde', fruit: 'Nüsschen' }, { id: 'kastanie', name: 'Rosskastanie', fruit: 'Kastanie', extra: true },
+];
+// Rosskastanie: nicht auf den Baumarten-Blättern der Schule, darum nicht in der Waldprüfung
+const SCHOOL_TREES = TREES.filter(t => !t.extra);
+const NADEL = [{ id: 'tanne', name: 'Tanne' }, { id: 'fichte', name: 'Fichte' }, { id: 'eibe', name: 'Eibe' }];
+const CLASSES = [
+  { id: 'saeuger', name: 'Säugetiere', ex: ['reh', 'hirsch', 'wildschwein', 'fuchs', 'eichhoernchen', 'maus', 'igel', 'fledermaus'] },
+  { id: 'vogel', name: 'Vögel', ex: ['waldkauz', 'specht', 'meise'] },
+  { id: 'insekt', name: 'Insekten', ex: ['ameise', 'schmetterling', 'biene', 'kaefer'] },
+  { id: 'amphib', name: 'Amphibien und Reptilien', ex: ['salamander', 'kroete', 'frosch', 'eidechse', 'blindschleiche', 'schlange'] },
+];
+const classOf = a => CLASSES.find(c => c.ex.includes(a));
+const RULES = [1, 2, 3, 4, 5, 6, 7];
+const SEASONS = [{ id: 'fruehling', name: 'Frühling' }, { id: 'sommer', name: 'Sommer' }, { id: 'herbst', name: 'Herbst' }, { id: 'winter', name: 'Winter' }];
+const TF = [[1, true, 'f1'], [2, true, 'e4'], [3, false, 'f2'], [4, false, 'e1'], [5, true, 'f5'], [6, false, 'e3'], [7, true, 'f6'], [8, false, 'e5'], [9, true, 'e2'], [10, false, 'f4'], [11, true, 'e7'], [12, false, 'f7'], [13, true, 'e7'], [14, false, 'f3']];
+const OWLS = [1, 2, 3, 4], SENSES = [1, 2, 3, 4];
+const BODY = {
+  fuchs: { img: 'bp_fuchs', w: 520, parts: [['lunte', 22, 62], ['blume', 10, 74], ['seher', 82, 31], ['fell', 50, 45], ['vorderlauf', 69, 73], ['hinterlauf', 38, 73]] },
+  kauz: { img: 'bp_kauz', w: 440, parts: [['ohren', 33, 44], ['augen', 47, 45], ['schnabel', 41, 58], ['fluegel', 85, 30], ['gefieder', 56, 66], ['krallen', 40, 78]] },
+};
+const SOUND_ANIMALS = { waldkauz: 'waldkauz', specht: 'specht', biene: 'biene', frosch: 'frosch', fuchs: 'fuchs', hirsch: 'hirsch', meise: 'meise', eichhoernchen: 'eichhoernchen', reh: 'reh', wildschwein: 'wildschwein' };
+
+const STATIONS = [
+  { id: 's1', title: 'Das Wald-Hochhaus', img: 'stock' },
+  { id: 's2', title: 'Die Teile vom Baum', img: 'baum' },
+  { id: 's3', title: 'Der Baum im Jahr', img: 'st_herbst' },
+  { id: 's4', title: 'Laub- und Nadelbäume', img: 'fr_eiche' },
+  { id: 's5', title: 'Die Tiergruppen', img: 'tiere' },
+  { id: 's6', title: 'Die Waldregeln', img: 'regeln' },
+  { id: 's7', title: 'Der Rotfuchs', img: 'fuchs_gross' },
+  { id: 's8', title: 'Der Waldkauz', img: 'kauz_gross' },
+];
+// Bonus: nicht Prüfungsstoff, öffnet sich nach der ersten Waldprüfung
+const EXTRAS = { xfuchs: { id: 'xfuchs', title: 'Extra: Die Sinne vom Fuchs' }, xkauz: { id: 'xkauz', title: 'Extra: Eulen in der Schweiz' } };
+const BONUS = { id: 'bonus', title: 'Bonus: Wald hilft uns, wir helfen dem Wald', img: 'bonus' };
+const BF = [1, 2, 3, 4, 5, 6], BG = [1, 2, 3, 4];
+
+/* ---------- Ansichten ---------- */
+const stage = $('#stage');
+// Lernkarten (nicht im Quiz): Bilder der angetippten Karte gross unter dem Raster zeigen
+stage.addEventListener('click', e => {
+  const card = e.target.closest('.cards .card, .facts button');
+  if (!card || card.closest('#qbox')) return;
+  const grid = card.parentElement, imgs = [...card.querySelectorAll('img')];
+  if (!imgs.length) return;
+  let d = stage.querySelector('.detail');
+  if (!d) { d = document.createElement('div'); d.className = 'detail'; }
+  if (grid.nextElementSibling !== d) grid.after(d);
+  const capText = card.dataset.cap || card.getAttribute('aria-label') || card.innerText.trim().replace(/\s*\n\s*/g, ' · ');
+  d.style.setProperty('--n', imgs.length);
+  d.innerHTML = imgs.map(i => `<img src="${i.getAttribute('src')}" alt="${esc(i.alt || '')}">`).join('') + `<p>${esc(capText)}</p>`;
+  d.style.animation = 'none'; void d.offsetWidth; d.style.animation = '';
+  setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+});
+function show(v) { document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); scrollTo({ top: 0, behavior: 'smooth' }); }
+function renderHome() {
+  $('#trail').innerHTML = STATIONS.map((s, i) => `<button class="st ${save.done[s.id] ? 'done' : ''}" data-st="${s.id}"><img src="img/${s.img}.webp" alt="" loading="lazy"><b>${i + 1}</b><span>${s.title}</span></button>`).join('')
+    + `<button class="st final ${save.done.final ? 'done' : ''}" data-st="final"><img src="img/kauz_gross.webp" alt="" loading="lazy"><span>Die grosse Waldprüfung${save.best14 ? '<br><small>Bester Versuch: ' + save.best14 + ' von 14</small>' : save.best ? '<br><small>Bester Versuch: ' + save.best + ' von 10</small>' : ''}</span></button>`
+    + `<button class="st final bonus ${save.done.final ? '' : 'locked'} ${save.done.bonus ? 'done' : ''}" data-st="bonus"><img src="img/bonus.webp" alt="" loading="lazy"><span>${esc(BONUS.title)}<br><small>${save.done.final ? 'Kein Prüfungsstoff, einfach zum Entdecken' : 'Öffnet sich nach der Waldprüfung'}</small></span></button>`;
+  updAcorns();
+}
+$('#trail').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; if (b.dataset.st === 'bonus' && !save.done.final) return say('b_locked'); openStation(b.dataset.st); };
+$('#hotFuchs').onclick = () => openStation('xfuchs');
+$('#hotKauz').onclick = () => openStation('xkauz');
+// Versteckte Tiere im Startbild: Antippen spielt den echten Laut
+document.querySelectorAll('.hero .hid').forEach(b => b.onclick = e => { e.stopPropagation(); playSound(b.dataset.snd); b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig'); });
+$('#startBtn').onclick = () => { say(['intro', 'map']); $('#startBtn').classList.remove('pulse'); };
+$('#homeBtn').onclick = () => { stopTalk(); renderHome(); show('home'); say('map'); };
+
+function header(title, n) { return `<h2>${esc(title)}</h2>`; }
+function stepDots(total, res) { return '<div class="steps">' + Array.from({ length: total }, (_, i) => `<i class="${res[i] === true ? 'y' : res[i] === false ? 'n' : ''}"></i>`).join('') + '</div>'; }
+
+/* Entdecken-Phase: alle Elemente antippen, dann Spiel freischalten */
+function exploreDone(seen, total, startGame) {
+  if (seen.size === total && !stage.querySelector('#playBtn')) {
+    const d = document.createElement('div'); d.className = 'next';
+    d.innerHTML = '<button class="big green pulse" id="playBtn">Jetzt spielen!</button>';
+    stage.appendChild(d); d.querySelector('button').onclick = startGame;
+    setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
+  }
+}
+
+/* ---------- Frage-Motor ---------- */
+// Jede Frage: render(box) liefert {check(el)->bool|null, correctEl(), explain:[clips]}
+async function runQuiz(title, gens, onEnd) {
+  const res = [];
+  for (let i = 0; i < gens.length; i++) {
+    const r = await askOne(title, gens[i], i, gens.length, res);
+    if (r === 'abort') return;
+    res.push(r);
+  }
+  onEnd(res);
+}
+let quizAbort = 0;
+function askOne(title, gen, i, n, res) {
+  const myRun = quizAbort;
+  return new Promise(resolve => {
+    stage.innerHTML = header(title) + stepDots(n, res) + '<div id="qbox"></div><div class="next" id="nextBox"></div>';
+    const box = $('#qbox');
+    const q = gen(box);
+    let tries = 0, finished = false;
+    const finish = ok => {
+      finished = true;
+      if (ok) {
+        const first = q.selfScore !== undefined ? q.selfScore : tries === 0;
+        if (first && !q.noAcorn) giveAcorn(q.lastEl);
+        say(pick(['ok1', 'ok2', 'ok3', 'ok4', 'ok5'])).then(() => { if (myRun === quizAbort) setTimeout(() => resolve(first), 300); });
+      } else {
+        q.reveal();
+        say(['show'].concat(q.explain || []));
+        $('#nextBox').innerHTML = '<button class="big green">Weiter</button>';
+        $('#nextBox button').onclick = () => resolve(false);
+      }
+    };
+    q.onAnswer = ok => {
+      if (finished) return;
+      if (ok) return finish(true);
+      tries++;
+      if (tries >= 2 || q.single) return finish(false);
+      say(q.retry || pick(['no1', 'no2']));
+    };
+    say(q.ask, q.hl).then(ok => { if (ok && q.after) q.after(); });
+  });
+}
+// Bausteine
+function choiceGen({ ask, top = '', options, layout = 'cards', explain, readOptions }) {
+  return box => {
+    const q = { ask, explain };
+    box.innerHTML = top + `<div class="${layout === 'opts' ? 'opts' : 'cards' + (layout === 'houses' ? ' houses' : '') + (readOptions ? ' list' : '')}">` + options.map((o, k) =>
+      `<button class="${layout === 'opts' ? 'opt' : 'card' + (o.cls ? ' ' + o.cls : '')}" data-k="${k}">${o.html}</button>`).join('') + '</div>';
+    const btns = [...box.querySelectorAll('[data-k]')];
+    btns.forEach(b => b.onclick = () => {
+      if (b.classList.contains('bad') || b.classList.contains('good')) return;
+      const o = options[+b.dataset.k]; q.lastEl = b;
+      b.classList.add(o.correct ? 'good' : 'bad');
+      q.onAnswer(!!o.correct);
+    });
+    q.reveal = () => btns.forEach(b => { if (options[+b.dataset.k].correct) b.classList.add('good'); });
+    if (readOptions) {
+      const off = [].concat(ask).length;
+      q.ask = [].concat(ask, options.map(o => o.clip));
+      q.hl = k => btns.forEach((b, j) => b.classList.toggle('reading', k - off === j));
+    }
+    const rb = box.querySelector('.say'); if (rb) rb.onclick = () => say(q.ask, q.hl).then(ok => { if (ok && q.after) q.after(); });
+    return q;
+  };
+}
+const qHead = (clip, inner = '') => `<div class="q">${inner}<button class="say" aria-label="Nochmals hören">${SPK}</button></div><p class="qtext">${esc(CLIPS[clip] || '')}</p>`;
+const animalImg = a => `<img src="img/a_${a}.webp" alt="${esc(ANIMALS[a])}">`;
+
+/* Stockwerke */
+function bandsScene(onTap, labelled) {
+  return `<div class="scene" id="scene"><img src="img/stock.webp" alt="Querschnitt durch den Wald mit fünf Stockwerken">` +
+    FLOORS.map(f => `<button class="band ${labelled ? 'seen' : ''}" data-f="${f.id}" style="top:${f.top}%;height:${f.bot - f.top}%" aria-label="${f.name}"><em>${f.name}</em></button>`).join('') + '</div>';
+}
+function genFloorAnimal(a, fl) {
+  return box => {
+    const q = { ask: ['q_floor', 'a_' + a], explain: ['n_' + fl] };
+    box.innerHTML = `<div class="q"><img class="pic" style="width:min(150px,36vw)" src="img/a_${a}.webp" alt="${esc(ANIMALS[a])}"><button class="say" aria-label="Nochmals hören">${SPK}</button></div><p class="qtext">Wo wohnt ${esc(ANIMALS[a])}?</p>` + bandsScene();
+    hookBands(box, q, fl);
+    return q;
+  };
+}
+// Stockwerk am Namen erkennen (Bild ohne Beschriftung)
+function genFloorName(fl) {
+  return box => {
+    const q = { ask: 'q_fn_' + fl, explain: ['n_' + fl] };
+    box.innerHTML = qHead(q.ask) + bandsScene();
+    hookBands(box, q, fl);
+    return q;
+  };
+}
+function hookBands(box, q, fl) {
+  const bands = [...box.querySelectorAll('.band')];
+  bands.forEach(b => b.onclick = () => {
+    if (b.classList.contains('bad') || b.classList.contains('good')) return;
+    q.lastEl = b; const ok = b.dataset.f === fl;
+    b.classList.add(ok ? 'good' : 'bad', 'seen'); q.onAnswer(ok);
+  });
+  q.reveal = () => bands.forEach(b => { if (b.dataset.f === fl) b.classList.add('good', 'seen'); });
+  box.querySelector('.say').onclick = () => say(q.ask);
+}
+function genOrder() {
+  return box => {
+    const q = { ask: 'q_order', explain: [] };
+    const order = FLOORS.map(f => f.id);
+    let pos = 0, errs = 0;
+    box.innerHTML = qHead('q_order') + '<div class="opts">' + shuffle(FLOORS).map(f => `<button class="opt" data-f="${f.id}">${f.name}</button>`).join('') + '</div><div class="tower" id="tower"></div>';
+    box.querySelector('.say').onclick = () => say(pos ? 'q_order_next' : 'q_order');
+    const tower = box.querySelector('#tower');
+    box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (b.classList.contains('used')) return;
+      if (b.dataset.f === order[pos]) {
+        b.classList.add('used'); tower.insertAdjacentHTML('beforeend', `<div class="fl-${b.dataset.f}">${b.textContent}</div>`);
+        pos++; q.lastEl = b;
+        if (pos === order.length) { q.selfScore = errs === 0; say('order_done').then(() => q.onAnswer(true)); return; }
+        say(['n_' + b.dataset.f, 'q_order_next']);
+      } else {
+        errs++; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 500); say('no2');
+      }
+    });
+    q.reveal = () => {};
+    return q;
+  };
+}
+
+/* Baumteile */
+function treeScene(labels) {
+  return `<div class="scene" style="max-width:420px"><img src="img/baum.webp" alt="Ein Laubbaum mit Krone, Stamm und Wurzeln">` +
+    PARTS.map(p => `<button class="dot" data-p="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${labels ? p.name : 'Punkt'}">${labels ? '' : ''}</button>`).join('') + '</div>';
+}
+function genPart(id, byJob) {
+  return box => {
+    const q = { ask: byJob ? ['q_part_job', 'j_' + id] : 'q_' + id, explain: ['t_' + id] };
+    box.innerHTML = qHead(byJob ? 'q_part_job' : 'q_' + id) + (byJob ? `<p class="qtext" style="font-size:18px;font-weight:400">«${esc(CLIPS['j_' + id])}»</p>` : '') + treeScene(false);
+    const dots = [...box.querySelectorAll('.dot')];
+    dots.forEach(d => d.onclick = () => {
+      if (d.classList.contains('bad') || d.classList.contains('good')) return;
+      q.lastEl = d; const ok = d.dataset.p === id;
+      d.classList.add(ok ? 'good' : 'bad'); q.onAnswer(ok);
+    });
+    q.reveal = () => dots.forEach(d => { if (d.dataset.p === id) d.classList.add('good'); });
+    box.querySelector('.say').onclick = () => say(q.ask);
+    return q;
+  };
+}
+
+/* Jahreszeiten-Baum (SVG) */
+function treeSVG(season, small) {
+  const crown = { fruehling: ['#a8d672', '#c3e58f', '#f6c6d8'], sommer: ['#3f8a3a', '#57a147', '#2f6a2f'], herbst: ['#e0a32e', '#d8642b', '#b8432a'], winter: null }[season];
+  const blobs = [[100, 70, 48], [62, 92, 36], [140, 92, 36], [80, 56, 32], [122, 54, 32], [100, 104, 38]];
+  let s = `<svg viewBox="0 0 200 230" role="img" aria-label="Baum im ${season}">`;
+  s += `<rect width="200" height="230" fill="${season === 'winter' ? '#e8f0f6' : season === 'herbst' ? '#fbf1e2' : '#f0f7e6'}"/>`;
+  s += `<ellipse cx="100" cy="212" rx="80" ry="12" fill="${season === 'winter' ? '#fff' : season === 'herbst' ? '#d9b27a' : '#8cc063'}"/>`;
+  s += `<path d="M92 212 L96 120 L80 88 M96 120 L104 110 L122 82 M104 110 L108 212 Z" fill="#7a5230" stroke="#7a5230" stroke-width="10" stroke-linejoin="round"/>`;
+  s += `<path d="M100 120 L70 78 M100 118 L132 76 M99 125 L60 100 M101 124 L144 98 M100 110 L100 60" stroke="#6b4628" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+  if (crown) {
+    blobs.forEach((b, i) => s += `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2] * (season === 'fruehling' ? .85 : 1)}" fill="${crown[i % 2]}" opacity="${season === 'fruehling' ? .9 : 1}"/>`);
+    if (season === 'fruehling') for (let i = 0; i < 14; i++) s += `<circle cx="${50 + (i * 37) % 100}" cy="${40 + (i * 23) % 80}" r="4" fill="${crown[2]}"/>`;
+    if (season === 'herbst' && !small) for (let i = 0; i < 7; i++) s += `<ellipse class="leaf-fall" style="animation-delay:${i * .45}s;transform-origin:${60 + i * 14}px 110px" cx="${60 + i * 14}" cy="${100 + (i % 3) * 10}" rx="5" ry="3" fill="${crown[i % 3]}"/>`;
+    if (season === 'herbst') for (let i = 0; i < 9; i++) s += `<ellipse cx="${40 + i * 15}" cy="${208 + (i % 2) * 5}" rx="6" ry="3" fill="${crown[i % 3]}"/>`;
+  } else {
+    s += `<path d="M66 80 h10 M126 78 h10 M58 100 h10 M138 98 h10 M95 62 h10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+    if (!small) for (let i = 0; i < 18; i++) s += `<circle cx="${(i * 47) % 200}" cy="${(i * 31) % 190}" r="2.5" fill="#fff" stroke="#c9d6e0" stroke-width=".6"/>`;
+  }
+  return s + '</svg>';
+}
+function genSeason(id) {
+  return choiceGen({ ask: 'q_season', top: `<div class="q"><div class="bigtree" style="width:min(240px,60vw)">${treeSVG(id)}</div><button class="say" aria-label="Nochmals hören">${SPK}</button></div><p class="qtext">${CLIPS.q_season}</p>`,
+    layout: 'opts', options: shuffle(SEASONS).map(s => ({ html: s.name, correct: s.id === id })), explain: ['w_' + id, 'j_' + id] });
+}
+function genWhyFall() {
+  return choiceGen({ ask: 'q_why_fall', top: qHead('q_why_fall'), readOptions: true,
+    options: shuffle([1, 2, 3]).map(k => ({ html: `<span>${esc(CLIPS['a_fall' + k])}</span>`, clip: 'a_fall' + k, correct: k === 1, cls: 'txt' })), explain: ['j_winter'] });
+}
+/* Jahresringe */
+function ringsSVG(n) {
+    const R = 140, step = (R - 18) / n;
+  let svg = `<svg viewBox="-160 -160 320 320" role="img" aria-label="Baumscheibe mit Jahresringen"><circle r="156" fill="#5a3a22"/><circle r="${R + 6}" fill="#8a5a33"/>`;
+  const widths = Array.from({ length: n }, () => .7 + Math.random() * .6), sum = widths.reduce((a, b) => a + b, 0);
+  let r = R; const radii = [];
+  for (let i = 0; i < n; i++) { radii.push(r); r -= (R - 14) * widths[i] / sum; }
+  radii.forEach((rr, i) => {
+    const pts = Array.from({ length: 48 }, (_, k) => { const a = k / 48 * Math.PI * 2, w = rr * (1 + .025 * Math.sin(a * 3 + i)); return (Math.cos(a) * w).toFixed(1) + ',' + (Math.sin(a) * w).toFixed(1); }).join(' ');
+    svg += `<polygon class="ring" data-i="${n - 1 - i}" points="${pts}" fill="${i % 2 ? '#f0cf9c' : '#e8c08a'}" stroke="#a8693a" stroke-width="3.5"/>`;
+  });
+  svg += `<circle r="12" fill="#c99a62" pointer-events="none"/></svg>`;
+  return { svg };
+}
+function genRings() {
+  const n = 4 + Math.floor(Math.random() * 6); // 4..9
+  return box => {
+    const q = { ask: 'r_count', explain: ['y' + n] };
+    const { svg } = ringsSVG(n);
+    const choices = shuffle([n, ...shuffle([n - 2, n - 1, n + 1, n + 2].filter(x => x >= 3 && x <= 10)).slice(0, 3)]);
+    box.innerHTML = qHead('r_count') + `<div class="rings">${svg}</div><div class="count" id="cnt"></div><div class="opts">` + choices.map(c => `<button class="opt" data-n="${c}">${c} Jahre</button>`).join('') + '</div>';
+    const marked = new Set();
+    box.querySelectorAll('.ring').forEach(p => p.onclick = () => {
+      const i = +p.dataset.i; if (marked.has(i)) return; marked.add(i);
+      p.setAttribute('fill', '#ffd23f'); box.querySelector('#cnt').textContent = marked.size;
+    });
+    const opts = [...box.querySelectorAll('.opt')];
+    opts.forEach(b => b.onclick = () => {
+      if (b.classList.contains('bad') || b.classList.contains('good')) return;
+      q.lastEl = b; const ok = +b.dataset.n === n;
+      b.classList.add(ok ? 'good' : 'bad');
+      q.onAnswer(ok);
+    });
+    q.reveal = () => { opts.forEach(b => { if (+b.dataset.n === n) b.classList.add('good'); }); box.querySelectorAll('.ring').forEach(p => p.setAttribute('fill', '#ffd23f')); box.querySelector('#cnt').textContent = n; };
+    q.retry = 'r_wrong';
+    box.querySelector('.say').onclick = () => say(q.ask);
+    return q;
+  };
+}
+/* Laubbäume */
+function genFruit(t) {
+  return choiceGen({ ask: 'q_fruit', top: qHead('q_fruit', `<img class="pic" style="width:min(180px,45vw)" src="img/l_${t}.webp" alt="Blatt">`),
+    options: four(t).map(x => ({ html: `<img src="img/fr_${x.id}.webp" alt="${x.fruit}">${x.fruit}`, correct: x.id === t })), explain: ['b_' + t] });
+}
+function genLeafName(t) {
+  return choiceGen({ ask: 'q_leafname', top: qHead('q_leafname', `<img class="pic" style="width:min(180px,45vw)" src="img/l_${t}.webp" alt="Blatt">`), layout: 'opts',
+    options: four(t).map(x => ({ html: x.name, correct: x.id === t })), explain: ['b_' + t] });
+}
+// richtige Antwort plus drei andere Bäume
+function four(t) { return shuffle([TREES.find(x => x.id === t), ...shuffle(TREES.filter(x => x.id !== t)).slice(0, 3)]); }
+function genNadel(id) {
+  return choiceGen({ ask: 'nd_q', top: qHead('nd_q', `<img class="pic" style="width:min(200px,50vw)" src="img/nz_${id}.webp" alt="Zweig">`), layout: 'opts',
+    options: shuffle(NADEL).map(x => ({ html: x.name, correct: x.id === id })), explain: ['nd_' + id] });
+}
+/* Tierklassen */
+const HOUSE = c => `<svg viewBox="0 0 70 56"><path d="M8 26 L35 4 L62 26 V54 H8 Z" fill="${{ saeuger: '#c98a3e', vogel: '#6aa0c8', insekt: '#e0b43a', amphib: '#5f9a4a' }[c]}"/><rect x="28" y="34" width="14" height="20" rx="7" fill="#fff8"/></svg>`;
+function genClass(a) {
+  const c = classOf(a).id;
+  const ex = a === 'fledermaus' ? ['x_fledermaus'] : a === 'blindschleiche' ? ['x_blindschleiche'] : ['a_' + a, 'g_' + c];
+  return choiceGen({ ask: ['q_class', 'a_' + a], top: `<div class="q"><img class="pic" style="width:min(200px,50vw)" src="img/a_${a}.webp" alt="${esc(ANIMALS[a])}"><button class="say" aria-label="Nochmals hören">${SPK}</button></div><p class="qtext">${esc(cap(ANIMALS[a]))}</p>`,
+    layout: 'houses', options: CLASSES.map(k => ({ html: HOUSE(k.id) + k.name, correct: k.id === c, cls: 'house' })), explain: ex });
+}
+function genSound(k) {
+  return box => {
+    const others = shuffle(Object.keys(SOUND_ANIMALS).filter(x => x !== k)).slice(0, 2);
+    const g = choiceGen({ ask: 'q_sound', top: `<div class="q"><button class="big" id="play">${SPK.replace('<svg', '<svg width="28" height="28"')} Geräusch abspielen</button></div><p class="qtext">${CLIPS.q_sound}</p>`,
+      options: shuffle([k, ...others]).map(x => ({ html: animalImg(x) + esc(ANIMALS[x]), correct: x === k })), explain: ['a_' + k] })(box);
+    box.querySelector('#play').onclick = () => playSound(k);
+    g.after = () => playSound(k);
+    return g;
+  };
+}
+/* Regeln */
+function genRule(n) {
+  // Distraktoren: plausible Fehlvorstellungen zur selben Regel (statt Gründe anderer Regeln)
+  const keys = ['wg' + n, 'wd' + n + 'a', 'wd' + n + 'b'];
+  return choiceGen({ ask: ['q_rule', 'rg' + n], readOptions: true,
+    top: `<div class="q"><img class="pic wide" src="img/rg${n}.webp" alt=""><button class="say" aria-label="Nochmals hören">${SPK}</button></div><p class="qtext">${esc(CLIPS['rg' + n])}</p>`,
+    options: shuffle(keys).map(k => ({ html: `<span>${esc(CLIPS[k])}</span>`, clip: k, correct: k === keys[0], cls: 'txt' })), explain: ['rg' + n, 'wg' + n] });
+}
+/* Körperteile von Fuchs und Kauz (wie bei den Teilen des Baumes) */
+function bodyScene(a) {
+  const B = BODY[a];
+  return `<div class="scene" style="max-width:${B.w}px"><img src="img/${B.img}.webp" alt="">` + B.parts.map(([id, x, y]) => `<button class="dot sm" data-bp="${a}_${id}" style="left:${x}%;top:${y}%" aria-label="Punkt"></button>`).join('') + '</div>';
+}
+function genBody(a, id) {
+  return box => {
+    const q = { ask: `bpq_${a}_${id}`, explain: [`bp_${a}_${id}`] };
+    box.innerHTML = qHead(q.ask) + bodyScene(a);
+    const dots = [...box.querySelectorAll('.dot')];
+    dots.forEach(d => d.onclick = () => {
+      if (d.classList.contains('bad') || d.classList.contains('good')) return;
+      q.lastEl = d; const ok = d.dataset.bp === a + '_' + id;
+      d.classList.add(ok ? 'good' : 'bad'); q.onAnswer(ok);
+    });
+    q.reveal = () => dots.forEach(d => { if (d.dataset.bp === a + '_' + id) d.classList.add('good'); });
+    box.querySelector('.say').onclick = () => say(q.ask);
+    return q;
+  };
+}
+function genPick(img, ask, nameKey, explainKey, ids, n) {
+  const wrong = shuffle(ids.filter(x => x !== n)).slice(0, 2);
+  return choiceGen({ ask, readOptions: true,
+    top: `<div class="q"><img class="pic" src="img/${img}${n}.webp" alt="" style="max-width:260px"></div><p class="qtext">${esc(CLIPS[ask])}</p>`,
+    options: shuffle([n, ...wrong]).map(k => ({ html: `<span>${esc(CLIPS[nameKey + k])}</span>`, clip: nameKey + k, correct: k === n, cls: 'txt' })), explain: [explainKey + n] });
+}
+/* Stimmt das? */
+const THUMB = up => `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="${up ? '#4f9a3a' : '#c4472f'}"/>${up ? '<path d="M17 31l9 9 17-19" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : '<path d="M20 20l20 20M40 20L20 40" stroke="#fff" stroke-width="7" stroke-linecap="round"/>'}</svg>`;
+function genTF(i) {
+  const [n, val, fact] = TF.find(t => t[0] === i);
+  const isFox = fact[0] === 'f';
+  return box => {
+    const q = { ask: ['q_tf', 'tf' + n], explain: [fact], single: true };
+    box.innerHTML = `<div class="q"><img class="pic wide" src="img/${isFox ? 'fuchs_gross' : 'kauz_gross'}.webp" alt=""><button class="say" aria-label="Nochmals hören">${SPK}</button></div><p class="qtext">«${esc(CLIPS['tf' + n])}»</p>` +
+      `<div class="tf"><button data-v="1" aria-label="Stimmt">${THUMB(true)}Stimmt</button><button data-v="0" aria-label="Stimmt nicht">${THUMB(false)}Stimmt nicht</button></div>`;
+    const bs = [...box.querySelectorAll('.tf button')];
+    bs.forEach(b => b.onclick = () => {
+      if (b.classList.contains('bad') || b.classList.contains('good')) return;
+      q.lastEl = b; const ok = (b.dataset.v === '1') === val;
+      b.classList.add(ok ? 'good' : 'bad'); q.onAnswer(ok);
+    });
+    q.reveal = () => bs.forEach(b => { if ((b.dataset.v === '1') === val) b.classList.add('good'); });
+    box.querySelector('.say').onclick = () => say(q.ask);
+    return q;
+  };
+}
+
+/* ---------- Stationen ---------- */
+function stationEnd(id, title, res) {
+  save.done[id] = true; persist();
+  const good = res.filter(Boolean).length;
+  stage.innerHTML = header(title) + `<div class="end"><svg class="badge" viewBox="0 0 40 40"><use href="#acorn"/></svg><p class="qtext">${good} von ${res.length} beim ersten Versuch richtig!</p>
+    <div class="row"><button class="big" id="again">Nochmals spielen</button><button class="big green" id="back">Zum Waldweg</button></div></div>`;
+  confetti(); say('st_done');
+  $('#again').onclick = () => openStation(id);
+  $('#back').onclick = () => { stopTalk(); renderHome(); show('home'); };
+}
+function openStation(id) {
+  quizAbort++; stopTalk(); show('station');
+  const S = id === 'bonus' ? BONUS : EXTRAS[id] || STATIONS.find(s => s.id === id);
+  ({ s1, s2, s3, s4, s5, s6, s7, s8, final, bonus, xfuchs: extra, xkauz: extra })[id](S);
+}
+const go = (S, gens) => () => { const b = $('#playBtn'); if (b) b.disabled = true; say('learn_done').then(() => setTimeout(() => (!b || b.isConnected) && runQuiz(S.title, gens, r => stationEnd(S.id, S.title, r)), 300)); };
+
+function s1(S) {
+  stage.innerHTML = header(S.title) + qHead('s1_intro') + bandsScene(null, false);
+  const seen = new Set();
+  stage.querySelector('.say').onclick = () => say('s1_intro');
+  stage.querySelectorAll('.band').forEach(b => b.onclick = () => {
+    stage.querySelectorAll('.band').forEach(x => x.classList.toggle('hl', x === b));
+    b.classList.add('seen'); seen.add(b.dataset.f); say('s1_' + b.dataset.f);
+    exploreDone(seen, 5, go(S, [genOrder(), ...shuffle(Object.entries(FLOOR_ANIMALS).map(([f, as]) => genFloorAnimal(pick(as), f))), genFloorName(pick(FLOORS).id)]));
+  });
+  say('s1_intro');
+}
+function s2(S) {
+  stage.innerHTML = header(S.title) + qHead('s2_intro') + treeScene(true);
+  const seen = new Set();
+  stage.querySelector('.say').onclick = () => say('s2_intro');
+  stage.querySelectorAll('.dot').forEach(d => d.onclick = () => {
+    const p = PARTS.find(x => x.id === d.dataset.p);
+    d.classList.add('seen'); if (!d.querySelector('em')) d.insertAdjacentHTML('beforeend', `<em>${p.name}</em>`);
+    seen.add(p.id); say('t_' + p.id);
+    exploreDone(seen, PARTS.length, go(S, [...shuffle(PARTS.map(p => genPart(p.id))), genPart(pick(['krone', 'stamm', 'wurzel', 'rinde', 'blatt']), true)]));
+  });
+  say('s2_intro');
+}
+function s3(S) {
+  stage.innerHTML = header(S.title) + qHead('s3_intro') + `<div class="bigtree" id="bt">${treeSVG('sommer')}</div><div class="seasons">` +
+    SEASONS.map(s => `<button data-s="${s.id}">${treeSVG(s.id, true)}${s.name}</button>`).join('') + '</div><div id="ringsLearn"></div>';
+  const seen = new Set();
+  stage.querySelector('.say').onclick = () => say('s3_intro');
+  stage.querySelectorAll('.seasons button').forEach(b => b.onclick = () => {
+    stage.querySelectorAll('.seasons button').forEach(x => x.classList.toggle('on', x === b));
+    $('#bt').innerHTML = treeSVG(b.dataset.s); seen.add(b.dataset.s); say('j_' + b.dataset.s);
+    if (seen.size === 4 && !$('#ringsLearn').innerHTML) {
+      $('#ringsLearn').innerHTML = `<h3 style="margin:22px 0 8px;font-size:24px">Die Jahresringe</h3><div class="row"><button class="big" id="ringBtn">${SPK.replace('<svg', '<svg width="26" height="26"')} Was sind Jahresringe?</button></div>`;
+      $('#ringBtn').onclick = () => { $('#ringBtn').parentElement.insertAdjacentHTML('afterend', '<div class="rings" style="margin-top:12px">' + ringsSVG(6).svg + '</div>'); $('#ringBtn').parentElement.remove(); stage.querySelectorAll('.detail').forEach(d => d.remove()); say('r_intro'); exploreDone(new Set([1]), 1, go(S, [genSeason(pick(['fruehling', 'sommer'])), genWhyFall(), genRings(), genSeason(pick(['herbst', 'winter'])), genRings()])); };
+      setTimeout(() => $('#ringsLearn').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+    }
+  });
+  say('s3_intro');
+}
+function s4(S) {
+  stage.innerHTML = header(S.title) + qHead('s4_intro') + '<div class="cards">' +
+    TREES.map(t => `<button class="card" data-t="${t.id}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%"><img src="img/l_${t.id}.webp" alt="Blatt"><img src="img/fr_${t.id}.webp" alt="Frucht"></div>${t.name}<small style="font-weight:400;color:var(--soft)">Frucht: ${t.fruit}</small></button>`).join('') + '</div><div id="nadelLearn"></div>';
+  const seen = new Set(), seenN = new Set();
+  const tr = shuffle(TREES).map(t => t.id);
+  const game = go(S, shuffle([genFruit(tr[0]), genFruit(tr[1]), genFruit(tr[2]), genLeafName(tr[3]), genLeafName(tr[4]), genLeafName(tr[0]), ...shuffle(NADEL).slice(0, 2).map(n => genNadel(n.id))]));
+  stage.querySelector('.say').onclick = () => say('s4_intro');
+  // Schritt 2: Nadelbäume, sobald alle Laubbäume angetippt sind
+  const openNadel = () => {
+    $('#nadelLearn').innerHTML = `<h3 class="bhead">Die Nadelbäume</h3><div class="row"><button class="big" id="ndBtn">${SPK.replace('<svg', '<svg width="26" height="26"')} Was sind Nadelbäume?</button></div>`;
+    $('#ndBtn').onclick = () => {
+      const row = $('#ndBtn').parentElement;
+      row.insertAdjacentHTML('afterend', '<div class="cards">' + NADEL.map(n => `<button class="card" data-n="${n.id}"><img src="img/nz_${n.id}.webp" alt="Zweig">${n.name}</button>`).join('') + '</div>');
+      row.remove(); stage.querySelectorAll('.detail').forEach(d => d.remove());
+      setTimeout(() => $('#nadelLearn').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      $('#nadelLearn').querySelectorAll('[data-n]').forEach(c => c.onclick = () => {
+        c.classList.add('seen'); seenN.add(c.dataset.n); say('nd_' + c.dataset.n);
+        exploreDone(seenN, NADEL.length, game);
+      });
+      say('nd_intro');
+    };
+    setTimeout(() => $('#nadelLearn').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+  };
+  stage.querySelectorAll('[data-t]').forEach(c => c.onclick = () => {
+    c.classList.add('seen'); seen.add(c.dataset.t); say(['b_' + c.dataset.t, 'bz_' + c.dataset.t].filter(k => CLIPS[k]));
+    if (seen.size === TREES.length && !$('#nadelLearn').innerHTML) openNadel();
+  });
+  say('s4_intro');
+}
+function s5(S) {
+  stage.innerHTML = header(S.title) + qHead('s5_intro') + '<div class="cards">' +
+    CLASSES.map(c => `<button class="card" data-c="${c.id}">${HOUSE(c.id)}<span>${c.name}</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%">${c.ex.filter(a => !['fledermaus', 'blindschleiche', 'hirsch', 'maus', 'igel', 'kaefer'].includes(a)).slice(0, 3).map(a => `<img src="img/a_${a}.webp" alt="${esc(ANIMALS[a])}" style="aspect-ratio:1;object-fit:contain">`).join('')}</div></button>`).join('') + '</div>';
+  const seen = new Set();
+  stage.querySelector('.say').onclick = () => say('s5_intro');
+  stage.querySelectorAll('[data-c]').forEach(c => c.onclick = () => {
+    c.classList.add('seen'); seen.add(c.dataset.c); say('k_' + c.dataset.c);
+    const set = [...CLASSES.map(k => pick(k.ex.filter(a => !['fledermaus', 'blindschleiche'].includes(a)))), 'fledermaus', 'blindschleiche'];
+    const more = CLASSES.map(k => pick(k.ex.filter(a => !set.includes(a))) ).filter(Boolean).slice(0, 2);
+    exploreDone(seen, 4, go(S, [...shuffle([...set, ...more]).map(genClass), ...shuffle(Object.keys(SOUND_ANIMALS)).slice(0, 2).map(genSound)]));
+  });
+  say('s5_intro');
+}
+function s6(S) {
+  stage.innerHTML = header(S.title) + qHead('s6_intro') + '<div class="cards">' +
+    RULES.map(n => `<button class="card wide" data-r="${n}"><img src="img/rg${n}.webp" alt="">${esc(CLIPS['rg' + n])}</button>`).join('') + '</div>';
+  const seen = new Set();
+  stage.querySelector('.say').onclick = () => say('s6_intro');
+  stage.querySelectorAll('[data-r]').forEach(c => c.onclick = () => {
+    c.classList.add('seen'); seen.add(c.dataset.r); say(['rg' + c.dataset.r, 'wg' + c.dataset.r]);
+    exploreDone(seen, 7, go(S, shuffle(RULES).map(genRule)));
+  });
+  say('s6_intro');
+}
+const FACT_CAP = {f1: 'Säugetier · rotbraunes Fell', f2: '80 cm lang · 7 kg schwer', f3: 'Nachts unterwegs · wohnt im Bau', f4: 'Allesfresser', f5: 'Springt 5 m weit · wird 12 Jahre alt', f6: '3 bis 5 Junge im Frühling', f7: 'Feinde: Adler, Wolf, Mensch', f8: 'Jägersprache', e1: 'Eule · gut getarnt', e2: '40 cm gross · 600 g schwer', e3: 'Schläft am Tag · jagt in der Nacht', e4: 'Fliegt lautlos · frisst Mäuse', e5: 'Wald und Pärke · braucht Baumhöhlen', e6: '3 bis 6 Eier', e7: 'Wird 20 Jahre alt · Feinde: Habicht, Uhu'};
+function animalStation(S, a) {
+  const fox = a === 'fuchs', pre = fox ? 'f' : 'e', intro = fox ? 's7_intro' : 's8_intro';
+  const ids = fox ? ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'] : ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7'];
+  stage.innerHTML = header(S.title) + qHead(intro, `<img class="pic wide" src="img/${fox ? 'fuchs_gross' : 'kauz_gross'}.webp" alt="">`) +
+    '<div class="facts">' + ids.map(f => `<button data-f="${f}" aria-label="${esc(CLIPS[f])}" data-cap="${esc(FACT_CAP[f])}"><img src="img/x_${f}.webp" alt=""></button>`).join('') + '</div>' +
+    `<div class="row"><button class="opt" id="call">${fox ? 'Bellen vom Fuchs anhören' : 'Ruf vom Waldkauz anhören'}</button></div><div id="bodyLearn"></div>`;
+  const seenF = new Set(), seenB = new Set(), NB = BODY[a].parts.length;
+  const bodyQs = shuffle(BODY[a].parts.map(p => p[0])).slice(0, 3).map(id => genBody(a, id));
+  const game = go(S, shuffle([...shuffle(TF.filter(t => t[2][0] === pre).map(t => t[0])).slice(0, 5).map(genTF), ...bodyQs]));
+  stage.querySelector('.say').onclick = () => say(intro);
+  $('#call').onclick = () => playSound(fox ? 'fuchs' : 'waldkauz');
+  // Schritt 2: Körperteile erst, wenn alle Bilder angetippt sind (wie die Jahresringe in Station 3)
+  const openBody = () => {
+    $('#bodyLearn').innerHTML = `<h3 class="bhead">Die Körperteile</h3><div class="row"><button class="big" id="bpBtn">${SPK.replace('<svg', '<svg width="26" height="26"')} Wie heissen die Körperteile?</button></div>`;
+    $('#bpBtn').onclick = () => {
+      const row = $('#bpBtn').parentElement;
+      row.insertAdjacentHTML('afterend', bodyScene(a));
+      row.remove(); stage.querySelectorAll('.detail').forEach(d => d.remove());
+      setTimeout(() => $('#bodyLearn').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      $('#bodyLearn').querySelectorAll('[data-bp]').forEach(d => d.onclick = () => {
+        d.classList.add('seen'); seenB.add(d.dataset.bp); say('bp_' + d.dataset.bp);
+        exploreDone(seenB, NB, game);
+      });
+      say('bpi');
+    };
+    setTimeout(() => $('#bodyLearn').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+  };
+  stage.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    b.classList.add('seen'); seenF.add(b.dataset.f); say(b.dataset.f);
+    if (seenF.size === ids.length && !$('#bodyLearn').innerHTML) openBody();
+  });
+  say(intro);
+}
+const s7 = S => animalStation(S, 'fuchs'), s8 = S => animalStation(S, 'kauz');
+/* Bonus: Wozu der Wald gut ist und was ihm schadet */
+function genBonus(kind, n) {
+  const ids = kind === 'f' ? BF : BG, wrong = shuffle(ids.filter(x => x !== n)).slice(0, 2);
+  return choiceGen({ ask: kind === 'f' ? 'b_qf' : 'b_qg', readOptions: true,
+    top: `<div class="q"><img class="pic wide" src="img/b${kind}${n}.webp" alt=""></div><p class="qtext">${esc(CLIPS[kind === 'f' ? 'b_qf' : 'b_qg'])}</p>`,
+    options: shuffle([n, ...wrong]).map(k => ({ html: `<span>${esc(CLIPS['bn' + kind + k])}</span>`, clip: 'bn' + kind + k, correct: k === n, cls: 'txt' })), explain: ['b' + kind + n] });
+}
+function genHelp() {
+  return choiceGen({ ask: 'b_qh', readOptions: true, top: `<div class="q"><img class="pic wide" src="img/bonus.webp" alt=""></div><p class="qtext">${esc(CLIPS.b_qh)}</p>`,
+    options: shuffle([1, 2, 3]).map(k => ({ html: `<span>${esc(CLIPS['b_h' + k])}</span>`, clip: 'b_h' + k, correct: k === 1, cls: 'txt' })), explain: ['b_hx'] });
+}
+function bonus(S) {
+  const grp = (kind, ids, label) => `<h3 class="bhead">${label}</h3><div class="cards even">` +
+    ids.map(n => `<button class="card wide" data-b="${kind}${n}"><img src="img/b${kind}${n}.webp" alt="">${esc(CLIPS['bn' + kind + n])}</button>`).join('') + '</div>';
+  stage.innerHTML = header(S.title) + qHead('b_intro') + grp('f', BF, 'Wozu der Wald gut ist') + grp('g', BG, 'Was dem Wald schadet');
+  const seen = new Set(), BTOTAL = BF.length + BG.length;
+  const bonusGame = go(S, [...shuffle([...shuffle(BF).slice(0, 4).map(n => genBonus('f', n)), ...shuffle(BG).slice(0, 3).map(n => genBonus('g', n))]), genHelp()]);
+  stage.querySelector('.say').onclick = () => say('b_intro');
+  stage.querySelectorAll('[data-b]').forEach(c => c.onclick = () => {
+    c.classList.add('seen'); seen.add(c.dataset.b); say('b' + c.dataset.b);
+    exploreDone(seen, BTOTAL, bonusGame);
+  });
+
+  say('b_intro');
+}
+/* Extras im Startbild: Sinne vom Fuchs, Eulen in der Schweiz (kein Prüfungsstoff) */
+function extra(S) {
+  const fox = S.id === 'xfuchs', pre = fox ? 'sn' : 'ow', ids = fox ? SENSES : OWLS, nameKey = fox ? 'snn' : 'own', intro = fox ? 'xf_intro' : 'ow_intro';
+  stage.innerHTML = header(S.title) + qHead(intro) + '<div class="facts">' + ids.map(n => `<button data-z="${pre}${n}"><img src="img/${pre}${n}.webp" alt="">${esc(CLIPS[nameKey + n])}</button>`).join('') + '</div>' +
+    `<div class="row"><button class="opt" id="call">${fox ? 'Bellen vom Fuchs anhören' : 'Ruf vom Waldkauz anhören'}</button></div>`;
+  $('#call').onclick = () => playSound(fox ? 'fuchs' : 'waldkauz');
+  const seen = new Set();
+  const game = go(S, shuffle(ids).slice(0, 3).map(n => genPick(pre, fox ? 'sn_q' : 'ow_q', nameKey, pre, ids, n)));
+  stage.querySelector('.say').onclick = () => say(intro);
+  stage.querySelectorAll('[data-z]').forEach(c => c.onclick = () => {
+    c.classList.add('seen'); seen.add(c.dataset.z); say(c.dataset.z);
+    exploreDone(seen, ids.length, game);
+  });
+  say(intro);
+}
+/* Grosse Waldprüfung: gemischt aus allen Stationen (Interleaving) */
+function final(S) {
+  // Je 2 Fragen pro Lernziel (7 Lernziele aus dem Mäppchen = 14 Fragen), ohne Zurücklegen
+  const rules = shuffle(RULES).slice(0, 2);
+  const p1 = pick(PARTS).id, p2 = pick(['krone', 'stamm', 'wurzel', 'rinde', 'blatt'].filter(x => x !== p1));
+  const [t1, t2] = shuffle(SCHOOL_TREES);
+  const [f1, f2] = shuffle(Object.keys(FLOOR_ANIMALS));
+  const [k1, k2] = shuffle(CLASSES);
+  const animalQ = (a, pre) => Math.random() < .5
+    ? () => genTF(pick(TF.filter(t => t[2][0] === pre))[0])
+    : () => genBody(a, pick(BODY[a].parts)[0]);
+  const cands = [
+    ['regeln', () => genRule(rules[0])], ['regeln', () => genRule(rules[1])],
+    ['baumteile', () => genPart(p1)], ['baumteile', () => genPart(p2, true)],
+    ['laubbaeume', () => genFruit(t1.id)], ['laubbaeume', () => genLeafName(t2.id)],
+    ['stockwerke', () => genOrder()], ['stockwerke', () => genFloorName(pick(FLOORS).id)],
+    ['tierstockwerk', () => genFloorAnimal(pick(FLOOR_ANIMALS[f1]), f1)], ['tierstockwerk', () => genFloorAnimal(pick(FLOOR_ANIMALS[f2]), f2)],
+    ['tierklassen', () => genClass(pick(k1.ex))], ['tierklassen', () => genClass(pick(k2.ex))],
+    ['fuchskauz', animalQ('fuchs', 'f')], ['fuchskauz', animalQ('kauz', 'e')],
+  ];
+  // Fragen zum gleichen Lernziel nicht direkt hintereinander
+  let sel;
+  for (let t = 0; t < 500; t++) {
+    sel = shuffle(cands);
+    if (sel.every((c, i) => i === 0 || c[0] !== sel[i - 1][0])) break;
+  }
+  const pool = sel.map(c => c[1]());
+  stage.innerHTML = header('Die grosse Waldprüfung') + qHead('final_intro', '<img class="pic wide" src="img/kauz_gross.webp" alt="">') + '<div class="next"><button class="big green pulse" id="goFinal">Ich bin bereit!</button></div>';
+  stage.querySelector('.say').onclick = () => say('final_intro');
+  say('final_intro');
+  $('#goFinal').onclick = () => runQuiz('Die grosse Waldprüfung', pool, res => {
+    const good = res.filter(Boolean).length;
+    save.done.final = true; save.best14 = Math.max(save.best14 || 0, good); persist();
+    stage.innerHTML = header('Die grosse Waldprüfung') + `<div class="end"><div class="acorns">${good} / 14</div><p class="qtext">${good >= 11 ? 'Du bist ein echter Waldforscher!' : 'Gut gemacht! Morgen nochmals?'}</p>
+      <img class="badge" src="img/a_waldkauz.webp" alt="" style="border-radius:50%"><div class="row"><button class="big" id="again">Nochmals</button><button class="big green" id="back">Zum Waldweg</button></div></div>`;
+    confetti(); say(good >= 11 ? ['final_top', 'again'] : ['final_ok']);
+    $('#again').onclick = () => openStation('final');
+    $('#back').onclick = () => { stopTalk(); renderHome(); show('home'); };
+  });
+}
+
+renderHome();
+}
+</script>
+</body>
+</html>

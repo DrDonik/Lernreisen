@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernreisen</title>
+<style>
+@font-face{font-family:'Fredoka';font-weight:500 600;font-display:swap;src:url(wald/fonts/fredoka.woff2) format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#1d3a2a;color:#fbf7ee;font-family:Fredoka,system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto}
+h1{font-size:36px;font-weight:600;margin:0 0 20px}
+.reisen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),480px));gap:24px}
+.reise{display:block;background:#fbf7ee;color:#2b2a22;border-radius:22px;overflow:hidden;text-decoration:none;box-shadow:0 6px 0 #0f2418}
+.reise:focus-visible{outline:4px solid #e07a2f;outline-offset:4px}
+.reise img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.reise span{display:block;padding:14px 20px 18px;font-size:30px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Lernreisen</h1>
+<div class="reisen">
+<a class="reise" href="wald/"><img src="wald/img/cover.webp" alt=""><span>Wald</span></a>
+</div>
+</main>
+</body>
+</html>
