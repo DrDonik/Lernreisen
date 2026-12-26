@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stromreise">
-<meta name="description" content="Interaktive Lernreise über Strom für Kinder der 2. Klasse, mit zweiundzwanzig Stationen in vier Stromkreisen: Schalter mit Ampel und Treppenhauslicht, Magnete mit Kompass, Alarmanlage mit Relais, Motor mit Luftschraube. Das Kind baut jede Schaltung Teil für Teil nach, sieht den Strom als gelbe Pfeile fliessen, sagt voraus, was passiert, und löst Rätsel. Violette Seite mit gezeichneter Steckplatte, Diamant und Waschbär. Schaltkreis-Simulation, Elektrobaukasten.">
+<meta name="description" content="Interaktive Lernreise über Strom für Kinder der 2. Klasse, mit siebenundzwanzig Stationen in fünf Stromkreisen: Schalter mit Ampel und Treppenhauslicht, Magnete mit Kompass, Alarmanlage mit Relais, Motor mit Luftschraube, Kabel zwischen zwei Platten. Das Kind baut jede Schaltung Teil für Teil nach, sieht den Strom als gelbe Pfeile fliessen, sagt voraus, was passiert, und löst Rätsel. Violette Seite mit gezeichneter Steckplatte, Diamant und Waschbär. Schaltkreis-Simulation, Elektrobaukasten.">
 <style>
 /* Schriften lokal eingebettet (SIL Open Font License), kein Abruf bei Google */
 @font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(fonts/andika-400.woff2) format('woff2')}
@@ -43,7 +43,7 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 .opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border-radius:16px;padding:10px 14px;min-height:66px;font-weight:700;font-size:20px;line-height:1.2;box-shadow:0 0 0 3px var(--line),0 5px 0 var(--line)}
 .opt svg{width:46px;height:46px;flex:none}
 .opt.bad{display:none}
-#panel.tight{gap:7px;padding:12px 14px}.tight #txt,.tight #fb,.tight .opt{font-size:18px;line-height:1.3}.tight h2{font-size:23px!important}.tight #knoepfe{gap:8px}.tight .opt{min-height:50px;padding:6px 12px}.tight .lite{min-height:44px}.tight .st{font-size:17px;gap:3px 10px}.tight #pic{height:95px;flex-basis:95px}
+#panel.tight{gap:7px;padding:12px 14px}.tight #txt,.tight #fb,.tight .opt{font-size:18px;line-height:1.3}.tight h2{font-size:23px!important}.tight #knoepfe{gap:8px}.tight .opt{min-height:50px;padding:6px 12px}.tight .lite{min-height:44px}.tight .st{font-size:17px;gap:0 10px}.tight #pic{height:95px;flex-basis:95px}
 .lite{min-height:46px;font-size:17px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
 .two{display:flex;gap:10px}.two>*{flex:1}
 .st{display:grid;grid-template-columns:1fr auto;gap:8px 10px;margin:0;font-size:19px}
@@ -88,7 +88,7 @@ nav .tool svg{width:28px;height:28px}
 <nav aria-label="Teile der Station">
 <button id="tH" class="tool" aria-label="Zur Karte"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 14L14 4l11 10M7 12v12h14V12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="t0">Bauen</button><button id="t1">Testen</button><button id="t2">Rätsel</button><button id="t3">Frei spielen</button><button id="tL" class="tool" aria-label="Lupe: ein Teil erklären"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 18l7 7" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button><button id="tR" class="tool" aria-label="Von vorn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 9a10 10 0 1 1-2 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M5 2v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
-<section id="home"><div><h1>Stromreise</h1><p id="hint">Schliesse den Kreis! Dann fliesst der Strom.</p></div><svg id="map" role="group" aria-label="Vier Stromkreise mit Stationen"></svg><button id="toE">Für Eltern</button></section>
+<section id="home"><div><h1>Stromreise</h1><p id="hint">Schliesse den Kreis! Dann fliesst der Strom.</p></div><svg id="map" role="group" aria-label="Fünf Stromkreise mit Stationen"></svg><button id="toE">Für Eltern</button></section>
 <div id="play">
 <svg id="board" role="group" aria-label="Steckplatte"></svg>
 <svg id="zoom" viewBox="0 0 1000 700" role="group" aria-label="Teil ganz gross" hidden></svg>
@@ -99,7 +99,7 @@ nav .tool svg{width:28px;height:28px}
 <section id="eltern" hidden>
 <button id="noE">Zurück zur Reise</button>
 <h2>Für Eltern</h2>
-<p>Die Stromreise begleitet neunzehn Versuche aus «Easy Elektro Start» von KOSMOS in vier Stromkreisen, dazu drei Stationen mit einem eigenen Aufbau. Auf der Übersicht wählt der Hebel an der Batterie den Kreis. Alle Stationen sind offen, die empfohlene nächste blinkt. Jede Station hat vier Teile: bauen, testen, rätseln, frei spielen. Noch ohne Ton.</p>
+<p>Die Stromreise begleitet zwanzig Versuche aus «Easy Elektro Start» und zwei aus «Easy Elektro Light» von KOSMOS in fünf Stromkreisen, dazu fünf Stationen mit einem eigenen Aufbau. Auf der Übersicht wählt der Hebel an der Batterie den Kreis. Alle Stationen sind offen, die empfohlene nächste blinkt. Jede Station hat vier Teile: bauen, testen, rätseln, frei spielen. Noch ohne Ton.</p>
 <h3>Kreis «Schalter»</h3>
 <ul>
 <li><b>Licht an (Versuch 1):</b> Strom fliesst nur im geschlossenen Kreis.</li>
@@ -124,6 +124,7 @@ nav .tool svg{width:28px;height:28px}
 <li><b>Haltet den Dieb! (56):</b> Der Magnetschalter löst Alarm aus. Kommt der Magnet zurück, ist alles vergessen.</li>
 <li><b>Das Gedächtnis (58):</b> Das Relais kann sich selbst mit Strom versorgen und bleibt angezogen.</li>
 <li><b>Der schlaue Alarm (59):</b> Beides zusammen. Der Alarm verstummt erst, wenn jemand den Taster drückt.</li>
+<li><b>Der Tresor (60):</b> Zwei Umschalter sind der Geheimcode. Bei falschem Code oder falschem Taster lärmt es, bis der Schalter auf Aus steht. Offen ist der Tresor, wenn das Lämpchen leuchtet und es still ist. Mit einem Trick leuchtet es auch bei falschem Code: linker Hebel nach oben, rechter Hebel nach links und beide Taster zugleich. Dann lärmt es aber weiter. Verriegelt wird nichts.</li>
 </ul>
 <h3>Kreis «Motor»</h3>
 <ul>
@@ -133,6 +134,20 @@ nav .tool svg{width:28px;height:28px}
 <li><b>Vorwärts und rückwärts (40):</b> Die Stromrichtung bestimmt die Drehrichtung.</li>
 <li><b>Die Motor-Bremse (55):</b> Ein auslaufender Motor bremst sich selber, wenn sein Kreis geschlossen ist. Braucht das Relais aus dem Kreis «Alarm».</li>
 <li><b>Abheben! (39):</b> Umgekehrt eingebaut lässt der Motor die Luftschraube fliegen.</li>
+</ul>
+<h3>Kreis «Kabel» (braucht den Kasten «Easy Elektro Light»)</h3>
+<ul>
+<li><b>Was leitet? (Light 8):</b> Metalle leiten den Strom, Holz, Glas und Kunststoff nicht.</li>
+<li><b>Der Stolperdraht (Light 16):</b> Der Strom nimmt vor allem den leichten Weg durch das Kabel. Reisst es ab, muss er durch den Summer.</li>
+<li><b>Die lange Klingel (eigener Aufbau, beide Kästen):</b> Taster und Summer liegen auf zwei Platten, aber im gleichen Kreis.</li>
+<li><b>Das Relais hilft weiter (eigener Aufbau, beide Kästen):</b> Ein Kreis schaltet einen zweiten Kreis mit eigener Batterie, ähnlich wie beim Telegrafen.</li>
+</ul>
+<h3>Kabel</h3>
+<ul>
+<li><b>Die Kabel nie an eine Steckdose, ein Netzteil oder ein Gerät halten.</b> Nur Gegenstände prüfen, die an keinem Strom hängen.</li>
+<li>Beim Stolperdraht muss das Lämpchen eingebaut sein. Eine Leiste an seiner Stelle wäre ein Kurzschluss.</li>
+<li>Zwei Batteriefächer nie miteinander verbinden. Beim Relais führen die Kabel darum nur zur Spule.</li>
+<li>Wer über das Kabel stolpert, soll nur das Kabel abreissen und nicht hinfallen. Spielt es lieber mit der Hand oder einer Figur.</li>
 </ul>
 <h3>Luftschraube und Motor</h3>
 <ul>
@@ -145,7 +160,7 @@ nav .tool svg{width:28px;height:28px}
 <ul>
 <li>Die Leiste an der Batterie kommt zum Schluss. So fliesst beim Bauen kein Strom.</li>
 <li>Wo der Hebel der echten Umschalter beim Einbauen steht, ist Zufall. Leuchtet zuerst etwas anderes als hier, legt den Hebel um.</li>
-<li>Kreuzen sich zwei Leisten (Versuch 59, bei B5 und F6), ist das richtig so. Lange Leisten haben unten nur an den Enden Kontakt, oben dagegen an jedem Punkt.</li>
+<li>Kreuzen sich zwei Leisten (Versuch 59 bei B5 und F6, Versuch 60 bei E4), ist das richtig so. Lange Leisten haben unten nur an den Enden Kontakt, oben dagegen an jedem Punkt.</li>
 <li>Verhält sich eine Schaltung anders als hier oder werden Batterien oder Teile warm, sofort die Leiste an der Batterie abziehen.</li>
 </ul>
 <h3>Magnete</h3>
@@ -184,7 +199,7 @@ nav .tool svg{width:28px;height:28px}
 <p>Stromreise von DrDonik, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a>. Schriften Andika und Fredoka: SIL Open Font License. Privates Projekt, nicht von KOSMOS. Zum Bauen braucht ihr den Kasten und seine Anleitung.</p>
 </section>
 </div>
-<script src="stations.js"></script>
-<script src="app.js"></script>
+<script src="stations.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
