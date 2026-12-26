@@ -37,13 +37,13 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 #fb{margin:0;font-weight:700}#fb:empty{display:none}#fb.ok{color:var(--ok)}#fb.no{color:var(--bad)}
 #pic{align-self:center;width:100%;height:170px;flex:0 0 170px}
 #pic:empty{display:none}#pic svg{width:100%;height:100%;display:block}
-#acts{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+#knoepfe{margin-top:auto;display:flex;flex-direction:column;gap:12px}
 .big{background:var(--acc);color:#fff;font:600 24px/1.1 Fredoka,sans-serif;padding:12px 20px;border-radius:99px;box-shadow:0 5px 0 #a33f15;min-height:58px;margin-bottom:5px}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #a33f15}
 .opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border-radius:16px;padding:10px 14px;min-height:66px;font-weight:700;font-size:20px;line-height:1.2;box-shadow:0 0 0 3px var(--line),0 5px 0 var(--line)}
 .opt svg{width:46px;height:46px;flex:none}
 .opt.bad{display:none}
-#panel.tight{gap:7px;padding:12px 14px}.tight #txt,.tight #fb,.tight .opt{font-size:18px;line-height:1.3}.tight h2{font-size:23px!important}.tight #acts{gap:8px}.tight .opt{min-height:50px;padding:6px 12px}.tight .lite{min-height:44px}.tight .st{font-size:17px;gap:3px 10px}.tight #pic{height:95px;flex-basis:95px}
+#panel.tight{gap:7px;padding:12px 14px}.tight #txt,.tight #fb,.tight .opt{font-size:18px;line-height:1.3}.tight h2{font-size:23px!important}.tight #knoepfe{gap:8px}.tight .opt{min-height:50px;padding:6px 12px}.tight .lite{min-height:44px}.tight .st{font-size:17px;gap:3px 10px}.tight #pic{height:95px;flex-basis:95px}
 .lite{min-height:46px;font-size:17px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
 .two{display:flex;gap:10px}.two>*{flex:1}
 .st{display:grid;grid-template-columns:1fr auto;gap:8px 10px;margin:0;font-size:19px}
@@ -93,7 +93,7 @@ nav .tool svg{width:28px;height:28px}
 <svg id="board" role="group" aria-label="Steckplatte"></svg>
 <svg id="zoom" viewBox="0 0 1000 700" role="group" aria-label="Teil ganz gross" hidden></svg>
 <section id="panel" aria-live="polite">
-<div id="dots"></div><h2 id="ttl"></h2><div id="pic"></div><p id="txt"></p><p id="fb"></p><div id="acts"></div>
+<div id="dots"></div><h2 id="ttl"></h2><div id="pic"></div><p id="txt"></p><p id="fb"></p><div id="knoepfe"></div>
 </section>
 </div>
 <section id="eltern" hidden>
