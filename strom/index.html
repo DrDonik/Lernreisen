@@ -88,7 +88,7 @@ nav .tool svg{width:28px;height:28px}
 <nav aria-label="Teile der Station">
 <button id="tH" class="tool" aria-label="Zur Karte"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 14L14 4l11 10M7 12v12h14V12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="t0">Bauen</button><button id="t1">Testen</button><button id="t2">Rätsel</button><button id="t3">Frei spielen</button><button id="tL" class="tool" aria-label="Lupe: ein Teil erklären"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 18l7 7" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button><button id="tR" class="tool" aria-label="Von vorn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 9a10 10 0 1 1-2 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M5 2v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
-<section id="home"><div><h1>Stromreise</h1><p id="hint">Schliesse den Kreis! Dann fliesst der Strom.</p></div><svg id="map" role="group" aria-label="Vier Stromkreise mit Stationen"></svg><button id="toE">Für Eltern</button></section>
+<section id="home"><div><h1>Stromreise</h1><p id="hint">Schliesse den Kreis! Dann fliesst der Strom.</p></div><svg id="map" role="group" aria-label="Fünf Stromkreise mit Stationen"></svg><button id="toE">Für Eltern</button></section>
 <div id="play">
 <svg id="board" role="group" aria-label="Steckplatte"></svg>
 <svg id="zoom" viewBox="0 0 1000 700" role="group" aria-label="Teil ganz gross" hidden></svg>
@@ -124,7 +124,7 @@ nav .tool svg{width:28px;height:28px}
 <li><b>Haltet den Dieb! (56):</b> Der Magnetschalter löst Alarm aus. Kommt der Magnet zurück, ist alles vergessen.</li>
 <li><b>Das Gedächtnis (58):</b> Das Relais kann sich selbst mit Strom versorgen und bleibt angezogen.</li>
 <li><b>Der schlaue Alarm (59):</b> Beides zusammen. Der Alarm verstummt erst, wenn jemand den Taster drückt.</li>
-<li><b>Der Tresor (60):</b> Zwei Umschalter sind der Geheimcode. Bei falschem Code oder falschem Taster lärmt es, bis der Schalter auf Aus steht. Das Lämpchen zeigt nur, dass der Code stimmt, verriegelt wird nichts.</li>
+<li><b>Der Tresor (60):</b> Zwei Umschalter sind der Geheimcode. Bei falschem Code oder falschem Taster lärmt es, bis der Schalter auf Aus steht. Offen ist der Tresor, wenn das Lämpchen leuchtet und es still ist. Mit einem Trick leuchtet es auch bei falschem Code: linker Hebel nach oben und beide Taster zugleich. Dann lärmt es aber weiter. Verriegelt wird nichts.</li>
 </ul>
 <h3>Kreis «Motor»</h3>
 <ul>
@@ -199,7 +199,7 @@ nav .tool svg{width:28px;height:28px}
 <p>Stromreise von DrDonik, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a>. Schriften Andika und Fredoka: SIL Open Font License. Privates Projekt, nicht von KOSMOS. Zum Bauen braucht ihr den Kasten und seine Anleitung.</p>
 </section>
 </div>
-<script src="stations.js"></script>
-<script src="app.js"></script>
+<script src="stations.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

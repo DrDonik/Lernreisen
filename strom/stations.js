@@ -407,7 +407,7 @@ const ST=[
  {s:{power:1,u1:1,u2:1},h:Q,t:'Du stellst den Schalter auf Ein. Niemand drückt einen Taster. Was passiert?',o:['Es lärmt sofort','Es bleibt still'],ic:['loud','quiet'],r:0,act:'sw',w:1700,do:'Probiere es aus. Stelle den Schalter auf Ein.'},
  {s:{power:1,u1:1,u2:1,sw:1,relay:1},h:'Sofort Alarm!',t:'Der linke Hebel schickt den Strom direkt zum Summer. Stelle den Schalter auf Aus.',act:'sw'},
  {s:{power:1,u1:1,u2:1},h:'Weisst du den Code noch?',t:'Stelle beide Hebel wieder richtig ein.',act:'ziel',ziel:{u1:0,u2:0}},
- {s:{power:1},h:'Gut gesichert!',t:'Der Waschbär gibt auf. Nur wer den Code und den Taster kennt, öffnet den Tresor.'}],
+ {s:{power:1},h:'Gut gesichert!',t:'Der Waschbär gibt auf. Offen ist der Tresor nur, wenn es leuchtet und still ist.'}],
  quiz:[
  {s:{power:1,sw:1,relay:1},h:'Es lärmt weiter',t:'Der Waschbär hat den linken Taster schon losgelassen. Wo kommt der Strom für den Summer durch?',spots:[[500,600,'Linker Taster'],[700,362,'Unterer Kontakt im Relais'],[800,600,'Rechter Taster']],r:1,ok:'Genau! Der Hebel im Relais ist unten. Der Strom läuft dort durch und hält das Relais wach.',no:['Der linke Taster ist wieder offen. Dort kommt nichts durch.','','Der rechte Taster ist offen. Dort kommt nichts durch.']},
  {s:{power:1},h:'Wie viele Codes?',t:'Jeder Hebel hat zwei Stellungen. Wie viele Codes kann der Waschbär mit zwei Hebeln einstellen?',o:['2','3','4'],r:2,demo:[{u2:1},{u1:1},{u2:0}],ok:'Genau, vier! Und nur einer davon ist richtig.',no:['Zwei gibt es schon mit einem Hebel. Und mit beiden?','Schreibe sie auf: links unten oder oben, rechts links oder rechts.']},
@@ -541,7 +541,7 @@ const ST=[
 {nr:208,name:'Was leitet?',ic:'leitet',platten:[KLEIN],
  dinge:[{g:'loeffel',n:'Löffel',leit:1},{g:'folie',n:'Alufolie',leit:1},{g:'holz',n:'Holz'},{g:'glas',n:'Glas'},{g:'ente',n:'Ente aus Kunststoff'},{g:'muenze',n:'Münze',leit:1}],
  parts:[{t:'batt',x:300,y:200,l:1},{t:'lamp',x:400,y:200,l:1},{w:[5,4,6,4],l:1},{w:[3,2,4,2],l:2},{w:[3,4,5,4],l:2},
- {kab:'schwarz',l:2,p:L8.s.los,lage:c=>L8.s[c.nah==='kabel'?'zu':c.nah?'ding':'los'],wo:'Stecke ein Ende auf B6. Das andere Ende bleibt lose.'},
+ {kab:'schwarz',l:2,p:L8.s.los,lage:c=>L8.s[c.nah==='kabel'?'zu':c.nah?'ding':'los'],wo:'Stecke ein Ende auf B6. Das andere Ende bleibt lose.',tip:'Halte es nie an eine Steckdose!'},
  {kab:'rot',l:2,id:'last',p:L8.r.los,lage:c=>L8.r[c.nah==='kabel'?'zu':c.nah?'ding':'los'],wo:'Stecke ein Ende auf D6. Das andere Ende bleibt lose.',tip:'Jetzt ist der Strom dran.'}],
  built:'Alle 7 Teile stecken. Es ist noch dunkel. Das muss so sein.',
  paths:['ding','zu'].map(k=>({w:[[300,400],...kurve(L8.r[k]),...kurve(L8.s[k]).reverse(),[300,200],[300,400]],on:k==='zu'?c=>c.nah==='kabel':c=>['loeffel','folie','muenze'].includes(c.nah),lamp:1})),
@@ -560,7 +560,7 @@ const ST=[
  {s:{power:1},h:'Aussen Kunststoff',t:'Ein Kabel ist innen aus Metall und aussen aus Kunststoff. Wozu ist der Kunststoff da?',o:['Der Strom läuft darin schneller','Der Strom bleibt im Kabel','Das Kabel bleibt schön warm'],r:1,ok:'Genau! Kunststoff leitet nicht. Darum kannst du ein ganzes Kabel anfassen.',no:['Der Strom läuft im Metall. Kunststoff leitet ihn gar nicht.','','Ein Kabel braucht keine Wärme. Denke an die Ente aus Kunststoff: Leitet sie?']},
  {s:{power:1},h:'Die Münze',t:'Am Magnet hat die Münze nicht geklebt. Was passiert hier mit ihr?',o:['Dunkel, denn sie klebt nicht am Magnet','Es leuchtet, denn sie ist aus Metall','Es leuchtet nur schwach'],r:1,demo:[{nah:'muenze'}],ok:'Genau! Alle Metalle leiten. Am Magnet kleben aber nur wenige, zum Beispiel Eisen.',no:['Die Alufolie klebt auch nicht am Magnet. Was war mit ihr?','','Metall lässt den Strom gut durch. Wie hell war es beim Löffel?']}],
  end:'Baue es in echt und teste zehn Dinge aus dem Zimmer. Nie eine Steckdose, nie ein Gerät!',
- free:'Tippe auf die Dinge oder auf die Enden der Kabel.'},
+ free:'Tippe auf die Dinge oder auf die Enden der Kabel. In echt gilt: Nie an eine Steckdose!'},
 
 {nr:216,name:'Der Stolperdraht',ic:'stolper',platten:[KLEIN],rac:[968,585],
  parts:[{t:'batt',x:300,y:200,l:1},{t:'lamp',x:400,y:400,l:1,id:'la'},{t:'summer',x:700,y:200,l:1,tip:'Das Plus zeigt nach unten.'},{w:[5,2,5,2],l:1},{w:[3,2,5,2],l:2},{w:[7,2,7,2],l:2},{w:[6,4,7,4],l:2},{w:[5,2,7,2],l:3},
@@ -579,7 +579,7 @@ const ST=[
  {s:{power:1,ab:1,rac:1},h:'Finde die Lücke',t:'Es lärmt. Wo ist der leichte Weg offen?',spots:[[500,400,'Lämpchen'],[600,400,'Ende des roten Kabels'],[700,300,'Summer']],r:1,ok:'Genau! Hier war das rote Kabel angesteckt.',no:['Durch das Lämpchen fliesst noch Strom, nur zu wenig zum Leuchten.','','Durch den Summer fliesst gerade Strom. Darum lärmt er.']},
  {s:{power:1},h:'Innen gebrochen',t:'Das rote Kabel steckt noch. Aber innen ist der Draht gebrochen. Was passiert?',o:['Es bleibt still, denn das Kabel steckt','Es lärmt','Das Lämpchen leuchtet heller'],r:1,demo:[{bruch:1}],ok:'Genau! Der Strom läuft im Draht. Ist er gebrochen, ist das wie ein abgerissenes Kabel.',no:['Der Strom läuft innen im Draht. Kommt er dort noch durch?','','Zum Leuchten braucht das Lämpchen den leichten Weg. Ist der noch da?']},
  {s:{power:1,miss:'la'},h:'Ohne Lämpchen',t:'Das Lämpchen fehlt. Nun reisst der Waschbär das Kabel ab. Was passiert?',o:['Es lärmt','Es lärmt nur kurz','Gar nichts'],r:2,demo:[{ab:1,rac:1}],ok:'Genau! Beide Wege führen durch das Lämpchen. Stecke dort nie nur eine Leiste ein, das wäre ein Kurzschluss.',no:['Fahre dem Weg von Plus nach. Kommt der Strom bis zum Summer?','Fahre dem Weg von Plus nach. Kommt der Strom bis zum Summer?']}],
- end:'Baue die Falle in echt. Lege das Kabel so, dass jemand daran hängen bleibt. Pass auf, dass niemand hinfällt!',
+ end:'Baue die Falle in echt. Eine Spielfigur ist der Dieb. Sie reisst das Kabel ab. Spanne es nie dort, wo jemand geht!',
  free:'Tippe auf das rote Kabel. Reisse es ab und stecke es wieder an.'},
 
 {nr:104,name:'Die lange Klingel',ic:'klingel',platten:[OBEN,UNTEN],hold:250,

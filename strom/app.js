@@ -108,7 +108,7 @@ $('board').innerHTML=`<g id="brett"></g><g id="dinge"></g>
 /* st = Nummer des Versuchs (0 = Übersicht), k = gewählter Stromkreis */
 const S={v:5,st:0,k:0,tab:0,slow:0,p:{}};
 try{const o=JSON.parse(localStorage.getItem('stromreise')||'null'),alt=JSON.parse(localStorage.getItem('stromreise59')||'null');
- if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;o.v=5;Object.assign(S,o)}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
+ if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;o.v=5;Object.assign(S,o);if(!KR[S.k])S.k=0}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
 const save=()=>{try{localStorage.setItem('stromreise',JSON.stringify(S))}catch(e){}};
 const me=()=>S.p[X.nr]||(S.p[X.nr]={build:0,step:0,quiz:0,done:[0,0,0]});
 const finished=s=>{const p=S.p[s.nr];return!!(p&&p.done[1]&&p.done[2])};
@@ -304,7 +304,7 @@ function free(){clear();set({power:1});showState();save();panel('Frei spielen',X
   if(X.schub)h.push([querBox(),'Magnet umdrehen',()=>{c.dreh=c.dreh?0:1;c.pos=0;physics();arm()}]);
   if(X.stab)h.push([stabBox(),c.mag?'Magnet wegziehen':'Magnet hinschieben',()=>{c.mag=c.mag?0:1;physics();arm()}]);
   if(X.gem)h.push([gemBox(),c.gem?'Diamant wegnehmen':'Diamant hinlegen',()=>{c.gem=c.gem?0:1;c.rac=c.gem?0:1;physics();arm()}]);
-  if(X.dinge)for(const g of[...X.dinge.map(d=>d.g),'kabel'])if(g!=='kabel'||!c.nah||c.nah===g)h.push([dingBox(g),g==='kabel'?'Enden der Kabel':X.dinge.find(d=>d.g===g).n,()=>{c.nah=c.nah===g?'':g;active();const d=X.dinge.find(d=>d.g===c.nah);$('fb').textContent=c.nah?d?d.n+(d.leit?' leitet.':' leitet nicht.'):'Der Kreis ist zu.':'';$('path').innerHTML='';later(()=>{physics();},400);arm()}]);
+  if(X.dinge)for(const g of[...X.dinge.map(d=>d.g),'kabel'])if(g!=='kabel'||!c.nah||c.nah===g)h.push([dingBox(g),g==='kabel'?'Enden der Kabel':X.dinge.find(d=>d.g===g).n,()=>{c.nah=c.nah===g?'':g;const d=X.dinge.find(d=>d.g===c.nah);$('fb').textContent=c.nah?d?d.n+(d.leit?' leitet.':' leitet nicht.'):'Der Kreis ist zu.':'';$('path').innerHTML='';shape='-';later(physics,400);arm()}]);
   if(X.rac)h.push([[540,c.ab?600:340,200,120],c.ab?'Kabel anstecken':'Kabel abreissen',()=>{c.ab=c.rac=c.ab?0:1;physics();arm()}]);
   if(X.nr===1)h.push([byId('top').b,c.miss?'Teil anstecken':'Teil wegnehmen',()=>{c.miss=c.miss?'':'top';showState();physics();arm()}]);hits(h)};if(X.schub)btn('Magnet zurücklegen',()=>{c.pos=0;physics();arm()},'lite');arm()}
 /* Frei spielen am Tisch */
