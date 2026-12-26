@@ -1,6 +1,11 @@
 /* Stromreise: Zeichnung, Simulation und Ablauf. Inhalte stehen in stations.js. */
 {
-const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)');
+/* Inhaltsblocker wie «Wipr Extra» entfernen leere Behälter aus der Seite. Die Teile des Textfelds
+   bleiben darum hier in der Hand: Sobald eines Inhalt hat und fehlt, kommt es an seinen Platz zurück. */
+const PANEL=[['dots','div'],['ttl','h2'],['pic','div'],['txt','p'],['fb','p'],['knoepfe','div']].map(([id,tag])=>{const e=document.getElementById(id)||document.createElement(tag);e.id=id;return e});
+const lost=e=>!e.isConnected&&e.hasChildNodes();
+const heal=()=>{const p=document.getElementById('panel');PANEL.forEach((e,i)=>{if(lost(e))p.insertBefore(e,PANEL.slice(i+1).find(n=>n.parentNode===p)||null)})};
+const $=i=>PANEL.find(e=>e.id===i)||document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)');
 /* ---------- Zeichnung der Teile ---------- */
 const R=' ABCDEFG';
 const ln=(a,b,c,d,s,w)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -74,7 +79,7 @@ for(let r=1;r<=7;r++)for(let c=1;c<=10;c++){holes+=`<circle cx="${c*100}" cy="${
 for(let c=1;c<=10;c++)lab+=`<text x="${c*100}" y="52" text-anchor="middle">${c}</text>`;
 for(let r=1;r<=7;r++)for(const x of [42,1056])lab+=`<text x="${x}" y="${r*100+10}" text-anchor="middle">${R[r]}</text>`;
 $('board').innerHTML=`<rect x="12" y="20" width="1066" height="750" rx="26" fill="#241344"/><rect x="12" y="12" width="1066" height="750" rx="26" fill="#efedf3"/><g id="loch">${holes}<g fill="#7a748a" font-size="30" font-weight="700">${lab}</g></g>
-<path d="M-900 960v-62q1445-40 2890 0v62z" fill="#2c1852"/>
+<path id="boden" d="M-900 960v-62q1445-40 2890 0v62z" fill="#2c1852"/>
 <g id="siegel"></g><g id="stab"><rect x="-26" y="6" width="52" height="150" rx="6" fill="#1c1238" opacity=".22"/><rect x="-26" width="52" height="75" fill="#d8232a"/><rect x="-26" y="75" width="52" height="75" fill="#4d4b57"/><g font-size="34" font-weight="700" fill="#fff" text-anchor="middle"><text y="46">N</text><text y="126">S</text></g></g><g id="parts"></g><g id="quer">${stab(260,64).replace('#4d4b57','#x').replace('#d8232a','#4d4b57').replace('#x','#d8232a').replace('>S<','>#<').replace('>N<','>S<').replace('>#<','>N<')}</g><g id="blatt"></g><g id="path" fill="none" stroke="#ffc400" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"></g><g id="mag" transform="translate(345 552)"><rect width="24" height="48" fill="#d8232a"/><rect y="48" width="24" height="48" fill="#4d4b57"/><text x="12" y="32" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">N</text><text x="12" y="80" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">S</text></g><g id="dreh" fill="none" stroke="#e8622c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"></g><g id="auto"><ellipse cy="46" rx="92" ry="9" fill="#1c1238" opacity=".2"/><path d="M-90 28V4q0-14 16-16l26-4 22-26q6-6 14-6H16q9 0 15 7l20 23 28 6q13 3 13 16v24z" fill="#2f7fd0"/><path d="M-32-16l16-20H-2v20zM8-16v-20h7l17 20z" fill="#d7f0ff"/><path d="M80 2h11v10H80z" fill="#ffe95c"/><g class="rad"><circle r="19" fill="#2a2140"/><path d="M-10 0h20M0-10v20" stroke="#fff" stroke-width="4"/></g><g class="rad"><circle r="19" fill="#2a2140"/><path d="M-10 0h20M0-10v20" stroke="#fff" stroke-width="4"/></g></g><g id="over"></g><g id="flow"></g>
 <g id="waves" fill="none" stroke="#e8622c" stroke-width="9" stroke-linecap="round" pointer-events="none"><path d="M752 374q16 26 0 52M648 374q-16 26 0 52"/><path d="M776 358q28 42 0 84M624 358q-28 42 0 84"/></g>
 <g id="rac"><ellipse cx="0" cy="98" rx="105" ry="12" fill="#170a30"/><path d="M62 78q62-20 52-86-2-28-22-22-14 6-6 28 6 40-40 52z" fill="#7b7689"/><path d="M116 8l-26 8M112 36l-28 0M94 62l-22-14" stroke="#2f2b3a" stroke-width="13"/>
@@ -174,9 +179,9 @@ let vis=[];
 function showParts(f){vis=X.parts.filter(f);$('parts').innerHTML=X.parts.map((p,i)=>[p,i]).filter(([p])=>vis.includes(p)).sort((a,b)=>a[0].l-b[0].l||a[1]-b[1]).map(([p])=>draw(p)).join('');paint()}
 const showState=()=>showParts(p=>p.g?!(c.leer&&p.g!=='kompass')&&(p.g==='magnet'||!p.z===!c.mehr):(c.power||p.id!=='last')&&!(p.id&&p.id===c.miss));
 const clear=()=>{$('marks').innerHTML='';$('over').innerHTML='';hits([])};
-function panel(h,t,o={}){$('ttl').textContent=h;$('txt').textContent=t;$('fb').textContent=o.fb||'';$('fb').className=o.cls||'';$('pic').innerHTML=o.pic||'';$('acts').innerHTML='';$('panel').scrollTop=0;
+function panel(h,t,o={}){heals=0;$('ttl').textContent=h;$('txt').textContent=t;$('fb').textContent=o.fb||'';$('fb').className=o.cls||'';$('pic').innerHTML=o.pic||'';$('knoepfe').innerHTML='';$('panel').scrollTop=0;
  $('dots').innerHTML=o.n?Array.from({length:o.n},(_,i)=>`<i class="${i<o.i?'y':i===o.i?'now':''}"></i>`).join(''):''}
-function btn(t,f,cls='big',icon=''){const b=document.createElement('button');b.className=cls;b.innerHTML=icon;b.append(t);b.onclick=()=>f(b);$('acts').append(b);return b}
+function btn(t,f,cls='big',icon=''){const b=document.createElement('button');b.className=cls;b.innerHTML=icon;b.append(t);b.onclick=()=>f(b);$('knoepfe').append(b);return b}
 function hits(list){$('hits').innerHTML='';for(const[b,label,down,up,glow]of list){const r=document.createElementNS('http://www.w3.org/2000/svg','g');r.setAttribute('role','button');r.setAttribute('tabindex',0);r.setAttribute('aria-label',label);
   r.innerHTML=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="45" fill="transparent"/>`+(glow?ring(b):'');
   r.onpointerdown=e=>{e.preventDefault();down()};if(up)r.onpointerup=r.onpointercancel=r.onpointerleave=up;
@@ -208,7 +213,7 @@ function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({p
  const p=P[i];showParts((_,k)=>k<=i);$('over').innerHTML=ring(p.b);const[x,y,w,h]=p.b;
  panel(p.n,(p.wo||`Stecke es auf ${p.at}.`)+(p.tip?' '+p.tip:''),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,fb:`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`});
  btn(X.ok||'Steckt!',()=>{m.build++;build()});
- const r=document.createElement('div');r.className='two';$('acts').append(r);
+ const r=document.createElement('div');r.className='two';$('knoepfe').append(r);
  if(i)r.append(btn('Zurück',()=>{m.build--;build()},'lite'));
  r.append(btn('Alles zeigen',()=>{m.build=P.length;build()},'lite'));save()}
 /* ---------- 2 Testen ---------- */
@@ -242,7 +247,7 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
    const r=X.nr===59&&byT('reed'),no=r?[[r.b[0],r.b[1],r.b[2],300],'Magnetschalter',()=>{$('fb').textContent='Der Magnet ist schon da. Das reicht nicht.';$('fb').className='no'}]:0;
    hits([tap(s.hint!==2),...(no?[no]:[])]);if(s.hint===2)btn('Tipp',b=>{b.remove();hits([tap(1)])},'lite')}};
  const back=()=>{if(i)btn('Zurück',()=>{m.step=i-1;test()},'lite')};
- if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';$('acts').innerHTML='';$('fb').textContent='Du glaubst: '+o+'.';$('txt').textContent=s.do||'Schau genau hin!';if(s.do){arm();back()}else run[s.act]()},'opt',s.ic?I[s.ic[k]]:''))}
+ if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';$('knoepfe').innerHTML='';$('fb').textContent='Du glaubst: '+o+'.';$('txt').textContent=s.do||'Schau genau hin!';if(s.do){arm();back()}else run[s.act]()},'opt',s.ic?I[s.ic[k]]:''))}
  else if(s.act)arm();
  else btn(end?'Zum Rätsel':s.b||'Weiter',end?()=>go(2):next);
  back()}
@@ -250,22 +255,22 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
 function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
  if(i>=n){set(X.steps.at(-1).s);showState();m.done[2]=1;save();nav();panel('Geschafft!',X.end,{n,i});btn('Zur Karte',home,'big');btn('Frei spielen',()=>go(3),'lite');btn('Rätsel nochmals',()=>{m.quiz=0;riddle()},'lite');return}
  const q=L[i];set(q.s);showState();panel(q.h,q.t,{n,i});save();
- const good=()=>{clear();$('acts').innerHTML='';$('txt').textContent=q.ok;$('fb').textContent='';btn('Weiter',()=>{m.quiz=i+1;riddle()})};
+ const good=()=>{clear();$('knoepfe').innerHTML='';$('txt').textContent=q.ok;$('fb').textContent='';btn('Weiter',()=>{m.quiz=i+1;riddle()})};
  const bad=k=>{$('fb').textContent=q.no[k];$('fb').className='no'};
  const right=()=>{if(!q.demo){good();return}
-   clear();$('acts').innerHTML='';$('fb').textContent='';$('txt').textContent='Schau genau hin!';
+   clear();$('knoepfe').innerHTML='';$('fb').textContent='';$('txt').textContent='Schau genau hin!';
    const D=[...q.demo],play=()=>{const d=D.shift();if(!d){good();return}Object.assign(c,d);showState();physics();later(play,1900)};later(play,500)};
  if(q.o)q.o.forEach((o,k)=>btn(o,b=>{if(k!==q.r){b.classList.add('bad');bad(k);return}right()},'opt'));
  else{$('marks').innerHTML=q.spots.map(([x,y])=>`<circle class="glow" cx="${x}" cy="${y}" r="48" fill="none" stroke="#e8622c" stroke-width="10" pointer-events="none"/>`).join('');
   hits(q.spots.map(([x,y,l],k)=>[[x-50,y-50,100,100],l,()=>k===q.r?right():bad(k)]))}
  if(i)btn('Zurück',()=>{m.quiz--;riddle()},'lite')}
 /* ---------- 4 Frei spielen ---------- */
-function stats(){const d=$('live');if(!d)return;const a=active(),has=k=>a.some(i=>X.paths[i][k]),L=[];
+function stats(d=$('live')){if(!d)return;const a=active(),has=k=>a.some(i=>X.paths[i][k]),L=[];
  if(byT('reed'))L.push(['Magnetschalter',c.gem||c.mag||c.zu?'zu':'offen']);for(const p of X.parts)if(p.t==='taster')L.push([p.nm||'Taster',c[p.c||'btn']?'gedrückt':'offen']);else if(p.t==='um')L.push([p.nm,!c[p.c]===(p.rot===180)?'unten':'oben']);if(byT('schalter'))L.push(['Schalter',c.sw?'Ein':'Aus']);
  if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','weggestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.auto?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}if(byT('summer'))L.push(['Summer',has('buzz')?'lärmt':'still']);
  d.innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 function free(){clear();set({power:1});showState();save();panel('Frei spielen',X.free);
- const d=document.createElement('dl');d.id='live';d.className='st';$('acts').append(d);stats();
+ const d=document.createElement('dl');d.id='live';d.className='st';$('knoepfe').append(d);stats(d);
  if(X.szene){table();return}
  const lab=()=>S.slow?'Strom schneller':'Strom langsamer';btn(lab(),b=>{S.slow=S.slow?0:1;b.textContent=lab();save()});
  const arm=()=>{const h=[];
@@ -413,7 +418,7 @@ const tool=id=>{for(const i of['tL','tR'])$(i).setAttribute('aria-current',i===i
 function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i);b.setAttribute('aria-current',S.tab===i);b.classList.toggle('done',!!d[i])})}
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
 const resume=()=>go(S.tab);
-function open(nr,tab){S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':'0 0 1090 780');$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
+function open(nr,tab){S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
  for(const i of['gem','rac'])$(i).style.display=X.gem?'':'none';$('clip').style.display=X.nr===46?'':'none';$('stab').style.display=X.stab?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;$('loch').style.display=X.szene?'none':'';$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('auto').style.display=X.auto?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
  /* gleicher Aufbau wie an der Station davor: nicht nochmals bauen */
  if(neu&&X.wie&&S.p[X.wie]?.done[0]){m.build=X.parts.length;m.done[0]=1}
@@ -425,7 +430,8 @@ $('toE').onclick=()=>{show('eltern');wipe(0)};
 let armed=0;const wipe=v=>{armed=v;$('allE').textContent=v?'Wirklich alles löschen':'Ganze Reise zurücksetzen';$('noA').hidden=!v};
 $('allE').onclick=()=>{if(!armed){wipe(1);return}S.p={};S.tab=S.k=0;save();wipe(0);home()};$('noA').onclick=()=>wipe(0);
 const fit=()=>{const e=$('panel');e.classList.remove('tight');if(e.scrollHeight>e.clientHeight+1)e.classList.add('tight')};
-const seen=new MutationObserver(fit);seen.observe($('panel'),{childList:true,characterData:true,subtree:true});
+/* Höchstens 50-mal zurückholen, damit kein endloses Hin und Her mit einem Blocker entsteht */
+let heals=0;const seen=new MutationObserver(()=>{if(heals<50&&PANEL.some(lost)){heals++;heal()}fit()});for(const e of[$('panel'),...PANEL])seen.observe(e,{childList:true,characterData:true,subtree:true});
 addEventListener('resize',()=>{fit();if(!$('home').hidden)map()});
 if(stOf(S.st))open(S.st,S.tab);else home();
 requestAnimationFrame(frame);
