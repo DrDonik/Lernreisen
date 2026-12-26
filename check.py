@@ -30,18 +30,13 @@ def nonempty(path):
 
 
 def check_wald():
-    page = WALD / "index.html"
-    before = page.read_bytes()
-    try:
-        subprocess.run([sys.executable, "-B", str(WALD / "build.py")], check=True)
-        if page.read_bytes() != before:
-            errors.append("wald/index.html ist veraltet: python3 wald/build.py ausführen und das Ergebnis mit einchecken")
-    finally:
-        page.write_bytes(before)
-
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(WALD))
+    from build import render
     from content import ANIMALS, CLIPS
+
+    if (WALD / "index.html").read_text(encoding="utf-8") != render():
+        errors.append("wald/index.html ist veraltet: python3 wald/build.py ausführen und das Ergebnis mit einchecken")
 
     needed = [f"audio/{clip}.mp3" for clip in CLIPS] + [f"img/a_{animal}.webp" for animal in ANIMALS]
     errors.extend(f"wald/{name} fehlt oder ist leer" for name in needed if not nonempty(WALD / name))
