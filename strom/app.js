@@ -15,6 +15,10 @@ function wire(p){const[a,b,c,d]=p.w.map(v=>v*100);let s='',o='',w='';
  for(let i=0;i<p.k;i++){const x=c>a?a+i*100:a,y=d>b?b+i*100:b;s+=`<circle cx="${x}" cy="${y+5}" r="27" fill="#1c1238" opacity=".22"/>`;o+=`<circle cx="${x}" cy="${y}" r="27" fill="#1d63bd"/>`;w+=snap(x,y)}
  const h=c>a?50:0,v=d>b?50:0;
  return s+ln(a,b,c,d,'#1d63bd',38)+o+(p.k>1?ln(a,b,c,d,'#fff',9):'')+w+(p.k>1?badge(a+h,b+v,p.k,'#1d63bd'):`<circle cx="${a}" cy="${b}" r="21" fill="none" stroke="#8fc0ff" stroke-width="4"/>`)}
+/* Kabel: Bogen mit einer Hülse und einem Steckring an jedem Ende */
+const KF={rot:['#d8232a','#8e1319'],schwarz:['#3a3844','#17131f']};
+function kabel(p,P=p.p){const Z=kurve(P),[f,g]=KF[p.kab],d='M'+Z.map(q=>q.join(' ')).join('L'),end=(a,b)=>{const w=Math.atan2(b[1]-a[1],b[0]-a[0])*57.3;return`<g transform="translate(${a}) rotate(${w})"><rect x="14" y="-12" width="44" height="24" rx="8" fill="${f}" stroke="${g}" stroke-width="3"/><circle r="25" fill="${f}" stroke="${g}" stroke-width="4"/><circle r="11" fill="#fff"/></g>`};
+ return`<path d="${d}" transform="translate(0 6)" fill="none" stroke="#1c1238" stroke-width="13" opacity=".2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${g}" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${f}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>${end(Z[0],Z[2])}${end(Z.at(-1),Z.at(-3))}`}
 const D={
 relais:()=>`<rect x="358" y="263" width="284" height="284" rx="26" fill="#1c1238" opacity=".2"/><rect x="358" y="258" width="284" height="284" rx="26" fill="#d8232a" stroke="#fff" stroke-width="4"/>
  ${ln(400,300,400,500,'#fff',8)}${ln(500,300,500,500,'#fff',8)}${ln(500,400,545,400,'#fff',8)}${ln(600,300,600,356,'#fff',8)}${ln(600,500,600,444,'#fff',8)}
@@ -57,6 +61,10 @@ const G={magnet:[270,64,stab(260,64)],
  folie:[150,90,'<path d="M-70-30L-20-42 30-32 72-38 64 4 70 36 18 42-34 34-72 40-62 2z" fill="#d5d9e3" stroke="#a9aebd" stroke-width="4" stroke-linejoin="round"/><path d="M-70-30L-10 6 72-38M-10 6L18 42M-10 6l-62 34M30-32L64 4" stroke="#fff" stroke-width="4" fill="none"/>'],
  ente:[150,120,'<ellipse cy="26" rx="68" ry="36" fill="#ffc400"/><path d="M-66 18l-14-30 34 14z" fill="#ffc400"/><circle cx="34" cy="-22" r="33" fill="#ffc400"/><path d="M62-26l28 8-28 10z" fill="#e8622c"/><circle cx="42" cy="-32" r="6" fill="#2a2140"/><path d="M-30 20q20 24 44 2" stroke="#d99a00" stroke-width="6" fill="none" stroke-linecap="round"/>'],
  kompass:[350,350,'<circle cy="8" r="170" fill="#1c1238" opacity=".22"/><circle r="170" fill="#2b2a35" stroke="#c9ccd6" stroke-width="14"/><g font-size="40" font-weight="700" fill="#fff" text-anchor="middle"><text y="-112">N</text><text y="142">S</text><text x="126" y="14">O</text><text x="-126" y="14">W</text></g><g class="nadel"><path d="M-17 0L0-104 17 0z" fill="#e8322c"/><path d="M-17 0L0 104 17 0z" fill="#f1eef5"/></g><circle r="11" fill="#c9ccd6"/>']};
+Object.assign(G,{
+ loeffel:[160,56,'<path d="M-76 5H20" stroke="#1c1238" stroke-width="14" opacity=".2" stroke-linecap="round"/><path d="M-74 0H20" stroke="#9a9dab" stroke-width="13" stroke-linecap="round"/><ellipse cx="44" rx="34" ry="24" fill="#c9ccd6" stroke="#8d90a0" stroke-width="4"/><ellipse cx="42" cy="-3" rx="20" ry="12" fill="#fff" opacity=".6"/>'],
+ holz:[150,70,'<rect x="-72" y="-26" width="144" height="60" rx="8" fill="#1c1238" opacity=".2"/><rect x="-72" y="-31" width="144" height="60" rx="8" fill="#c98f52" stroke="#9c6630" stroke-width="4"/><path d="M-62-14q40 9 70 0t56 2M-62 4q30-9 62 0t62-2M-62 18q50 7 124-1" fill="none" stroke="#9c6630" stroke-width="4" stroke-linecap="round"/>'],
+ glas:[110,120,'<path d="M-46-52L-36 54H36L46-52z" fill="#dff2fb" fill-opacity=".75" stroke="#8fb7cc" stroke-width="6" stroke-linejoin="round"/><path d="M-41-8L-35 50H35L41-8z" fill="#8fd0f0" opacity=".6"/><path d="M-28-40l4 60" stroke="#fff" stroke-width="7" stroke-linecap="round"/>']});
 /* Farben der Lämpchen: aus, an */
 const COL={rot:['#ffd0cb','#ff4a3d'],gelb:['#fff1b8','#ffd92e'],gruen:['#cdf0d3','#3ddc5a']};
 /* Grundstellung (erster Kontakt), Name, Nummer, zweiter Kontakt, Rahmen relativ zum ersten Kontakt */
@@ -65,20 +73,25 @@ const B={spule:[200,300,'Spule',63,[2,0],[-50,-56,300,112]],kern:[400,300,'Eisen
 const turn=(r,x,y)=>r===90?[-y,x]:r===180?[-x,-y]:r===270?[y,-x]:[x,y];
 const place=(p,[x,y,w,h])=>{const[a,b]=turn(p.rot,x,y),[c,d]=turn(p.rot,x+w,y+h);return[p.x+Math.min(a,c),p.y+Math.min(b,d),Math.abs(c-a),Math.abs(d-b)]};
 const at=(x,y)=>R[y]+x;
+/* Versatz der Platte, auf der ein Feld liegt */
+const auf=(st,x,y)=>(st.platten||[]).find(q=>x>q.x&&x<=q.x+q.c&&y>q.y&&y<=q.y+q.r)||{x:0,y:0};
 for(const st of ST)for(const p of st.parts){
+ if(p.kab){const P=kurve(p.p),X=P.map(q=>q[0]),Y=P.map(q=>q[1]),x=Math.min(...X)-34,y=Math.min(...Y)-34;p.n=(p.kab==='rot'?'Rotes':'Schwarzes')+' Kabel';p.b=[x,y,Math.max(...X)+34-x,Math.max(...Y)+34-y];const e=P[Math.floor(P.length/2)];p.h=[e[0]-55,e[1]-55,110,110];continue}
+ const o=p.g?0:auf(st,p.w?p.w[0]:p.x/100,p.w?p.w[1]:p.y/100),at=(x,y)=>R[y-o.y]+(x-o.x);if(o.n)p.pl=o.n;
  if(p.g){const[w,h]=G[p.g];p.b=[p.x-w/2-14,p.y-h/2-14,w+28,h+28]}
  else if(p.w){const[a,b,c,d]=p.w,k=Math.max(c-a,d-b)+1;p.k=k;p.n=k+'er-Leiste';p.at=k>1?`${at(a,b)} bis ${at(c,d)}`:at(a,b);p.b=[a*100-45,b*100-45,(c-a)*100+90,(d-b)*100+90]}
  else{const[,,n,nr,e,q]=B[p.t],x=p.x/100,y=p.y/100,k=(a,b)=>{const[u,v]=turn(p.rot,a,b);return at(x+u,y+v)};p.n=n;p.nr=nr;
   p.at=p.t==='um'?`${at(x,y)}, ${k(1,-1)} und ${k(1,1)}`:`${at(x,y)} ${p.t==='relais'?'bis':'und'} ${k(...e)}`;p.b=place(p,q);
   /* h = Tippfläche, falls sie kleiner ist als das Teil */
   p.h=p.t==='um'?place(p,[0,-85,150,170]):p.t==='taster'&&p.c?place(p,[-50,-49,300,98]):p.b}}
-const draw=p=>{if(p.g)return`<g data-g="${p.g}" transform="translate(${p.x} ${p.y})">${G[p.g][2]}</g>`;if(p.w)return wire(p);const[bx,by]=B[p.t];return`<g transform="translate(${p.x-bx} ${p.y-by}) rotate(${p.rot||0} ${bx} ${by})" data-t="${p.t}" data-c="${p.c||''}">${COL[p.c]?D.lamp().replace('fill="#fff" stroke="#d8232a"',`fill="${COL[p.c][0]}" stroke="#d8232a"`):D[p.t]()}</g>`};
+const draw=p=>{if(p.kab)return`<g data-k="${p.kab}">${kabel(p)}</g>`;if(p.g)return`<g data-g="${p.g}" transform="translate(${p.x} ${p.y})">${G[p.g][2]}</g>`;if(p.w)return wire(p);const[bx,by]=B[p.t];return`<g transform="translate(${p.x-bx} ${p.y-by}) rotate(${p.rot||0} ${bx} ${by})" data-t="${p.t}" data-c="${p.c||''}">${COL[p.c]?D.lamp().replace('fill="#fff" stroke="#d8232a"',`fill="${COL[p.c][0]}" stroke="#d8232a"`):D[p.t]()}</g>`};
 /* ---------- Grundbild ---------- */
-let holes='',lab='';
-for(let r=1;r<=7;r++)for(let c=1;c<=10;c++){holes+=`<circle cx="${c*100}" cy="${r*100}" r="8" fill="#c9c5d2"/>`;if(r<7&&c<10)holes+=`<path d="M${c*100+18} ${r*100+50}l16-28h32l16 28-16 28h-32z" fill="#3f2670" opacity=".16"/>`}
-for(let c=1;c<=10;c++)lab+=`<text x="${c*100}" y="52" text-anchor="middle">${c}</text>`;
-for(let r=1;r<=7;r++)for(const x of [42,1056])lab+=`<text x="${x}" y="${r*100+10}" text-anchor="middle">${R[r]}</text>`;
-$('board').innerHTML=`<rect x="12" y="20" width="1066" height="750" rx="26" fill="#241344"/><rect x="12" y="12" width="1066" height="750" rx="26" fill="#efedf3"/><g id="loch">${holes}<g fill="#7a748a" font-size="30" font-weight="700">${lab}</g></g>
+const platte=({x,y,c,r})=>{let h='',l='';const X=x*100,Y=y*100,w=c*100+66,k=r*100+50;
+ for(let j=1;j<=r;j++)for(let i=1;i<=c;i++){h+=`<circle cx="${X+i*100}" cy="${Y+j*100}" r="8" fill="#c9c5d2"/>`;if(j<r&&i<c)h+=`<path d="M${X+i*100+18} ${Y+j*100+50}l16-28h32l16 28-16 28h-32z" fill="#3f2670" opacity=".16"/>`}
+ for(let i=1;i<=c;i++)l+=`<text x="${X+i*100}" y="${Y+52}" text-anchor="middle">${i}</text>`;
+ for(let j=1;j<=r;j++)for(const q of [42,c*100+56])l+=`<text x="${X+q}" y="${Y+j*100+10}" text-anchor="middle">${R[j]}</text>`;
+ return`<rect x="${X+12}" y="${Y+20}" width="${w}" height="${k}" rx="26" fill="#241344"/><rect x="${X+12}" y="${Y+12}" width="${w}" height="${k}" rx="26" fill="#efedf3"/><g class="loch">${h}<g fill="#7a748a" font-size="30" font-weight="700">${l}</g></g>`};
+$('board').innerHTML=`<g id="brett"></g><g id="dinge"></g>
 <path id="boden" d="M-900 960v-62q1445-40 2890 0v62z" fill="#2c1852"/>
 <g id="siegel"></g><g id="stab"><rect x="-26" y="6" width="52" height="150" rx="6" fill="#1c1238" opacity=".22"/><rect x="-26" width="52" height="75" fill="#d8232a"/><rect x="-26" y="75" width="52" height="75" fill="#4d4b57"/><g font-size="34" font-weight="700" fill="#fff" text-anchor="middle"><text y="46">N</text><text y="126">S</text></g></g><g id="parts"></g><g id="quer">${stab(260,64).replace('#4d4b57','#x').replace('#d8232a','#4d4b57').replace('#x','#d8232a').replace('>S<','>#<').replace('>N<','>S<').replace('>#<','>N<')}</g><g id="blatt"></g><g id="path" fill="none" stroke="#ffc400" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"></g><g id="mag" transform="translate(345 552)"><rect width="24" height="48" fill="#d8232a"/><rect y="48" width="24" height="48" fill="#4d4b57"/><text x="12" y="32" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">N</text><text x="12" y="80" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">S</text></g><g id="dreh" fill="none" stroke="#e8622c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"></g><g id="auto"><ellipse cy="46" rx="92" ry="9" fill="#1c1238" opacity=".2"/><path d="M-90 28V4q0-14 16-16l26-4 22-26q6-6 14-6H16q9 0 15 7l20 23 28 6q13 3 13 16v24z" fill="#2f7fd0"/><path d="M-32-16l16-20H-2v20zM8-16v-20h7l17 20z" fill="#d7f0ff"/><path d="M80 2h11v10H80z" fill="#ffe95c"/><g class="rad"><circle r="19" fill="#2a2140"/><path d="M-10 0h20M0-10v20" stroke="#fff" stroke-width="4"/></g><g class="rad"><circle r="19" fill="#2a2140"/><path d="M-10 0h20M0-10v20" stroke="#fff" stroke-width="4"/></g></g><g id="over"></g><g id="flow"></g>
 <g id="waves" fill="none" stroke="#e8622c" stroke-width="9" stroke-linecap="round" pointer-events="none"><path d="M752 374q16 26 0 52M648 374q-16 26 0 52"/><path d="M776 358q28 42 0 84M624 358q-28 42 0 84"/></g>
@@ -101,7 +114,7 @@ const me=()=>S.p[X.nr]||(S.p[X.nr]={build:0,step:0,quiz:0,done:[0,0,0]});
 const finished=s=>{const p=S.p[s.nr];return!!(p&&p.done[1]&&p.done[2])};
 let X=ST[0];
 /* ---------- Simulation ---------- */
-const NUL={power:0,gem:0,mag:0,btn:0,btn2:0,sw:0,u1:0,u2:0,relay:0,rac:0,clip:0,miss:'',nah:'',seen:0,papier:0,mehr:0,dreh:0,cl:0,cm:0,zeig:0,leer:0,flug:0,pos:0,zu:0};
+const NUL={power:0,gem:0,mag:0,btn:0,btn2:0,sw:0,u1:0,u2:0,relay:0,rac:0,clip:0,miss:'',nah:'',seen:0,papier:0,mehr:0,dreh:0,cl:0,cm:0,zeig:0,leer:0,flug:0,pos:0,zu:0,ab:0,bruch:0};
 const c={...NUL};let guess='',relTimer=0,job=0,busy=0,shape='-',parts=[],T=0,last=0;
 const active=(k=c)=>X.paths.map((p,i)=>i).filter(i=>{const p=X.paths[i];return k.power&&p.on(k)&&!(p.need||[]).includes(k.miss)});
 const coilOn=()=>active().some(i=>X.paths[i].coil)?1:0;
@@ -131,6 +144,11 @@ let strich=0,nA=0,nV=0;
 /* Motor: Tempo mW und Winkel mA, Flughöhe mF, Ort des Autos aX. c.roll = er dreht noch */
 let mW=0,mA=0,mF=0,aX=545;
 const drive=()=>active().reduce((v,i)=>X.paths[i].motor||v,0);
+/* Dinge zwischen den Kabeln: Platz auf dem Tisch und beim Prüfen. dA, kA = jetzige Lage der Dinge und Kabel */
+const PRUEF=[927,300],platz=i=>[100+i*178,680];let dA={},kA={};
+const naeher=(a,z,dt)=>a.map((v,i)=>still.matches||Math.abs(z[i]-v)<.3?z[i]:v+(z[i]-v)*Math.min(1,dt/130));
+function lagen(dt,set){(X.dinge||[]).forEach((d,i)=>{const z=c.nah===d.g?PRUEF:platz(i);dA[d.g]=naeher(dA[d.g]||z,z,dt);set(document.querySelector(`#dinge [data-d="${d.g}"]`),{transform:`translate(${dA[d.g]})`})});
+ for(const p of vis)if(p.lage){const z=p.lage(c).flat(),a=kA[p.kab]||z,n=naeher(a,z,dt),e=document.querySelector(`#parts [data-k="${p.kab}"]`);if(e&&(e.dataset.l!==n.join())){e.dataset.l=n.join();e.innerHTML=kabel(p,p.p.map((_,i)=>[n[2*i],n[2*i+1]]))}kA[p.kab]=n}}
 function motor(dt,set,q){const m=byT('motor');if(!m)return;const z=drive()*.5,br=active().some(i=>X.paths[i].brems);
  mW+=(z-mW)*Math.min(1,dt/(z?300:br?130:c.flug?4000:950));if(!z&&Math.abs(mW)<.012)mW=0;mA+=still.matches?0:mW*dt;
  const roll=mW?1:0;if(roll!==c.roll){c.roll=roll;if(X.nr===55)physics()}
@@ -156,15 +174,15 @@ const A={sy:610,lever:0,sl:0,btn:0,btn2:0,u1:0,u2:0,reed:0,gx:470,gy:872,rx:1300
 const gemAt=()=>c.gem?X.gem||[470,872]:c.rac?[838,868]:[470,872];
 function frame(t){const dt=Math.min(50,t-last);last=t;if(!still.matches)T+=dt*(S.slow?.045:.12)*(S.st&&!zpath&&X.paths.find(p=>p.v&&p.on(c))?.v||1);
  if(!$('zoom').hasAttribute('hidden'))zoomFlow();else if(!S.st)loop(t);else{
- const[gx,gy]=gemAt(),g={lever:c.relay,sl:c.sw,btn:c.btn,btn2:c.btn2,u1:c.u1,u2:c.u2,reed:c.gem||c.mag||c.zu,gx,gy,rx:c.rac?965:1300,cx:c.clip?622:690,cy:c.clip?300:350,cr:c.clip?0:22};
+ const[gx,gy]=gemAt(),g={lever:c.relay,sl:c.sw,btn:c.btn,btn2:c.btn2,u1:c.u1,u2:c.u2,reed:c.gem||c.mag||c.zu,gx,gy,rx:c.rac?X.rac?X.rac[0]:965:1300,cx:c.clip?622:690,cy:c.clip?300:350,cr:c.clip?0:22};
  for(const k in g)A[k]=still.matches||Math.abs(g[k]-A[k])<.004?g[k]:A[k]+(g[k]-A[k])*Math.min(1,dt/(k[0]==='g'||k[0]==='c'||k==='rx'?150:70));
  const q=s=>document.querySelector('#parts '+s),set=(e,o)=>{if(e)for(const k in o)e.setAttribute(k,o[k])};
  set(q('.lever'),{y2:362+76*A.lever});set(q('.sl'),{x2:330+8*A.sl,y2:264+36*A.sl});for(const p of vis)if(p.t==='taster')set(el(p)?.querySelector('.cap'),{transform:`translate(0 ${19*A[p.c||'btn']})`});else if(p.t==='um')set(el(p)?.querySelector('.ul'),{y2:268+64*A[p.c]});
  set(q('.ra'),{y2:686+11*A.reed});set(q('.rb'),{y2:714-11*A.reed});
  set($('clip'),{transform:`translate(${A.cx} ${A.cy}) rotate(${A.cr})`});
  set($('gem'),{transform:`translate(${A.gx} ${A.gy})`+(X.nr===56&&A.gy<800?' scale(.8)':'')});
- set($('rac'),{transform:`translate(${A.rx} 852)`,opacity:Math.max(0,Math.min(1,(1290-A.rx)/200))});
- motor(dt,set,q);
+ set($('rac'),{transform:`translate(${A.rx} ${X.rac?X.rac[1]:852})`,opacity:Math.max(0,Math.min(1,(1290-A.rx)/200))});
+ motor(dt,set,q);lagen(dt,set);
  if(X.quer||X.schub){const z=querAt();qA=(qA||z).map((v,i)=>still.matches||Math.abs(z[i]-v)<.3?z[i]:v+(z[i]-v)*Math.min(1,dt/150));set($('quer'),{transform:`translate(${qA[0]} ${qA[1]}) rotate(${qA[2]})${X.schub?' scale(.71)':''}`})}
  if(X.stab){const y=X.stab[1][c.mag?1:0];A.sy=still.matches||Math.abs(y-A.sy)<.3?y:A.sy+(y-A.sy)*Math.min(1,dt/130);set($('stab'),{transform:`translate(${X.stab[0]} ${A.sy})`})}
  if(X.szene){for(const p of vis){const e=document.querySelector(`#parts [data-g="${p.g}"]`),z=ziel(p);p.a=(p.a||z).map((v,i)=>still.matches||Math.abs(z[i]-v)<.3?z[i]:v+(z[i]-v)*Math.min(1,dt/(strich&&p.g==='magnet'?30:130)));set(e,{transform:`translate(${p.a[0]} ${p.a[1]}) rotate(${p.a[2]})`})}
@@ -190,6 +208,8 @@ const spk='<path d="M5 18h9l11-10v32L14 30H5z" fill="F"/>',bulb='<path d="M24 5a
 const ico=s=>`<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`;
 const I={loud:ico(spk.replace('F','#e8622c')+'<path d="M31 16q7 8 0 16M37 10q13 14 0 28" fill="none" stroke="#e8622c" stroke-width="4" stroke-linecap="round"/>'),
  quiet:ico(spk.replace('F','#655c7a')+'<path d="M32 18l12 12M44 18L32 30" stroke="#655c7a" stroke-width="4" stroke-linecap="round"/>'),stick:ico('<rect x="3" y="18" width="20" height="12" rx="2" fill="#8d90a0"/><path d="M42 20H29a4 4 0 0 0 0 8h13a6 6 0 0 0 0-12H32" fill="none" stroke="#2a2140" stroke-width="3" stroke-linecap="round"/>'),fall:ico('<rect x="3" y="4" width="20" height="12" rx="2" fill="#8d90a0"/><path d="M42 34H29a4 4 0 0 0 0 8h13a6 6 0 0 0 0-12H32" fill="none" stroke="#2a2140" stroke-width="3" stroke-linecap="round"/><path d="M36 6v13m-6-6l6 6 6-6" fill="none" stroke="#e8622c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),light:ico(bulb.replace('F','#ffd92e')),dark:ico(bulb.replace('F','#fff'))};
+const PIC={dose:'<svg viewBox="0 0 150 110" aria-hidden="true"><rect x="28" y="8" width="94" height="94" rx="14" fill="#fff" stroke="#8d90a0" stroke-width="5"/><path d="M75 26l30 17v24L75 84 45 67V43z" fill="#e3e2e6" stroke="#8d90a0" stroke-width="4"/><circle cx="60" cy="52" r="5" fill="#2a2140"/><circle cx="90" cy="52" r="5" fill="#2a2140"/><circle cx="75" cy="62" r="5" fill="#2a2140"/><circle cx="75" cy="55" r="50" fill="none" stroke="#d8232a" stroke-width="10"/><path d="M40 20l70 70" stroke="#d8232a" stroke-width="10"/></svg>',
+ sos:'<svg viewBox="0 0 300 60" aria-hidden="true"><g fill="#e8622c"><circle cx="20" cy="30" r="9"/><circle cx="46" cy="30" r="9"/><circle cx="72" cy="30" r="9"/><rect x="98" y="21" width="28" height="18" rx="9"/><rect x="136" y="21" width="28" height="18" rx="9"/><rect x="174" y="21" width="28" height="18" rx="9"/><circle cx="228" cy="30" r="9"/><circle cx="254" cy="30" r="9"/><circle cx="280" cy="30" r="9"/></g></svg>'};
 I.ja=ico('<path d="M12 5v17a12 12 0 0 0 24 0V5" fill="none" stroke="#d8232a" stroke-width="9"/><path d="M12 3v7M36 3v7" stroke="#8d90a0" stroke-width="9"/><path d="M15 42h18" stroke="#2f9a45" stroke-width="6" stroke-linecap="round"/>');I.nein=ico('<path d="M12 5v17a12 12 0 0 0 24 0V5" fill="none" stroke="#b7b2c4" stroke-width="9"/><path d="M8 6l32 36" stroke="#c4472f" stroke-width="5" stroke-linecap="round"/>');
 /* l01 = oben aus, unten an; a110 = Ampel Rot und Gelb */
 for(const k of['l01','l11','l00'])I[k]=ico([0,1].map(i=>`<circle cx="24" cy="${13+i*22}" r="9" fill="${k[i+1]==='1'?'#ffd92e':'#fff'}" stroke="#655c7a" stroke-width="3"/>`).join(''));
@@ -197,6 +217,7 @@ for(const k of['a100','a110','a010','a001'])I[k]=ico('<rect x="14" y="1" width="
 const byId=id=>X.parts.find(p=>p.id===id),byT=t=>X.parts.find(p=>p.t===t),byC=k=>X.parts.find(p=>p.c===k),byG=g=>X.parts.find(p=>p.g===g);
 /* Tippfläche um einen Gegenstand am jetzigen Ort, um den Magnet an der Platte */
 const gBox=p=>{const[x,y]=ziel(p),w=Math.max(150,G[p.g][0]+30),h=Math.max(120,G[p.g][1]+30);return[x-w/2,y-h/2,w,h]},querBox=()=>{const[x,y]=querAt();return X.schub?[x-115,y-55,230,110]:[x-150,y-52,300,104]},stabBox=()=>[X.stab[0]-70,X.stab[1][c.mag?1:0]-10,140,165];
+const dingBox=g=>{const[x,y]=g==='kabel'||c.nah===g?PRUEF:platz(X.dinge.findIndex(d=>d.g===g));return[x-88,y-(g==='kabel'?140:80),176,g==='kabel'?280:160]};
 const gemBox=()=>{const[x,y]=gemAt();return[x-70,y-55,140,140]};
 /* Der Taster bleibt mindestens so lange unten, bis das Relais reagieren kann */
 const downAt={},upT={};
@@ -211,7 +232,7 @@ function set(o){stop();strich=0;busy=0;Object.assign(c,NUL,o);shape='-';physics(
 function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({power:i>=P.length});
  if(i>=P.length){showParts(p=>!p.z);m.done[0]=1;panel(X.fertig||'Gebaut!',X.built);btn('Weiter',()=>go(1));btn(X.szene?'Zurück':'Ein Teil zurück',()=>{m.build--;build()},'lite');save();nav();return}
  const p=P[i];showParts((_,k)=>k<=i);$('over').innerHTML=ring(p.b);const[x,y,w,h]=p.b;
- panel(p.n,(p.wo||`Stecke es auf ${p.at}.`)+(p.tip?' '+p.tip:''),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,fb:`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`});
+ panel(p.n,(p.wo||(p.pl?p.pl+': ':'')+`Stecke es auf ${p.at}.`)+(p.tip?' '+p.tip:''),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,fb:`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`});
  btn(X.ok||'Steckt!',()=>{m.build++;build()});
  const r=document.createElement('div');r.className='two';$('knoepfe').append(r);
  if(i)r.append(btn('Zurück',()=>{m.build--;build()},'lite'));
@@ -220,13 +241,13 @@ function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({p
 function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),s=L[i],end=i===n-1;busy=0;clear();
  const want={...NUL,...s.s};if(Object.keys(NUL).some(k=>c[k]!==want[k])||shape==='-')set(s.s);
  showState();
- panel(s.h,s.t,{n,i,fb:guess==='ok'?'Du hattest recht!':guess==='no'?'Überraschung!':'',cls:guess==='ok'?'ok':''});guess='';
+ panel(s.h,s.t,{n,i,pic:PIC[s.pic],fb:guess==='ok'?'Du hattest recht!':guess==='no'?'Überraschung!':'',cls:guess==='ok'?'ok':''});guess='';
  if(end){m.done[1]=1;nav()}save();
  const next=()=>{m.step=i+1;test()};
  const once=f=>()=>{if(busy)return;busy=1;hits([]);f()};
  const run={pull(){c.miss=s.id;showState();physics();later(next,1000)},put(){c.miss='';showState();physics();later(next,1000)},
   gem(){c.gem=1;physics();later(next,1900)},steal(){c.rac=1;later(()=>{c.gem=0;physics();later(next,1700)},900)},back(){c.gem=1;physics();later(()=>{c.rac=0;later(next,1500)},900)},
-  press(){press();later(next,1700)},ran(){c.pos=2;physics();later(next,1900)},fort(){c.pos=0;physics();later(next,2300)},leg(){c.pos=1;physics();later(next,1700)},nah(){c.nah=s.id;later(next,1900)},mag(){c.mag=1;physics();later(next,2300)},weg(){c.mag=0;physics();later(next,1700)},dreh(){c.dreh=1;c.pos=0;later(next,2600)},klamm(){c.cl=1;later(next,2300)},press2(){press('btn2');later(next,1700)},u1(){c.u1=c.u1?0:1;physics();later(next,s.w||1500)},u2(){c.u2=c.u2?0:1;physics();later(next,1500)},clip(){c.clip=1;later(()=>{c.clip=0;later(next,900)},1000)},pressclip(){press();c.clip=1;later(next,1700)},release(){c.btn=0;if(X.flug)c.flug=1;physics();later(next,s.w||1400)},sw(){c.sw=c.sw?0:1;physics();later(next,s.w||1300)}};
+  press(){press();later(next,1700)},kontakt(){c.nah=s.id;later(()=>{physics();later(next,2200)},500)},stolper(){c.rac=1;later(()=>{c.ab=1;physics();later(next,2300)},900)},flick(){c.ab=0;later(()=>{c.rac=0;physics();later(next,1700)},500)},ran(){c.pos=2;physics();later(next,1900)},fort(){c.pos=0;physics();later(next,2300)},leg(){c.pos=1;physics();later(next,1700)},nah(){c.nah=s.id;later(next,1900)},mag(){c.mag=1;physics();later(next,2300)},weg(){c.mag=0;physics();later(next,1700)},dreh(){c.dreh=1;c.pos=0;later(next,2600)},klamm(){c.cl=1;later(next,2300)},press2(){press('btn2');later(next,1700)},u1(){c.u1=c.u1?0:1;physics();later(next,s.w||1500)},u2(){c.u2=c.u2?0:1;physics();later(next,1500)},clip(){c.clip=1;later(()=>{c.clip=0;later(next,900)},1000)},pressclip(){press();c.clip=1;later(next,1700)},release(){c.btn=0;if(X.flug)c.flug=1;physics();later(next,s.w||1400)},sw(){c.sw=c.sw?0:1;physics();later(next,s.w||1300)}};
  /* Beide Hebel frei stellen, bis das Ziel stimmt */
  const goal=tip=>{const U=['u1','u2'],ok=()=>U.every(k=>c[k]===s.ziel[k]),L=()=>hits(U.map(k=>[byC(k).h,byC(k).nm+' umlegen',()=>{if(busy)return;c[k]=c[k]?0:1;physics();if(X.nr===34)$('fb').textContent='Jetzt leuchtet: '+(active().map(i=>X.paths[i].nm).join(' und ')||'nichts')+'.';if(ok()){busy=1;hits([]);later(next,1500)}else L()},0,tip&&c[k]!==s.ziel[k]]));L();if(!tip)btn('Tipp',b=>{b.remove();goal(1)},'lite')};
  const arm=()=>{const a=s.act;
@@ -239,6 +260,7 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
   if(['ran','fort','leg'].includes(a))hits([[querBox(),'Magnet schieben',once(run[a]),0,1]]);
   if(a==='release')hits([[byT('taster').h,'Taster loslassen',once(run.release),0,1]]);
   if(a==='nah')hits([[gBox(byG(s.id)),byG(s.id).n,once(run.nah),0,1]]);
+  if(a==='kontakt')hits([[dingBox(s.id),s.id==='kabel'?'Enden zusammenhalten':X.dinge.find(d=>d.g===s.id).n+' prüfen',once(run.kontakt),0,1]]);
   if(a==='mag'||a==='dreh')hits([[X.schub?querBox():X.stab?stabBox():gBox(byG('magnet')),a==='mag'?'Magnet hinschieben':'Magnet umdrehen',once(run[a]),0,1]]);
   if(a==='klamm')hits([[gBox(byG('klammer')),'Büroklammer hinschieben',once(run.klamm),0,1]]);
   if(a==='streich'){let n=5;hits([[gBox(byG('klammer')),'Büroklammer streichen',()=>{if(busy)return;busy=1;stroke(()=>{busy=0;if(--n)$('fb').textContent='Noch '+n+'-mal.';else{busy=1;c.cm=1;hits([]);later(next,900)}})},0,1]])}
@@ -247,7 +269,7 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
    const r=X.nr===59&&byT('reed'),no=r?[[r.b[0],r.b[1],r.b[2],300],'Magnetschalter',()=>{$('fb').textContent='Der Magnet ist schon da. Das reicht nicht.';$('fb').className='no'}]:0;
    hits([tap(s.hint!==2),...(no?[no]:[])]);if(s.hint===2)btn('Tipp',b=>{b.remove();hits([tap(1)])},'lite')}};
  const back=()=>{if(i)btn('Zurück',()=>{m.step=i-1;test()},'lite')};
- if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';$('knoepfe').innerHTML='';$('fb').textContent='Du glaubst: '+o+'.';$('txt').textContent=s.do||'Schau genau hin!';if(s.do){arm();back()}else run[s.act]()},'opt',s.ic?I[s.ic[k]]:''))}
+ if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';$('knoepfe').innerHTML='';$('fb').textContent='Du glaubst: '+o+(o.endsWith('!')?'':'.');$('txt').textContent=s.do||'Schau genau hin!';if(s.do){arm();back()}else run[s.act]()},'opt',s.ic?I[s.ic[k]]:''))}
  else if(s.act)arm();
  else btn(end?'Zum Rätsel':s.b||'Weiter',end?()=>go(2):next);
  back()}
@@ -268,6 +290,7 @@ function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
 function stats(d=$('live')){if(!d)return;const a=active(),has=k=>a.some(i=>X.paths[i][k]),L=[];
  if(byT('reed'))L.push(['Magnetschalter',c.gem||c.mag||c.zu?'zu':'offen']);for(const p of X.parts)if(p.t==='taster')L.push([p.nm||'Taster',c[p.c||'btn']?'gedrückt':'offen']);else if(p.t==='um')L.push([p.nm,p.rot===270?c[p.c]?'rechts':'links':!c[p.c]===(p.rot===180)?'unten':'oben']);if(byT('schalter'))L.push(['Schalter',c.sw?'Ein':'Aus']);
  if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','weggestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.auto?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}if(byT('summer'))L.push(['Summer',has('buzz')?'lärmt':'still']);
+ if(X.dinge)L.push(['Dazwischen',c.nah?c.nah==='kabel'?'nichts':X.dinge.find(d=>d.g===c.nah).n.split(' ')[0]:'Luft']);if(X.rac)L.push(['Rotes Kabel',c.ab?'abgerissen':'steckt']);
  d.innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 function free(){clear();set({power:1});showState();save();panel('Frei spielen',X.free);
  const d=document.createElement('dl');d.id='live';d.className='st';$('knoepfe').append(d);stats(d);
@@ -281,6 +304,8 @@ function free(){clear();set({power:1});showState();save();panel('Frei spielen',X
   if(X.schub)h.push([querBox(),'Magnet umdrehen',()=>{c.dreh=c.dreh?0:1;c.pos=0;physics();arm()}]);
   if(X.stab)h.push([stabBox(),c.mag?'Magnet wegziehen':'Magnet hinschieben',()=>{c.mag=c.mag?0:1;physics();arm()}]);
   if(X.gem)h.push([gemBox(),c.gem?'Diamant wegnehmen':'Diamant hinlegen',()=>{c.gem=c.gem?0:1;c.rac=c.gem?0:1;physics();arm()}]);
+  if(X.dinge)for(const g of[...X.dinge.map(d=>d.g),'kabel'])if(g!=='kabel'||!c.nah||c.nah===g)h.push([dingBox(g),g==='kabel'?'Enden der Kabel':X.dinge.find(d=>d.g===g).n,()=>{c.nah=c.nah===g?'':g;active();const d=X.dinge.find(d=>d.g===c.nah);$('fb').textContent=c.nah?d?d.n+(d.leit?' leitet.':' leitet nicht.'):'Der Kreis ist zu.':'';$('path').innerHTML='';later(()=>{physics();},400);arm()}]);
+  if(X.rac)h.push([[540,c.ab?600:340,200,120],c.ab?'Kabel anstecken':'Kabel abreissen',()=>{c.ab=c.rac=c.ab?0:1;physics();arm()}]);
   if(X.nr===1)h.push([byId('top').b,c.miss?'Teil anstecken':'Teil wegnehmen',()=>{c.miss=c.miss?'':'top';showState();physics();arm()}]);hits(h)};if(X.schub)btn('Magnet zurücklegen',()=>{c.pos=0;physics();arm()},'lite');arm()}
 /* Frei spielen am Tisch */
 function table(){const tip=t=>{$('fb').textContent=t;$('fb').className=''},arm=()=>{showState();
@@ -290,10 +315,10 @@ function table(){const tip=t=>{$('fb').textContent=t;$('fb').className=''},arm=(
  else{btn('Magnet umdrehen',()=>{c.dreh=c.dreh?0:1});btn('Klammer streichen',()=>{if(strich)return;c.mag=c.cl=0;arm();stroke(()=>{c.cm=1;tip('Jetzt ist die Klammer ein schwacher Magnet.')})})}
  arm()}
 /* ---------- Karte ---------- */
-/* b = Batterie (Mitte), pl/mi = Pole, z = Drehpunkt des Hebels, k = Plätze der drei Kreise, in = Weg vom Kreis zur ersten Station, out = Rückweg zum Minuspol, n = Plätze je Anzahl, e = Ecken vor einer Station */
-const MAPS=[{v:[1040,745],b:[180,695],pl:[70,695],mi:[264,695],z:[70,325],k:[[220,105],[285,255],[285,405],[220,555]],in:x=>[[390,x[1]],[390,130]],out:[[480,695]],
+/* b = Batterie (Mitte), pl/mi = Pole, z = Drehpunkt des Hebels, k = Plätze der Kreise, in = Weg vom Kreis zur ersten Station, out = Rückweg zum Minuspol, n = Plätze je Anzahl, e = Ecken vor einer Station */
+const MAPS=[{v:[1040,775],b:[180,730],pl:[70,730],mi:[264,730],z:[70,335],k:[[175,100],[300,175],[300,325],[300,475],[175,588]],in:x=>[[390,x[1]],[390,130]],out:[[480,730]],
   n:{4:[[600,130],[920,130],[920,450],[600,450]],5:[[480,130],[700,130],[920,130],[820,450],[590,450]],6:[[480,130],[700,130],[920,130],[920,450],[700,450],[480,450]]},e:{5:{3:[920,450]}}},
- {v:[660,1030],b:[180,50],pl:[290,50],mi:[96,50],z:[330,70],k:[[105,205],[252,265],[408,265],[555,205]],in:x=>[[x[0],378],[70,378],[70,480]],out:[[480,1000],[25,1000],[25,50]],
+ {v:[660,1030],b:[180,50],pl:[290,50],mi:[96,50],z:[330,70],k:[[74,195],[202,262],[330,262],[458,262],[586,195]],in:x=>[[x[0],378],[70,378],[70,480]],out:[[480,1000],[25,1000],[25,50]],
   n:{4:[[200,480],[480,480],[480,780],[200,780]],5:[[200,480],[480,480],[480,668],[200,668],[340,856]],6:[[200,480],[480,480],[480,668],[200,668],[200,856],[480,856]]},e:{5:{4:[200,856]}}}];
 let mp=null,ring0=[],mL=0,zOld=null;
 const ICO={stoss:'<rect x="-36" y="-9" width="26" height="18" fill="#4d4b57"/><rect x="10" y="-9" width="26" height="18" fill="#4d4b57"/><path d="M-10-9h5v18h-5zM5-9h5v18H5z" fill="#d8232a"/><path d="M-6-24h-20m7-6l-7 6 7 6M6-24h20m-7-6l7 6-7 6" stroke="#e8622c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 24h20m-7-6l7 6-7 6M28 24H8m7-6l-7 6 7 6" stroke="#2f7fd0" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -317,6 +342,11 @@ const ICO={stoss:'<rect x="-36" y="-9" width="26" height="18" fill="#4d4b57"/><r
  relais:'<rect x="-27" y="-23" width="54" height="46" rx="8" fill="#d8232a"/><path d="M-15-14v28M4 0L18-13M-3 0h7M18 10v8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>',
  gem:'<path d="M-15-17h30l12 14-27 27-27-27z" fill="#4cc4ee"/><path d="M-15-17l15 14 15-14 12 14H-27z" fill="#9be4fb"/>',
  mem:'<path d="M-13 12V-2a13 13 0 0 1 26 0v14" fill="none" stroke="#655c7a" stroke-width="7"/><rect x="-22" y="-2" width="44" height="29" rx="6" fill="#1f9d3c"/><circle cy="11" r="5" fill="#fff"/>',
+ kabel:'<path d="M-22-18C20-34 26 6-4 2S-16 34 22 18" fill="none" stroke="#d8232a" stroke-width="7" stroke-linecap="round"/><circle cx="-24" cy="-17" r="9" fill="#d8232a"/><circle cx="-24" cy="-17" r="4" fill="#fff"/><circle cx="25" cy="17" r="9" fill="#d8232a"/><circle cx="25" cy="17" r="4" fill="#fff"/>',
+ leitet:'<path d="M-34 14H-20M20 14H34" stroke="#d8232a" stroke-width="7" stroke-linecap="round"/><path d="M-16 14H6" stroke="#8d90a0" stroke-width="7" stroke-linecap="round"/><ellipse cx="10" cy="14" rx="11" ry="8" fill="#8d90a0"/><circle cy="-14" r="13" fill="#ffe95c" stroke="#d8232a" stroke-width="4"/><path d="M-7-21L7-7M7-21L-7-7" stroke="#d8232a" stroke-width="4"/>',
+ stolper:'<path d="M-34 22C-20 2-12 24 0 12" fill="none" stroke="#d8232a" stroke-width="6" stroke-linecap="round"/><path d="M14 24h20" stroke="#d8232a" stroke-width="6" stroke-linecap="round"/><path d="M-8-30v26q0 10 10 10h18q8 0 4-8-4-6-14-8v-20z" fill="#7b7689"/>',
+ klingel:'<path d="M-20 14v-12a20 20 0 0 1 40 0v12l6 8h-52z" fill="#ffc400" stroke="#c98a2c" stroke-width="4" stroke-linejoin="round"/><circle cy="27" r="6" fill="#c98a2c"/><circle cy="-22" r="5" fill="#c98a2c"/>',
+ telegraf:'<path d="M-24-30v60M24-30v60M-34-20h20M14-20h20" stroke="#9c6630" stroke-width="6" stroke-linecap="round"/><path d="M-24-14Q0 6 24-14" fill="none" stroke="#d8232a" stroke-width="4"/><circle cx="-9" cy="18" r="4" fill="#e8622c"/><path d="M1 18h12" stroke="#e8622c" stroke-width="8" stroke-linecap="round"/>',
  tresor:'<rect x="-31" y="-30" width="62" height="56" rx="8" fill="#655c7a"/><rect x="-23" y="-22" width="46" height="40" rx="4" fill="#b9bcc6"/><path d="M-22 26v7M22 26v7" stroke="#655c7a" stroke-width="10"/><circle cy="-2" r="12" fill="#fff" stroke="#2a2140" stroke-width="5"/><path d="M0-2V-19M0-2L15 7M0-2L-15 7" stroke="#2a2140" stroke-width="5" stroke-linecap="round"/>',
  alarm:'<path d="M-18 14v-13a18 18 0 0 1 36 0v13z" fill="#e8622c"/><rect x="-26" y="13" width="52" height="11" rx="4" fill="#2a2140"/><path d="M0-31v7M-24-24l5 6M24-24l-5 6" stroke="#e8622c" stroke-width="5" stroke-linecap="round"/>'};
 const stOf=nr=>ST.find(s=>s.nr===nr),kDone=k=>!k.bald&&k.nr.every(n=>finished(stOf(n)));
@@ -333,7 +363,7 @@ function map(){const box=$('map').getBoundingClientRect();mp=MAPS[box.width>box.
   const ok=finished(s),w=s.name.split(' '),two=s.name.length>15?[w.slice(0,-1).join(' '),w.at(-1)]:[s.name];return`<g role="button" tabindex="0" data-nr="${s.nr}" aria-label="Station ${i+1}: ${s.name}${ok?', geschafft':''}" transform="translate(${x} ${y})">${i===nx?'<circle class="glow" r="69" fill="none" stroke="#ffc400" stroke-width="8"/>':''}<circle cy="6" r="56" fill="#241344"/><circle r="56" fill="#fbf8f2"/><g transform="scale(1.25)">${ICO[s.ic]}</g>
   <circle cx="-42" cy="-42" r="21" fill="${ok?'#2f9a45':'#e8622c'}"/>${ok?'<path d="M-52-42l7 8 13-15" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>':`<text x="-42" y="-33" text-anchor="middle" style="stroke:none">${i+1}</text>`}${two.map((q,k)=>`<text y="${90+k*26}" text-anchor="middle">${q}</text>`).join('')}</g>`}).join('');
  if(zf!==za){$('hebel').getBoundingClientRect();$('hebel').style.transform=`rotate(${za}deg)`}
- $('hint').textContent=(all?'Der Kreis ist zu. Der Strom fliesst!':K.bald?'Hier kommen noch Stationen dazu.':`Schliesse den Kreis «${K.name}»! Dann fliesst der Strom.`)+(move?' Lege jetzt den Hebel um.':'');
+ $('hint').textContent=(all?'Der Kreis ist zu. Der Strom fliesst!':K.bald?'Hier kommen noch Stationen dazu.':`Schliesse den Kreis «${K.name}»! Dann fliesst der Strom.${K.dazu?' '+K.dazu:''}`)+(move?' Lege jetzt den Hebel um.':'');
  const act=(q,f)=>document.querySelectorAll('#map ['+q+']').forEach(g=>{g.onclick=()=>f(g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f(g)}}});
  act('data-nr',g=>open(+g.dataset.nr));act('data-k',g=>{S.k=+g.dataset.k;save();map()})}
 function loop(){const f=$('mflow');if(!f)return;const n=f.children.length;for(let i=0;i<n;i++){const[x,y,r]=pos(ring0,(i*mL/n+T)%mL);f.children[i].setAttribute('transform',`translate(${x} ${y}) rotate(${r})`)}}
@@ -378,6 +408,7 @@ const Z={
   +`<rect x="${L-75}" y="300" width="${r-L+150}" height="80" rx="30" fill="#1d63bd" stroke="#fff" stroke-width="5"/>`+Array.from({length:n},(_,i)=>stud(x(i),268)).join('')+[L,r].map(q=>`<rect x="${q-44}" y="376" width="88" height="40" rx="8" fill="#17509b"/>`).join('')
   +(n===3?'<text x="500" y="420" text-anchor="middle" font-size="30" font-weight="700" fill="#c4472f">Lücke</text>':'')+Array.from({length:n===3?3:0},(_,i)=>`<path d="M${x(i)} 180v60m-20-20l20 20 20-20" fill="none" stroke="#2f9a45" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`).join(''),p:n>1?[[L,470],[L,340],[r,340],[r,470]]:[[500,500],[500,290]],on:1}}};
 Z.kern=Z.spule;
+Z.kabel=()=>({s:`<path d="M60 350H640" stroke="#8e1319" stroke-width="190"/><path d="M60 350H640" stroke="#d8232a" stroke-width="170"/><path d="M60 300H640" stroke="#fff" stroke-width="16" opacity=".25"/><ellipse cx="640" cy="350" rx="34" ry="90" fill="#a8161c"/>${[-44,-22,0,22,44].map((y,i)=>`<path d="M640 ${350+y}H${900-Math.abs(i-2)*24}" stroke="${i%2?'#e09a56':'#c9772e'}" stroke-width="21" stroke-linecap="round"/>`).join('')}<g font-size="34" font-weight="700" fill="#2a2140" text-anchor="middle"><text x="340" y="200">Kunststoff</text><text x="790" y="250">Draht aus Metall</text></g>`,p:[[70,350],[880,350]],on:1});
 function zoomFlow(){const f=$('zf');if(!f||!zpath)return;const P=zpath.q&&zon?zpath.q:zpath.p,L=len(P),e=f.children,n=Math.min(e.length,Math.round(L/85)),d=zpath.hide;
  for(let i=0;i<e.length;i++){const[x,y,r]=pos(P,(i*L/n+T)%L);e[i].setAttribute('transform',`translate(${x} ${y}) rotate(${r})`);e[i].setAttribute('opacity',i<n&&(zon||zpath.q)&&!(d&&x>d[0]&&x<d[1]&&y===d[2])?1:0)}}
 function zoom(z,extra=''){zpath=z;$('zoom').innerHTML=`<rect x="8" y="8" width="984" height="684" rx="34" fill="#efedf3"/>${z.s}<g id="zf" pointer-events="none">${arrow.repeat(Math.round(Math.max(len(z.p),z.q?len(z.q):0)/85))}</g>${extra}<g id="zh"></g>`;$('board').style.display='none';$('zoom').removeAttribute('hidden');zset(z.on||0)}
@@ -387,9 +418,9 @@ const halt=()=>{stop();clear();unzoom()};
 const zhit=(b,label,f)=>{$('zh').innerHTML=`<g role="button" tabindex="0" aria-label="${label}"><rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="40" fill="transparent"/>${ring(b)}</g>`;const g=$('zh').firstChild;g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}};
 function pick(){halt();tool('tL');panel('Lupe','Tippe auf ein Teil. Dann siehst du es ganz gross.');
  const L=vis.slice().sort((p,q)=>p.l-q.l||q.b[2]*q.b[3]-p.b[2]*p.b[3]);hits(L.map(p=>[p.h||p.b,p.n,()=>detail(p),0,0]));
- $('over').innerHTML=L.filter(p=>!p.w).map(p=>ring(p.b)).join('');btn('Lupe weglegen',()=>resume())}
+ $('over').innerHTML=L.filter(p=>!p.w).map(p=>ring(p.kab?p.h:p.b)).join('');btn('Lupe weglegen',()=>resume())}
 function detail(p){if(BLICK[p.t]){look(0,()=>pick(),p.t);return}
- clear();const key=p.w?p.k<3?'leiste'+p.k:'leiste':p.t,q=LUPE[key];zoom(p.w?Z.leiste(p.k):Z[p.t]());panel(p.n,q.t);
+ clear();const key=p.kab?'kabel':p.w?p.k<3?'leiste'+p.k:'leiste':p.t,q=LUPE[key];zoom(p.w?Z.leiste(p.k):Z[p.kab?'kabel':p.t]());panel(p.n,q.t);
  if(q.a){const b=btn(q.a,()=>flip()),flip=()=>{zset(zon?0:1);b.textContent=zon?q.b:q.a}}
  btn('Anderes Teil',pick,q.a?'lite':'big');btn('Lupe weglegen',()=>resume(),'lite')}
 const BLICK={relais:{L:LOOK,s:inside,p:INL,q:INP,lid:()=>big('relais',500,400,2.25),ring:{coil:[250,250,180,330],arm:[110,150,730,130],spring:[520,36,120,210]},hit:[412,464,216,122]},
@@ -419,8 +450,8 @@ const tool=id=>{for(const i of['tL','tR'])$(i).setAttribute('aria-current',i===i
 function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i);b.setAttribute('aria-current',S.tab===i);b.classList.toggle('done',!!d[i])})}
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
 const resume=()=>go(S.tab);
-function open(nr,tab){S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
- for(const i of['gem','rac'])$(i).style.display=X.gem?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x-700} ${u.y-300})`)}$('stab').style.display=X.stab?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;$('loch').style.display=X.szene?'none':'';$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('auto').style.display=X.auto?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
+function open(nr,tab){S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':X.platten?.length>1?'0 0 1090 1170':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
+ for(const i of['gem','rac'])$(i).style.display=X.gem||X.rac&&i==='rac'?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x+turn(u.rot,0,100)[0]-700} ${u.y+turn(u.rot,0,100)[1]-400}) rotate(${u.rot||0} 700 400)`)}$('stab').style.display=X.stab?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;{$('brett').innerHTML=(X.platten||[{x:0,y:0,c:10,r:7}]).map(platte).join('');if(X.szene)document.querySelector('.loch').style.display='none';$('dinge').innerHTML=(X.dinge||[]).map(d=>`<g data-d="${d.g}">${G[d.g][2]}</g>`).join('');dA={};kA={}}$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('auto').style.display=X.auto?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
  /* gleicher Aufbau wie an der Station davor: nicht nochmals bauen */
  if(neu&&X.wie&&S.p[X.wie]?.done[0]){m.build=X.parts.length;m.done[0]=1}
  go(tab??(m.done[0]?m.done[1]?m.done[2]?3:2:1:0));if(X.look&&!m.look)look(0,()=>{m.look=1;resume()},X.look)}
