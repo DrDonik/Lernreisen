@@ -16,8 +16,11 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 WALD = ROOT / "wald"
-LINK = re.compile(r"""\b(?:src|href)\s*=\s*["']([^"']*)["']|\burl\(\s*["']?([^"')]*)["']?\s*\)""")
-SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
+# Ohne Pfade, an die JavaScript noch etwas anhängt ('audio/' + id)
+LINK = re.compile(r"""\b(?:src|href)\s*=\s*["']([^"']*)["'](?!\s*\+)|\burl\(\s*["']?([^"')]*)["']?\s*\)""")
+SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S | re.I)
+SCRIPT_TYPE = re.compile(r"""\btype\s*=\s*["']?([^"'\s>]+)""", re.I)
+JS_TYPES = {"text/javascript", "application/javascript"}
 
 errors = []
 
@@ -44,17 +47,17 @@ def check_wald():
     errors.extend(f"wald/{name} fehlt oder ist leer" for name in needed if not nonempty(WALD / name))
 
 
-def check_links(page, html):
-    for match in LINK.finditer(SCRIPT.sub("", html)):
+def check_links(source, text):
+    for match in LINK.finditer(text):
         link = match[1] or match[2] or ""
         parts = urlsplit(link)
-        if parts.scheme or parts.netloc or not parts.path:
+        if "${" in link or parts.scheme or parts.netloc or not parts.path:
             continue
-        target = page.parent / unquote(parts.path)
+        target = source.parent / unquote(parts.path)
         if target.is_dir():
             target /= "index.html"
         if not nonempty(target):
-            errors.append(f"{page.relative_to(ROOT)} verweist auf {link}, die Datei fehlt oder ist leer")
+            errors.append(f"{source.relative_to(ROOT)} verweist auf {link}, die Datei fehlt oder ist leer")
 
 
 def check_syntax(name, code):
@@ -67,10 +70,14 @@ check_wald()
 for page in [ROOT / "index.html", *sorted(ROOT.glob("*/index.html"))]:
     html = page.read_text(encoding="utf-8")
     check_links(page, html)
-    for code in SCRIPT.findall(html):
-        check_syntax(page.relative_to(ROOT), code)
+    for attributes, code in SCRIPT.findall(html):
+        script_type = SCRIPT_TYPE.search(attributes)
+        if not script_type or script_type[1].lower() in JS_TYPES:
+            check_syntax(page.relative_to(ROOT), code)
 for script in sorted(ROOT.glob("*/*.js")):
-    check_syntax(script.relative_to(ROOT), script.read_text(encoding="utf-8"))
+    code = script.read_text(encoding="utf-8")
+    check_links(script, code)
+    check_syntax(script.relative_to(ROOT), code)
 
 for error in errors:
     print("FEHLER:", error)
