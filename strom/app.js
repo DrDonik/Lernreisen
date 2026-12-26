@@ -1,11 +1,6 @@
 /* Stromreise: Zeichnung, Simulation und Ablauf. Inhalte stehen in stations.js. */
 {
-/* Inhaltsblocker wie «Wipr Extra» entfernen leere Behälter aus der Seite. Die Teile des Textfelds
-   bleiben darum hier in der Hand: Sobald eines Inhalt hat und fehlt, kommt es an seinen Platz zurück. */
-const PANEL=[['dots','div'],['ttl','h2'],['pic','div'],['txt','p'],['fb','p'],['knoepfe','div']].map(([id,tag])=>{const e=document.getElementById(id)||document.createElement(tag);e.id=id;return e});
-const lost=e=>!e.isConnected&&e.hasChildNodes();
-const heal=()=>{const p=document.getElementById('panel');PANEL.forEach((e,i)=>{if(lost(e))p.insertBefore(e,PANEL.slice(i+1).find(n=>n.parentNode===p)||null)})};
-const $=i=>PANEL.find(e=>e.id===i)||document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)');
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)');
 /* ---------- Zeichnung der Teile ---------- */
 const R=' ABCDEFG';
 const ln=(a,b,c,d,s,w)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -197,13 +192,21 @@ let vis=[];
 function showParts(f){vis=X.parts.filter(f);$('parts').innerHTML=X.parts.map((p,i)=>[p,i]).filter(([p])=>vis.includes(p)).sort((a,b)=>a[0].l-b[0].l||a[1]-b[1]).map(([p])=>draw(p)).join('');paint()}
 const showState=()=>showParts(p=>p.g?!(c.leer&&p.g!=='kompass')&&(p.g==='magnet'||!p.z===!c.mehr):(c.power||p.id!=='last')&&!(p.id&&p.id===c.miss));
 const clear=()=>{$('marks').innerHTML='';$('over').innerHTML='';hits([])};
-function panel(h,t,o={}){heals=0;$('ttl').textContent=h;$('txt').textContent=t;$('fb').textContent=o.fb||'';$('fb').className=o.cls||'';$('pic').innerHTML=o.pic||'';$('knoepfe').innerHTML='';$('panel').scrollTop=0;
- $('dots').innerHTML=o.n?Array.from({length:o.n},(_,i)=>`<i class="${i<o.i?'y':i===o.i?'now':''}"></i>`).join(''):''}
-function btn(t,f,cls='big',icon=''){const b=document.createElement('button');b.className=cls;b.innerHTML=icon;b.append(t);b.onclick=()=>f(b);$('knoepfe').append(b);return b}
-function hits(list){$('hits').innerHTML='';for(const[b,label,down,up,glow]of list){const r=document.createElementNS('http://www.w3.org/2000/svg','g');r.setAttribute('role','button');r.setAttribute('tabindex',0);r.setAttribute('aria-label',label);
-  r.innerHTML=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="45" fill="transparent"/>`+(glow?ring(b):'');
+/* Textfeld, Knöpfe und Tippflächen entstehen als fertiges HTML. createElement und append meiden:
+   Mit der Safari-Erweiterung «Wipr Extra» brach das Programm beim Anlegen des ersten Knopfs ab. */
+function panel(h,t,o={}){const n=o.n?Array.from({length:o.n},(_,i)=>`<i class="${i<o.i?'y':i===o.i?'now':''}"></i>`).join(''):'';
+ $('panel').innerHTML=`<div id="dots">${n}</div><h2 id="ttl">${h}</h2><div id="pic">${o.pic||''}</div><p id="txt">${t}</p><p id="fb" class="${o.cls||''}">${o.fb||''}</p><div id="knoepfe"></div>`;leer();$('panel').scrollTop=0}
+/* reihen = HTML der Knöpfe, tun = was sie auslösen (Nummer in data-f) */
+let reihen='',tun=[];
+const leer=()=>{reihen='';tun=[];$('knoepfe').innerHTML=''};
+const setze=h=>{$('knoepfe').innerHTML=reihen+=h};
+const taste=(t,f,cls='big',icon='')=>`<button class="${cls}" data-f="${tun.push(f)-1}">${icon}${t}</button>`;
+const btn=(...a)=>setze(taste(...a));
+$('panel').onclick=e=>{const b=e.target.closest('[data-f]');if(b)tun[b.dataset.f](b)};
+function hits(list){$('hits').innerHTML=list.map(([b,label,,,glow])=>`<g role="button" tabindex="0" aria-label="${label}"><rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="45" fill="transparent"/>${glow?ring(b):''}</g>`).join('');
+ [...$('hits').children].forEach((r,i)=>{const[,,down,up]=list[i];
   r.onpointerdown=e=>{e.preventDefault();down()};if(up)r.onpointerup=r.onpointercancel=r.onpointerleave=up;
-  r.onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();down();if(up)setTimeout(up,900)}};$('hits').append(r)}}
+  r.onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();down();if(up)setTimeout(up,900)}}})}
 const spk='<path d="M5 18h9l11-10v32L14 30H5z" fill="F"/>',bulb='<path d="M24 5a13 13 0 0 0-7 24v5h14v-5a13 13 0 0 0-7-24z" fill="F" stroke="#655c7a" stroke-width="3"/><path d="M18 39h12M20 44h8" stroke="#655c7a" stroke-width="3.5" stroke-linecap="round"/>';
 const ico=s=>`<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`;
 const I={loud:ico(spk.replace('F','#e8622c')+'<path d="M31 16q7 8 0 16M37 10q13 14 0 28" fill="none" stroke="#e8622c" stroke-width="4" stroke-linecap="round"/>'),
@@ -234,9 +237,7 @@ function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({p
  const p=P[i];showParts((_,k)=>k<=i);$('over').innerHTML=ring(p.b);const[x,y,w,h]=p.b;
  panel(p.n,(p.wo||(p.pl?p.pl+': ':'')+`Stecke es auf ${p.at}.`)+(p.tip?' '+p.tip:''),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,fb:`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`});
  btn(X.ok||'Steckt!',()=>{m.build++;build()});
- const r=document.createElement('div');r.className='two';$('knoepfe').append(r);
- if(i)r.append(btn('Zurück',()=>{m.build--;build()},'lite'));
- r.append(btn('Alles zeigen',()=>{m.build=P.length;build()},'lite'));save()}
+ setze(`<div class="two">${i?taste('Zurück',()=>{m.build--;build()},'lite'):''}${taste('Alles zeigen',()=>{m.build=P.length;build()},'lite')}</div>`);save()}
 /* ---------- 2 Testen ---------- */
 function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),s=L[i],end=i===n-1;busy=0;clear();
  const want={...NUL,...s.s};if(Object.keys(NUL).some(k=>c[k]!==want[k])||shape==='-')set(s.s);
@@ -269,7 +270,7 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
    const r=X.nr===59&&byT('reed'),no=r?[[r.b[0],r.b[1],r.b[2],300],'Magnetschalter',()=>{$('fb').textContent='Der Magnet ist schon da. Das reicht nicht.';$('fb').className='no'}]:0;
    hits([tap(s.hint!==2),...(no?[no]:[])]);if(s.hint===2)btn('Tipp',b=>{b.remove();hits([tap(1)])},'lite')}};
  const back=()=>{if(i)btn('Zurück',()=>{m.step=i-1;test()},'lite')};
- if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';$('knoepfe').innerHTML='';$('fb').textContent='Du glaubst: '+o+(o.endsWith('!')?'':'.');$('txt').textContent=s.do||'Schau genau hin!';if(s.do){arm();back()}else run[s.act]()},'opt',s.ic?I[s.ic[k]]:''))}
+ if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';leer();$('fb').textContent='Du glaubst: '+o+(o.endsWith('!')?'':'.');$('txt').textContent=s.do||'Schau genau hin!';if(s.do){arm();back()}else run[s.act]()},'opt',s.ic?I[s.ic[k]]:''))}
  else if(s.act)arm();
  else btn(end?'Zum Rätsel':s.b||'Weiter',end?()=>go(2):next);
  back()}
@@ -277,24 +278,24 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
 function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
  if(i>=n){set(X.steps.at(-1).s);showState();m.done[2]=1;save();nav();panel('Geschafft!',X.end,{n,i});btn('Zur Karte',home,'big');btn('Frei spielen',()=>go(3),'lite');btn('Rätsel nochmals',()=>{m.quiz=0;riddle()},'lite');return}
  const q=L[i];set(q.s);showState();panel(q.h,q.t,{n,i});save();
- const good=()=>{clear();$('knoepfe').innerHTML='';$('txt').textContent=q.ok;$('fb').textContent='';btn('Weiter',()=>{m.quiz=i+1;riddle()})};
+ const good=()=>{clear();leer();$('txt').textContent=q.ok;$('fb').textContent='';btn('Weiter',()=>{m.quiz=i+1;riddle()})};
  const bad=k=>{$('fb').textContent=q.no[k];$('fb').className='no'};
  const right=()=>{if(!q.demo){good();return}
-   clear();$('knoepfe').innerHTML='';$('fb').textContent='';$('txt').textContent='Schau genau hin!';
+   clear();leer();$('fb').textContent='';$('txt').textContent='Schau genau hin!';
    const D=[...q.demo],play=()=>{const d=D.shift();if(!d){good();return}Object.assign(c,d);showState();physics();later(play,1900)};later(play,500)};
  if(q.o)q.o.forEach((o,k)=>btn(o,b=>{if(k!==q.r){b.classList.add('bad');bad(k);return}right()},'opt'));
  else{$('marks').innerHTML=q.spots.map(([x,y])=>`<circle class="glow" cx="${x}" cy="${y}" r="48" fill="none" stroke="#e8622c" stroke-width="10" pointer-events="none"/>`).join('');
   hits(q.spots.map(([x,y,l],k)=>[[x-50,y-50,100,100],l,()=>k===q.r?right():bad(k)]))}
  if(i)btn('Zurück',()=>{m.quiz--;riddle()},'lite')}
 /* ---------- 4 Frei spielen ---------- */
-function stats(d=$('live')){if(!d)return;const a=active(),has=k=>a.some(i=>X.paths[i][k]),L=[];
+function stats(){const d=$('live');if(!d)return;const a=active(),has=k=>a.some(i=>X.paths[i][k]),L=[];
  if(byT('reed'))L.push(['Magnetschalter',c.gem||c.mag||c.zu?'zu':'offen']);for(const p of X.parts)if(p.t==='taster')L.push([p.nm||'Taster',c[p.c||'btn']?'gedrückt':'offen']);else if(p.t==='um')L.push([p.nm,p.rot===270?c[p.c]?'rechts':'links':!c[p.c]===(p.rot===180)?'unten':'oben']);if(byT('schalter'))L.push(['Schalter',c.sw?'Ein':'Aus']);
  if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','weggestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.auto?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}if(byT('summer'))L.push(['Summer',has('buzz')?'lärmt':'still']);
  if(X.dinge)L.push(['Dazwischen',c.nah?c.nah==='kabel'?'nichts':X.dinge.find(d=>d.g===c.nah).n.split(' ')[0]:'Luft']);if(X.rac)L.push(['Rotes Kabel',c.ab?'abgerissen':'steckt']);
  d.innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 function free(){clear();set({power:1});showState();save();panel('Frei spielen',X.free);
- const d=document.createElement('dl');d.id='live';d.className='st';$('knoepfe').append(d);stats(d);
- if(X.szene){table();return}
+ setze('<dl id="live" class="st"></dl>');
+ if(X.szene){table();stats();return}
  const lab=()=>S.slow?'Strom schneller':'Strom langsamer';btn(lab(),b=>{S.slow=S.slow?0:1;b.textContent=lab();save()});
  const arm=()=>{const h=[];
   for(const p of X.parts){const k=p.c||'btn';if(p.t==='taster')h.push([p.h,(p.nm||'Taster')+' drücken',()=>{c.flug=0;press(k);if(X.nr===46)c.clip=1;stats()},()=>release(k,X.flug?()=>{c.flug=1;later(()=>{c.flug=0;mW=0},2600)}:0)]);
@@ -306,7 +307,7 @@ function free(){clear();set({power:1});showState();save();panel('Frei spielen',X
   if(X.gem)h.push([gemBox(),c.gem?'Diamant wegnehmen':'Diamant hinlegen',()=>{c.gem=c.gem?0:1;c.rac=c.gem?0:1;physics();arm()}]);
   if(X.dinge)for(const g of[...X.dinge.map(d=>d.g),'kabel'])if(g!=='kabel'||!c.nah||c.nah===g)h.push([dingBox(g),g==='kabel'?'Enden der Kabel':X.dinge.find(d=>d.g===g).n,()=>{c.nah=c.nah===g?'':g;const d=X.dinge.find(d=>d.g===c.nah);$('fb').textContent=c.nah?d?d.n+(d.leit?' leitet.':' leitet nicht.'):'Der Kreis ist zu.':'';$('path').innerHTML='';shape='-';later(physics,400);arm()}]);
   if(X.rac)h.push([[540,c.ab?600:340,200,120],c.ab?'Kabel anstecken':'Kabel abreissen',()=>{c.ab=c.rac=c.ab?0:1;physics();arm()}]);
-  if(X.nr===1)h.push([byId('top').b,c.miss?'Teil anstecken':'Teil wegnehmen',()=>{c.miss=c.miss?'':'top';showState();physics();arm()}]);hits(h)};if(X.schub)btn('Magnet zurücklegen',()=>{c.pos=0;physics();arm()},'lite');arm()}
+  if(X.nr===1)h.push([byId('top').b,c.miss?'Teil anstecken':'Teil wegnehmen',()=>{c.miss=c.miss?'':'top';showState();physics();arm()}]);hits(h)};if(X.schub)btn('Magnet zurücklegen',()=>{c.pos=0;physics();arm()},'lite');arm();stats()}
 /* Frei spielen am Tisch */
 function table(){const tip=t=>{$('fb').textContent=t;$('fb').className=''},arm=()=>{showState();
   if(X.nr===42)hits(vis.filter(p=>p.g!=='magnet').map(p=>[gBox(p),p.n,()=>{c.nah=c.nah===p.g?'':p.g;tip(c.nah?p.n+(p.fe?': klebt!':': klebt nicht.'):'');arm()}]));
@@ -421,7 +422,7 @@ function pick(){halt();tool('tL');panel('Lupe','Tippe auf ein Teil. Dann siehst 
  $('over').innerHTML=L.filter(p=>!p.w).map(p=>ring(p.kab?p.h:p.b)).join('');btn('Lupe weglegen',()=>resume())}
 function detail(p){if(BLICK[p.t]){look(0,()=>pick(),p.t);return}
  clear();const key=p.kab?'kabel':p.w?p.k<3?'leiste'+p.k:'leiste':p.t,q=LUPE[key];zoom(p.w?Z.leiste(p.k):Z[p.kab?'kabel':p.t]());panel(p.n,q.t);
- if(q.a){const b=btn(q.a,()=>flip()),flip=()=>{zset(zon?0:1);b.textContent=zon?q.b:q.a}}
+ if(q.a){btn(q.a,b=>{zset(zon?0:1);b.textContent=zon?q.b:q.a})}
  btn('Anderes Teil',pick,q.a?'lite':'big');btn('Lupe weglegen',()=>resume(),'lite')}
 const BLICK={relais:{L:LOOK,s:inside,p:INL,q:INP,lid:()=>big('relais',500,400,2.25),ring:{coil:[250,250,180,330],arm:[110,150,730,130],spring:[520,36,120,210]},hit:[412,464,216,122]},
  motor:{L:LOOKM,s:innen,p:INM,hide:[420,580,270],lid:()=>big('motor',700,400,2.2),ring:{mag:[265,34,470,472],rotor:[430,110,140,320]},hit:[592,562,216,122]}};
@@ -434,7 +435,7 @@ function look(i,done,kind='relais'){halt();tool('tL');const V=BLICK[kind],LK=V.L
  panel(s.h,s.t,{n,i});const next=()=>look(i+1,done,kind),go1=()=>{$('zh').innerHTML='';busy=1};busy=0;
  if(s.act==='lid')zhit([180,30,640,640],'Deckel öffnen',()=>{if(busy)return;go1();$('zoom').classList.add('auf');later(()=>{$('zoom').classList.remove('auf');next()},900)});
  else if(s.act)zhit(V.hit,'Taster',()=>{if(busy)return;go1();zset(s.act==='on'?1:0);later(next,1300)});
- else if(s.sym){const b=btn('Drücken',()=>{zset(zon?0:1);b.textContent=zon?'Loslassen':'Drücken'},'big');btn('Fertig',done,'big alt')}
+ else if(s.sym){btn('Drücken',b=>{zset(zon?0:1);b.textContent=zon?'Loslassen':'Drücken'},'big');btn('Fertig',done,'big alt')}
  else btn(i<n-1?'Weiter':'Fertig',i<n-1?next:done);
  if(i)btn('Zurück',()=>look(i-1,done,kind),'lite');else btn('Überspringen',done,'lite')}
 /* ---------- Von vorn ---------- */
@@ -462,9 +463,9 @@ $('toE').onclick=()=>{show('eltern');wipe(0)};
 let armed=0;const wipe=v=>{armed=v;$('allE').textContent=v?'Wirklich alles löschen':'Ganze Reise zurücksetzen';$('noA').hidden=!v};
 $('allE').onclick=()=>{if(!armed){wipe(1);return}S.p={};S.tab=S.k=0;save();wipe(0);home()};$('noA').onclick=()=>wipe(0);
 const fit=()=>{const e=$('panel');e.classList.remove('tight');if(e.scrollHeight>e.clientHeight+1)e.classList.add('tight')};
-/* Höchstens 50-mal zurückholen, damit kein endloses Hin und Her mit einem Blocker entsteht */
-let heals=0;const seen=new MutationObserver(()=>{if(heals<50&&PANEL.some(lost)){heals++;heal()}fit()});for(const e of[$('panel'),...PANEL])seen.observe(e,{childList:true,characterData:true,subtree:true});
 addEventListener('resize',()=>{fit();if(!$('home').hidden)map()});
 if(stOf(S.st))open(S.st,S.tab);else home();
 requestAnimationFrame(frame);
+/* Zuletzt, weil hier nur die Schriftgrösse davon abhängt */
+fit();new MutationObserver(fit).observe($('panel'),{childList:true,characterData:true,subtree:true});
 }

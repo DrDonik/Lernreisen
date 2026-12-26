@@ -541,7 +541,7 @@ const ST=[
 {nr:208,name:'Was leitet?',ic:'leitet',platten:[KLEIN],
  dinge:[{g:'loeffel',n:'Löffel',leit:1},{g:'folie',n:'Alufolie',leit:1},{g:'holz',n:'Holz'},{g:'glas',n:'Glas'},{g:'ente',n:'Ente aus Kunststoff'},{g:'muenze',n:'Münze',leit:1}],
  parts:[{t:'batt',x:300,y:200,l:1},{t:'lamp',x:400,y:200,l:1},{w:[5,4,6,4],l:1},{w:[3,2,4,2],l:2},{w:[3,4,5,4],l:2},
- {kab:'schwarz',l:2,p:L8.s.los,lage:c=>L8.s[c.nah==='kabel'?'zu':c.nah?'ding':'los'],wo:'Stecke ein Ende auf B6. Das andere Ende bleibt lose.',tip:'Halte es nie an eine Steckdose!'},
+ {kab:'schwarz',l:2,p:L8.s.los,lage:c=>L8.s[c.nah==='kabel'?'zu':c.nah?'ding':'los'],wo:'Stecke ein Ende auf B6. Das andere bleibt lose.',tip:'Nie an Steckdosen oder Geräte halten!'},
  {kab:'rot',l:2,id:'last',p:L8.r.los,lage:c=>L8.r[c.nah==='kabel'?'zu':c.nah?'ding':'los'],wo:'Stecke ein Ende auf D6. Das andere Ende bleibt lose.',tip:'Jetzt ist der Strom dran.'}],
  built:'Alle 7 Teile stecken. Es ist noch dunkel. Das muss so sein.',
  paths:['ding','zu'].map(k=>({w:[[300,400],...kurve(L8.r[k]),...kurve(L8.s[k]).reverse(),[300,200],[300,400]],on:k==='zu'?c=>c.nah==='kabel':c=>['loeffel','folie','muenze'].includes(c.nah),lamp:1})),
@@ -560,7 +560,7 @@ const ST=[
  {s:{power:1},h:'Aussen Kunststoff',t:'Ein Kabel ist innen aus Metall und aussen aus Kunststoff. Wozu ist der Kunststoff da?',o:['Der Strom läuft darin schneller','Der Strom bleibt im Kabel','Das Kabel bleibt schön warm'],r:1,ok:'Genau! Kunststoff leitet nicht. Darum kannst du ein ganzes Kabel anfassen.',no:['Der Strom läuft im Metall. Kunststoff leitet ihn gar nicht.','','Ein Kabel braucht keine Wärme. Denke an die Ente aus Kunststoff: Leitet sie?']},
  {s:{power:1},h:'Die Münze',t:'Am Magnet hat die Münze nicht geklebt. Was passiert hier mit ihr?',o:['Dunkel, denn sie klebt nicht am Magnet','Es leuchtet, denn sie ist aus Metall','Es leuchtet nur schwach'],r:1,demo:[{nah:'muenze'}],ok:'Genau! Alle Metalle leiten. Am Magnet kleben aber nur wenige, zum Beispiel Eisen.',no:['Die Alufolie klebt auch nicht am Magnet. Was war mit ihr?','','Metall lässt den Strom gut durch. Wie hell war es beim Löffel?']}],
  end:'Baue es in echt und teste zehn Dinge aus dem Zimmer. Nie eine Steckdose, nie ein Gerät!',
- free:'Tippe auf die Dinge oder auf die Enden der Kabel. In echt gilt: Nie an eine Steckdose!'},
+ free:'Tippe auf die Dinge oder auf die Enden der Kabel. In echt gilt: Nie an eine Steckdose, nie an ein Gerät!'},
 
 {nr:216,name:'Der Stolperdraht',ic:'stolper',platten:[KLEIN],rac:[968,585],
  parts:[{t:'batt',x:300,y:200,l:1},{t:'lamp',x:400,y:400,l:1,id:'la'},{t:'summer',x:700,y:200,l:1,tip:'Das Plus zeigt nach unten.'},{w:[5,2,5,2],l:1},{w:[3,2,5,2],l:2},{w:[7,2,7,2],l:2},{w:[6,4,7,4],l:2},{w:[5,2,7,2],l:3},
