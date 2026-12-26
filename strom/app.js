@@ -266,7 +266,7 @@ function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
  if(i)btn('Zurück',()=>{m.quiz--;riddle()},'lite')}
 /* ---------- 4 Frei spielen ---------- */
 function stats(d=$('live')){if(!d)return;const a=active(),has=k=>a.some(i=>X.paths[i][k]),L=[];
- if(byT('reed'))L.push(['Magnetschalter',c.gem||c.mag||c.zu?'zu':'offen']);for(const p of X.parts)if(p.t==='taster')L.push([p.nm||'Taster',c[p.c||'btn']?'gedrückt':'offen']);else if(p.t==='um')L.push([p.nm,!c[p.c]===(p.rot===180)?'unten':'oben']);if(byT('schalter'))L.push(['Schalter',c.sw?'Ein':'Aus']);
+ if(byT('reed'))L.push(['Magnetschalter',c.gem||c.mag||c.zu?'zu':'offen']);for(const p of X.parts)if(p.t==='taster')L.push([p.nm||'Taster',c[p.c||'btn']?'gedrückt':'offen']);else if(p.t==='um')L.push([p.nm,p.rot===270?c[p.c]?'rechts':'links':!c[p.c]===(p.rot===180)?'unten':'oben']);if(byT('schalter'))L.push(['Schalter',c.sw?'Ein':'Aus']);
  if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','weggestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.auto?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}if(byT('summer'))L.push(['Summer',has('buzz')?'lärmt':'still']);
  d.innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 function free(){clear();set({power:1});showState();save();panel('Frei spielen',X.free);
@@ -317,6 +317,7 @@ const ICO={stoss:'<rect x="-36" y="-9" width="26" height="18" fill="#4d4b57"/><r
  relais:'<rect x="-27" y="-23" width="54" height="46" rx="8" fill="#d8232a"/><path d="M-15-14v28M4 0L18-13M-3 0h7M18 10v8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>',
  gem:'<path d="M-15-17h30l12 14-27 27-27-27z" fill="#4cc4ee"/><path d="M-15-17l15 14 15-14 12 14H-27z" fill="#9be4fb"/>',
  mem:'<path d="M-13 12V-2a13 13 0 0 1 26 0v14" fill="none" stroke="#655c7a" stroke-width="7"/><rect x="-22" y="-2" width="44" height="29" rx="6" fill="#1f9d3c"/><circle cy="11" r="5" fill="#fff"/>',
+ tresor:'<rect x="-31" y="-30" width="62" height="56" rx="8" fill="#655c7a"/><rect x="-23" y="-22" width="46" height="40" rx="4" fill="#b9bcc6"/><path d="M-22 26v7M22 26v7" stroke="#655c7a" stroke-width="10"/><circle cy="-2" r="12" fill="#fff" stroke="#2a2140" stroke-width="5"/><path d="M0-2V-19M0-2L15 7M0-2L-15 7" stroke="#2a2140" stroke-width="5" stroke-linecap="round"/>',
  alarm:'<path d="M-18 14v-13a18 18 0 0 1 36 0v13z" fill="#e8622c"/><rect x="-26" y="13" width="52" height="11" rx="4" fill="#2a2140"/><path d="M0-31v7M-24-24l5 6M24-24l-5 6" stroke="#e8622c" stroke-width="5" stroke-linecap="round"/>'};
 const stOf=nr=>ST.find(s=>s.nr===nr),kDone=k=>!k.bald&&k.nr.every(n=>finished(stOf(n)));
 function map(){const box=$('map').getBoundingClientRect();mp=MAPS[box.width>box.height?0:1];const M=mp,[bx,by]=M.b,K=KR[S.k],L=K.nr.map(stOf),N=L.length+(K.bald||0),n=M.n[N],E=M.e[N]||{};$('map').setAttribute('viewBox','0 0 '+M.v.join(' '));
@@ -419,7 +420,7 @@ function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i)
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
 const resume=()=>go(S.tab);
 function open(nr,tab){S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
- for(const i of['gem','rac'])$(i).style.display=X.gem?'':'none';$('clip').style.display=X.nr===46?'':'none';$('stab').style.display=X.stab?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;$('loch').style.display=X.szene?'none':'';$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('auto').style.display=X.auto?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
+ for(const i of['gem','rac'])$(i).style.display=X.gem?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x-700} ${u.y-300})`)}$('stab').style.display=X.stab?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;$('loch').style.display=X.szene?'none':'';$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('auto').style.display=X.auto?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
  /* gleicher Aufbau wie an der Station davor: nicht nochmals bauen */
  if(neu&&X.wie&&S.p[X.wie]?.done[0]){m.build=X.parts.length;m.done[0]=1}
  go(tab??(m.done[0]?m.done[1]?m.done[2]?3:2:1:0));if(X.look&&!m.look)look(0,()=>{m.look=1;resume()},X.look)}

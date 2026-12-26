@@ -365,6 +365,44 @@ const ST=[
  end:'Baue den Alarm in echt. Erkläre dann jemandem: Warum wird es nicht still, wenn der Dieb den Diamanten zurücklegt?',
  free:'Tippe auf den Taster und auf den Diamanten.'},
 
+{nr:60,name:'Der Tresor',ic:'tresor',
+ parts:[{t:'batt',x:300,y:100,l:1},{t:'lamp',x:600,y:100,l:1},{t:'summer',x:400,y:200,l:1,tip:'Das Plus zeigt nach unten.'},{t:'relais',x:500,y:200,l:1,tip:'Man sagt: Relee.'},{w:[3,5,7,5],l:1},
+ {t:'taster',x:400,y:600,l:1,c:'btn',nm:'Linker Taster'},{t:'taster',x:700,y:600,l:1,c:'btn2',nm:'Rechter Taster'},{w:[8,3,8,5],l:1},{w:[10,5,10,7],l:1},{w:[4,7,4,7],l:1},
+ {w:[3,1,6,1],l:2},{w:[4,2,5,2],l:2},{w:[8,1,8,3],l:2},{w:[5,4,6,4],l:2},{w:[4,4,4,6],l:2,tip:'Es geht über das 5er-Teil.'},{w:[7,4,7,5],l:2},{w:[6,6,7,6],l:2},{w:[4,7,10,7],l:2,id:'sieben'},
+ {t:'um',x:900,y:600,rot:270,l:2,c:'u2',nm:'Rechter Umschalter',tip:'Die Spitze zeigt nach unten.'},{w:[5,1,5,2],l:3},{w:[4,4,5,4],l:3},{w:[4,6,4,7],l:3},
+ {t:'um',x:700,y:500,rot:180,l:3,c:'u1',nm:'Linker Umschalter',tip:'Die Spitze zeigt nach rechts.'},{t:'schalter',x:300,y:300,rot:90,l:2,id:'last',tip:'Stelle ihn auf Aus. Jetzt ist der Strom dran.'}],
+ built:'Alle 24 Teile stecken. Das ist dein grösster Bau! Es ist noch still und dunkel. Das muss so sein.',
+ paths:(()=>{const C=[[500,400],[500,100],[300,100],[300,300]],B=[[400,400],[400,200],[500,200],[500,100],[300,100],[300,300]],x=[400,500],
+  E=[[300,300],[300,500],[700,500]],o=[[645,500],[600,462],[600,400]],u=[[645,500],[600,538],[600,600]],L=[[400,600],[400,400]],
+  R=[[900,600],[900,545],[862,500],[800,500],[800,100],[300,100],[300,300]],F=[[900,600],[900,545],[938,500],[1000,500],[1000,700],[400,700],[400,400]],
+  H=[[700,338],[645,300],[600,300],[600,400]],hin=(on,w,m)=>[{w:[...E,...w,...C],on,coil:1,x,...m},{w:[...E,...w,...(w.at(-1)[0]===400?B:[[400,400],...B.slice(1)])],on,buzz:1,x,...m}];
+  return[...hin(c=>c.sw&&c.u1,o),...hin(c=>c.sw&&!c.u1&&c.relay,H),...hin(c=>c.sw&&!c.u1&&c.btn&&!c.relay,[...u,...L]),
+  ...hin(c=>c.sw&&!c.u1&&c.btn2&&c.u2&&!c.relay,[...u,...F],{need:['sieben']}),
+  {w:[...E,...u,...R],on:c=>c.sw&&!c.u1&&c.btn2&&!c.u2,lamp:1,x},
+  {w:[...E,...o,...L.slice().reverse(),...R],on:c=>c.sw&&c.u1&&c.btn&&c.btn2&&!c.u2,lamp:1,x}]})(),
+ steps:[
+ {s:{power:1},h:'Der Geheimcode',t:'Im Tresor liegt der Diamant. Der linke Hebel zeigt nach unten, der rechte nach links. Das ist der Code.',b:'Los!'},
+ {s:{power:1},h:'Schloss einschalten',t:'Stelle den Schalter ganz links auf Ein.',act:'sw'},
+ {s:{power:1,sw:1},h:'Öffne den Tresor',t:'Es ist still. Drücke jetzt den rechten Taster.',act:'press2'},
+ {s:{power:1,sw:1,btn2:1},h:'Offen!',t:'Das Lämpchen leuchtet. Der Strom läuft durch beide Hebel und den rechten Taster.'},
+ {s:{power:1,sw:1},h:'Der Waschbär ist da',t:'Er drückt kurz den linken Taster. Was passiert?',o:['Es leuchtet','Es lärmt nur kurz','Es lärmt immer weiter'],ic:['light','quiet','loud'],r:2,act:'btn',do:'Spiele den Waschbären. Tippe auf den linken Taster.'},
+ {s:{power:1,sw:1,relay:1},h:'Eine Falle!',t:'Das Relais ist wach und hält sich selber fest. Nur der Schalter macht es still. Stelle ihn auf Aus.',act:'sw'},
+ {s:{power:1},h:'Ein neuer Code',t:'Der Waschbär probiert weiter. Lege den rechten Hebel um.',act:'u2'},
+ {s:{power:1,u2:1},h:'Schloss an',t:'Stelle den Schalter wieder auf Ein.',act:'sw'},
+ {s:{power:1,u2:1,sw:1},h:'Noch ist es still',t:'Er drückt den rechten Taster. Was passiert jetzt?',o:['Der Tresor geht auf','Es lärmt'],ic:['light','loud'],r:1,act:'press2',do:'Probiere es aus. Drücke den rechten Taster.'},
+ {s:{power:1,u2:1,sw:1,relay:1},h:'Falscher Code!',t:'Der rechte Hebel hat den Strom zum Summer geschickt. Das Relais hält ihn fest. Stelle den Schalter auf Aus.',act:'sw'},
+ {s:{power:1,u2:1},h:'Noch ein Versuch',t:'Jetzt legt der Waschbär auch den linken Hebel um.',act:'u1'},
+ {s:{power:1,u1:1,u2:1},h:Q,t:'Du stellst den Schalter auf Ein. Niemand drückt einen Taster. Was passiert?',o:['Es lärmt sofort','Es bleibt still'],ic:['loud','quiet'],r:0,act:'sw',w:1700,do:'Probiere es aus. Stelle den Schalter auf Ein.'},
+ {s:{power:1,u1:1,u2:1,sw:1,relay:1},h:'Sofort Alarm!',t:'Der linke Hebel schickt den Strom direkt zum Summer. Stelle den Schalter auf Aus.',act:'sw'},
+ {s:{power:1,u1:1,u2:1},h:'Weisst du den Code noch?',t:'Stelle beide Hebel wieder richtig ein.',act:'ziel',ziel:{u1:0,u2:0}},
+ {s:{power:1},h:'Gut gesichert!',t:'Der Waschbär gibt auf. Nur wer den Code und den Taster kennt, öffnet den Tresor.'}],
+ quiz:[
+ {s:{power:1,sw:1,relay:1},h:'Es lärmt weiter',t:'Der Waschbär hat den linken Taster schon losgelassen. Wo kommt der Strom für den Summer durch?',spots:[[500,600,'Linker Taster'],[700,362,'Unterer Kontakt im Relais'],[800,600,'Rechter Taster']],r:1,ok:'Genau! Der Hebel im Relais ist unten. Der Strom läuft dort durch und hält das Relais wach.',no:['Der linke Taster ist wieder offen. Dort kommt nichts durch.','','Der rechte Taster ist offen. Dort kommt nichts durch.']},
+ {s:{power:1},h:'Wie viele Codes?',t:'Jeder Hebel hat zwei Stellungen. Wie viele Codes kann der Waschbär mit zwei Hebeln einstellen?',o:['2','3','4'],r:2,demo:[{u2:1},{u1:1},{u2:0}],ok:'Genau, vier! Und nur einer davon ist richtig.',no:['Zwei gibt es schon mit einem Hebel. Und mit beiden?','Schreibe sie auf: links unten oder oben, rechts links oder rechts.']},
+ {s:{power:1,sw:1,u2:1,miss:'sieben'},h:'Das lange Teil fehlt',t:'Das 7er-Teil ganz unten ist weg. Der rechte Hebel zeigt nach rechts. Du drückst den rechten Taster. Was passiert?',o:['Es lärmt','Der Tresor geht auf','Gar nichts'],r:2,demo:[{btn2:1}],ok:'Genau! Der Weg zum Summer hat eine Lücke. Und zum Lämpchen führt der Hebel nicht.',no:['Fahre dem Weg zum Summer nach. Kommt der Strom noch an?','Zum Lämpchen müsste der rechte Hebel nach links zeigen.']}],
+ end:'Baue den Tresor in echt. Verrate den Code nicht. Wer knackt ihn?',
+ free:'Stelle einen Code ein und schalte das Schloss ein. Was passiert bei jedem Taster?'},
+
 {nr:103,name:'Ziehen und stossen',ic:'stoss',schub:1,
  parts:[{t:'batt',x:300,y:400,l:1},{t:'spule',x:500,y:400,rot:90,l:1},{w:[6,4,6,5],l:1,tip:'Das ist eine Schiene. Hier fliesst kein Strom.'},{w:[7,4,7,5],l:1,tip:'Das ist die zweite Schiene.'},{t:'kern',x:400,y:500,l:2,wo:'Schiebe ihn in die Spule.'},{w:[3,4,5,4],l:2},{t:'schalter',x:300,y:600,l:2,id:'last',tip:'Stelle ihn auf Aus.'}],
  built:'Alle 7 Teile stecken. Lege deinen Magnet quer auf die zwei Schienen. Das rote Ende zeigt zum Eisen.',
@@ -522,4 +560,4 @@ leiste2:{t:'Eine Leiste leitet den Strom von einem Ende zum anderen.'},
 leiste:{t:'Oben kannst du überall etwas aufstecken. Unten hat die Leiste nur an den Enden Kontakt.'}};
 
 /* Die Stromkreise der Übersicht. bald = Anzahl Plätze, die noch leer sind */
-const KR=[{name:'Schalter',ic:'um',nr:[1,36,37,30,33,34]},{name:'Magnete',ic:'magnet',nr:[42,43,46,50,101,102]},{name:'Alarm',ic:'alarm',nr:[53,56,58,59]},{name:'Motor',ic:'prop',nr:[103,38,41,40,55,39]}];
+const KR=[{name:'Schalter',ic:'um',nr:[1,36,37,30,33,34]},{name:'Magnete',ic:'magnet',nr:[42,43,46,50,101,102]},{name:'Alarm',ic:'alarm',nr:[53,56,58,59,60]},{name:'Motor',ic:'prop',nr:[103,38,41,40,55,39]}];
