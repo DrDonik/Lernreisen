@@ -20,7 +20,7 @@ WALD = ROOT / "wald"
 LINK = re.compile(r"""\b(?:src|href)\s*=\s*["']([^"']*)["'](?!\s*\+)|\burl\(\s*["']?([^"')]*)["']?\s*\)""")
 SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S | re.I)
 SCRIPT_TYPE = re.compile(r"""\btype\s*=\s*["']?([^"'\s>]+)""", re.I)
-JS_TYPES = {"text/javascript", "application/javascript"}
+INPUT_TYPES = {"text/javascript": "commonjs", "application/javascript": "commonjs", "module": "module"}
 
 errors = []
 
@@ -60,8 +60,9 @@ def check_links(source, text):
             errors.append(f"{source.relative_to(ROOT)} verweist auf {link}, die Datei fehlt oder ist leer")
 
 
-def check_syntax(name, code):
-    result = subprocess.run(["node", "--check", "-"], input=code, capture_output=True, text=True, encoding="utf-8")
+def check_syntax(name, code, input_type="commonjs"):
+    command = ["node", f"--input-type={input_type}", "--check", "-"]
+    result = subprocess.run(command, input=code, capture_output=True, text=True, encoding="utf-8")
     if result.returncode:
         errors.append(f"Syntaxfehler in {name}:\n{result.stderr.strip()}")
 
@@ -71,9 +72,10 @@ for page in [ROOT / "index.html", *sorted(ROOT.glob("*/index.html"))]:
     html = page.read_text(encoding="utf-8")
     check_links(page, html)
     for attributes, code in SCRIPT.findall(html):
-        script_type = SCRIPT_TYPE.search(attributes)
-        if not script_type or script_type[1].lower() in JS_TYPES:
-            check_syntax(page.relative_to(ROOT), code)
+        found = SCRIPT_TYPE.search(attributes)
+        input_type = INPUT_TYPES.get(found[1].lower() if found else "text/javascript")
+        if input_type:
+            check_syntax(page.relative_to(ROOT), code, input_type)
 for script in sorted(ROOT.glob("*/*.js")):
     code = script.read_text(encoding="utf-8")
     check_links(script, code)
