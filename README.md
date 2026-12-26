@@ -16,6 +16,12 @@ Neue oder geänderte Texte brauchen zusätzlich einen neuen Clip in `wald/audio/
 
 `strom/` braucht keinen Build: `stations.js` enthält Texte und Schaltungen, `app.js` Ablauf und Simulation.
 
+## Änderungen
+
+`main` wird automatisch veröffentlicht. Änderungen kommen über Pull Requests dorthin, der Ablauf steht in [AGENTS.md](AGENTS.md). Ob alles zusammenpasst (Build aktuell, Clips und verlinkte Dateien vorhanden, JavaScript ohne Syntaxfehler), prüft auch lokal:
+
+    python3 check.py
+
 ## Lizenz
 
 Waldreise und Stromreise von DrDonik, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Bilder und Stimme der Waldreise wurden mit KI erzeugt. Ausgenommen sind:
