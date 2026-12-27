@@ -101,9 +101,12 @@ $('board').innerHTML=`<g id="brett"></g><g id="dinge"></g>
 
 /* ---------- Spielstand ---------- */
 /* st = Nummer des Versuchs (0 = Übersicht), k = gewählter Stromkreis */
-const S={v:5,st:0,k:0,tab:0,slow:0,p:{}};
+const S={v:6,st:0,k:0,tab:0,slow:0,p:{}};
 try{const o=JSON.parse(localStorage.getItem('stromreise')||'null'),alt=JSON.parse(localStorage.getItem('stromreise59')||'null');
- if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;o.v=5;Object.assign(S,o);if(!KR[S.k])S.k=0}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
+ if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;
+  /* 105 hat seit v6 zwei Stützleisten mehr, als viertes und fünftes Teil */
+  const r=o.p&&o.p[105];if(v<6&&r&&r.build>3)r.build=r.build<10?3:12;
+  o.v=6;Object.assign(S,o);if(!KR[S.k])S.k=0}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
 const save=()=>{try{localStorage.setItem('stromreise',JSON.stringify(S))}catch(e){}};
 const me=()=>S.p[X.nr]||(S.p[X.nr]={build:0,step:0,quiz:0,done:[0,0,0]});
 const finished=s=>{const p=S.p[s.nr];return!!(p&&p.done[1]&&p.done[2])};
@@ -244,8 +247,10 @@ const stroke=f=>{strich=performance.now();later(()=>{strich=0;f()},700)};
 const later=(f,ms)=>{clearTimeout(job);job=setTimeout(f,ms)};
 function set(o){stop();strich=0;busy=0;Object.assign(c,NUL,o);shape='-';physics()}
 /* ---------- 1 Bauen ---------- */
+/* Station, deren Hinweis vor dem Bauen schon bestätigt ist. Bewusst nicht im Spielstand */
+let vorOk=0;
 function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({power:i>=P.length});
- if(X.vor&&!i&&!m.vor){showParts(()=>0);panel(X.vor.h,X.vor.t);btn(X.vor.b,()=>{m.vor=1;build()});save();return}
+ if(X.vor&&!i&&vorOk!==X.nr){showParts(()=>0);panel(X.vor.h,X.vor.t);btn(X.vor.b,()=>{vorOk=X.nr;build()});save();return}
  if(i>=P.length){showParts(p=>!p.z);m.done[0]=1;panel(X.fertig||'Gebaut!',X.built);btn('Weiter',()=>go(1));btn(X.szene?'Zurück':'Ein Teil zurück',()=>{m.build--;build()},'lite');save();nav();return}
  const p=P[i];showParts((_,k)=>k<=i);$('over').innerHTML=ring(p.b);const[x,y,w,h]=p.b;
  panel(p.n,(p.wo||(p.pl?p.pl+': ':'')+`Stecke es auf ${p.at}.`)+(p.tip?' '+p.tip:''),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,fb:`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`});
@@ -464,8 +469,8 @@ function look(i,done,kind='relais'){halt();tool('tL');const V=BLICK[kind],LK=V.L
 /* ---------- Von vorn ---------- */
 function again(){halt();tool('tR');const m=me(),n=[X.tab||'Bauen','Testen','Rätsel','Frei spielen'][S.tab],K=['build','step','quiz'][S.tab];
  panel('Von vorn?','Was möchtest du nochmals machen?');
- btn('Nur «'+n+'»',()=>{if(K){m[K]=0;m.done[S.tab]=0;if(!S.tab)m.vor=0}go(S.tab)});
- btn('Die ganze Station',()=>{delete S.p[X.nr];open(S.st)});
+ btn('Nur «'+n+'»',()=>{if(K){m[K]=0;m.done[S.tab]=0;if(!S.tab)vorOk=0}go(S.tab)});
+ btn('Die ganze Station',()=>{delete S.p[X.nr];vorOk=0;open(S.st)});
  btn('Nein, weiter wie bisher',()=>resume(),'lite')}
 /* ---------- Navigation ---------- */
 const views=[build,test,riddle,free],navEl=document.querySelector('nav');
