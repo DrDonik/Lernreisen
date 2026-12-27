@@ -59,7 +59,7 @@ const G={magnet:[270,64,stab(260,64)],
 Object.assign(G,{
  loeffel:[160,56,'<path d="M-76 5H20" stroke="#1c1238" stroke-width="14" opacity=".2" stroke-linecap="round"/><path d="M-74 0H20" stroke="#9a9dab" stroke-width="13" stroke-linecap="round"/><ellipse cx="44" rx="34" ry="24" fill="#c9ccd6" stroke="#8d90a0" stroke-width="4"/><ellipse cx="42" cy="-3" rx="20" ry="12" fill="#fff" opacity=".6"/>'],
  holz:[150,70,'<rect x="-72" y="-26" width="144" height="60" rx="8" fill="#1c1238" opacity=".2"/><rect x="-72" y="-31" width="144" height="60" rx="8" fill="#c98f52" stroke="#9c6630" stroke-width="4"/><path d="M-62-14q40 9 70 0t56 2M-62 4q30-9 62 0t62-2M-62 18q50 7 124-1" fill="none" stroke="#9c6630" stroke-width="4" stroke-linecap="round"/>'],
- glas:[110,120,'<path d="M-46-52L-36 54H36L46-52z" fill="#dff2fb" fill-opacity=".75" stroke="#8fb7cc" stroke-width="6" stroke-linejoin="round"/><path d="M-41-8L-35 50H35L41-8z" fill="#8fd0f0" opacity=".6"/><path d="M-28-40l4 60" stroke="#fff" stroke-width="7" stroke-linecap="round"/>']});
+ glas:[110,120,'<path d="M-46-52L-36 54H36L46-52z" fill="#dff2fb" fill-opacity=".75" stroke="#8fb7cc" stroke-width="6" stroke-linejoin="round"/><path d="M-28-40l4 60" stroke="#fff" stroke-width="7" stroke-linecap="round"/>']});
 /* Farben der Lämpchen: aus, an */
 const COL={rot:['#ffd0cb','#ff4a3d'],gelb:['#fff1b8','#ffd92e'],gruen:['#cdf0d3','#3ddc5a']};
 /* Grundstellung (erster Kontakt), Name, Nummer, zweiter Kontakt, Rahmen relativ zum ersten Kontakt */
@@ -97,13 +97,16 @@ $('board').innerHTML=`<g id="brett"></g><g id="dinge"></g>
 <circle cx="-34" cy="-38" r="12" fill="#fff"/><circle cx="34" cy="-38" r="12" fill="#fff"/><circle cx="-38" cy="-36" r="6" fill="#111"/><circle cx="30" cy="-36" r="6" fill="#111"/><path d="M-50 44q-34 6-50-10" stroke="#7b7689" stroke-width="22" stroke-linecap="round" fill="none"/></g>
 <g id="clip" fill="none" stroke-linecap="round"><path d="M44-10H-34a17 17 0 0 0 0 34H52a24 24 0 0 0 0-48H-20" stroke="#1c1238" stroke-width="7" opacity=".2" transform="translate(0 5)"/><path d="M44-10H-34a17 17 0 0 0 0 34H52a24 24 0 0 0 0-48H-20" stroke="#5a5a68" stroke-width="7"/></g><g id="gem"><g><rect x="-62" y="-46" width="62" height="28" fill="#d8232a"/><rect x="0" y="-46" width="62" height="28" fill="#4d4b57"/><text x="-31" y="-24" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">N</text><text x="31" y="-24" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">S</text></g>
 <path d="M-40-16h80l26 32-66 62-66-62z" fill="#4cc4ee"/><path d="M-40-16l-26 32h40zM40-16l26 32h-40z" fill="#9be4fb"/><path d="M-26 16L0-16l26 32z" fill="#d7f6ff"/><path d="M-26 16h52L0 78z" fill="#2ba6d6"/><path d="M26 16h40L0 78z" fill="#1c84b8"/></g>
-<g id="hits"></g><g id="marks"></g>`;
+<g id="finger" pointer-events="none"></g><g id="hits"></g><g id="marks"></g>`;
 
 /* ---------- Spielstand ---------- */
 /* st = Nummer des Versuchs (0 = Übersicht), k = gewählter Stromkreis */
-const S={v:5,st:0,k:0,tab:0,slow:0,p:{}};
+const S={v:6,st:0,k:0,tab:0,slow:0,p:{}};
 try{const o=JSON.parse(localStorage.getItem('stromreise')||'null'),alt=JSON.parse(localStorage.getItem('stromreise59')||'null');
- if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;o.v=5;Object.assign(S,o);if(!KR[S.k])S.k=0}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
+ if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;
+  /* 105 hat seit v6 zwei Stützleisten mehr, als viertes und fünftes Teil */
+  const r=o.p&&o.p[105];if(v<6&&r&&r.build>3)r.build=r.build<10?3:12;
+  o.v=6;Object.assign(S,o);if(!KR[S.k])S.k=0}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
 const save=()=>{try{localStorage.setItem('stromreise',JSON.stringify(S))}catch(e){}};
 const me=()=>S.p[X.nr]||(S.p[X.nr]={build:0,step:0,quiz:0,done:[0,0,0]});
 const finished=s=>{const p=S.p[s.nr];return!!(p&&p.done[1]&&p.done[2])};
@@ -123,10 +126,13 @@ function tuer(o,m){const x=1118+176*o,b=1392-x,k=45*o,at=(u,v)=>[x+u*b,40+k*(1-u
  <g transform="translate(${at(.16,0)[0]+110*m} ${600+145*m}) rotate(${90*m})"><rect x="-15" y="-75" width="30" height="75" fill="#d8232a"/><rect x="-15" width="30" height="75" fill="#4d4b57"/><g font-size="22" font-weight="700" fill="#fff" text-anchor="middle"><text y="-4">N</text><text y="22">S</text></g>${tape(-56)}${tape(32)}</g>`}
 /* Gezeichnetes Element eines Teils und ob ein Lämpchen Strom hat */
 const el=p=>document.querySelector(`#parts [data-t="${p.t}"][data-c="${p.c||''}"]`),lit=p=>active().some(i=>X.paths[i].lamp===(p.c||1));
+const HAND='<g fill="#fbf8f2" stroke="#2a2140" stroke-width="5" stroke-linejoin="round"><rect x="-20" y="-150" width="88" height="74" rx="24"/><path d="M-18-118V-50a18 18 0 0 0 36 0V-100"/><path d="M18-100v18a12 12 0 0 0 25 0v-16M43-98v12a12 12 0 0 0 25 0v-20" fill="none"/></g>';
 function paint(){const a=active(),has=k=>a.some(i=>X.paths[i][k]),q=s=>document.querySelector('#parts '+s);
  $('waves').style.display=has('buzz')?'':'none';
  if(q('.coil'))q('.coil').setAttribute('fill',has('coil')?'#e8a200':q('.coil').dataset.off||'#7d1015');if(q('.field'))q('.field').setAttribute('display',has('coil')?'':'none');
  for(const p of vis)if(p.t==='lamp'){const e=el(p),on=lit(p),k=COL[p.c]||['#fff','#ffe95c'];e.querySelector('.bulb').setAttribute('fill',k[on?1:0]);e.querySelector('.halo').setAttribute('fill',COL[p.c]?k[1]:'#ffd92e');e.querySelector('.halo').setAttribute('opacity',on?.75:0)}
+ /* Beim Testen und Rätseln bleibt der Taster unten: Eine Hand zeigt, dass ihn jemand gedrückt hält */
+ $('finger').innerHTML=S.tab===1||S.tab===2?vis.filter(p=>p.t==='taster'&&c[p.c||'btn']).map(p=>{const[x,y]=turn(p.rot,100,0);return`<g transform="translate(${p.x+x} ${p.y+y}) rotate(${p.rot||0})">${HAND}</g>`}).join(''):'';
  $('mag').style.display=c.mag&&X.nr===56?'':'none';
  /* Tisch: Haken und Kreuze unter den geprüften Dingen, Blatt Papier */
  $('siegel').innerHTML=X.nr===42?vis.filter((p,i)=>p.g!=='magnet'&&!p.z&&i<=c.seen).map(p=>`<g transform="translate(${p.x} 705)"><circle r="27" fill="${p.fe?'#2f9a45':'#8d889b'}"/><path d="${p.fe?'M-13 0l9 10 17-20':'M-10-10L10 10M10-10L-10 10'}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`).join(''):'';
@@ -194,7 +200,8 @@ function frame(t){const dt=Math.min(50,t-last);last=t;if(!still.matches)T+=dt*(S
  $('waves').style.opacity=still.matches?1:.55+.45*Math.sin(t/70)}
  requestAnimationFrame(frame)}
 /* ---------- Bausteine der Anzeige ---------- */
-const ring=b=>`<rect class="glow" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="45" fill="none" stroke="#e8622c" stroke-width="9" pointer-events="none"/>`;
+/* Oranger Ring mit weissem Rand, damit er auch auf roten und blauen Teilen zu sehen ist */
+const leucht=f=>`<g class="glow" fill="none" pointer-events="none">${f('stroke="#fff" stroke-width="18"')}${f('stroke="#d9531e" stroke-width="10"')}</g>`,ring=b=>leucht(s=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="45" ${s}/>`);
 let vis=[];
 function showParts(f){vis=X.parts.filter(f);$('parts').innerHTML=X.parts.map((p,i)=>[p,i]).filter(([p])=>vis.includes(p)).sort((a,b)=>a[0].l-b[0].l||a[1]-b[1]).map(([p])=>draw(p)).join('');paint()}
 const showState=()=>showParts(p=>p.g?!(c.leer&&p.g!=='kompass')&&(p.g==='magnet'||!p.z===!c.mehr):(c.power||p.id!=='last')&&!(p.id&&p.id===c.miss));
@@ -240,7 +247,10 @@ const stroke=f=>{strich=performance.now();later(()=>{strich=0;f()},700)};
 const later=(f,ms)=>{clearTimeout(job);job=setTimeout(f,ms)};
 function set(o){stop();strich=0;busy=0;Object.assign(c,NUL,o);shape='-';physics()}
 /* ---------- 1 Bauen ---------- */
+/* Station, deren Hinweis vor dem Bauen schon bestätigt ist. Bewusst nicht im Spielstand, open() löscht es */
+let vorOk=0;
 function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({power:i>=P.length});
+ if(X.vor&&!i&&vorOk!==X.nr){showParts(()=>0);panel(X.vor.h,X.vor.t);btn(X.vor.b,()=>{vorOk=X.nr;build()});save();return}
  if(i>=P.length){showParts(p=>!p.z);m.done[0]=1;panel(X.fertig||'Gebaut!',X.built);btn('Weiter',()=>go(1));btn(X.szene?'Zurück':'Ein Teil zurück',()=>{m.build--;build()},'lite');save();nav();return}
  const p=P[i];showParts((_,k)=>k<=i);$('over').innerHTML=ring(p.b);const[x,y,w,h]=p.b;
  panel(p.n,(p.wo||(p.pl?p.pl+': ':'')+`Stecke es auf ${p.at}.`)+(p.tip?' '+p.tip:''),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,fb:`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`});
@@ -293,13 +303,13 @@ function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
    clear();leer();$('fb').textContent='';$('txt').textContent='Schau genau hin!';
    const D=[...q.demo],play=()=>{const d=D.shift();if(!d){good();return}Object.assign(c,d);showState();physics();later(play,1900)};later(play,500)};
  if(q.o)q.o.forEach((o,k)=>btn(o,b=>{if(k!==q.r){b.classList.add('bad');bad(k);return}right()},'opt'));
- else{$('marks').innerHTML=q.spots.map(([x,y])=>`<circle class="glow" cx="${x}" cy="${y}" r="48" fill="none" stroke="#e8622c" stroke-width="10" pointer-events="none"/>`).join('');
+ else{$('marks').innerHTML=q.spots.map(([x,y])=>leucht(s=>`<circle cx="${x}" cy="${y}" r="48" ${s}/>`)).join('');
   hits(q.spots.map(([x,y,l],k)=>[[x-50,y-50,100,100],l,()=>k===q.r?right():bad(k)]))}
  if(i)btn('Zurück',()=>{m.quiz--;riddle()},'lite')}
 /* ---------- 4 Frei spielen ---------- */
 function stats(){const d=$('live');if(!d)return;const a=active(),has=k=>a.some(i=>X.paths[i][k]),L=[];
  if(X.tuer)L.push(['Türe',c.offen?'offen':'zu']);if(byT('reed'))L.push(['Magnetschalter',magZu()?'zu':'offen']);for(const p of X.parts)if(p.t==='taster')L.push([p.nm||'Taster',c[p.c||'btn']?'gedrückt':'offen']);else if(p.t==='um')L.push([p.nm,p.rot===270?c[p.c]?'rechts':'links':!c[p.c]===(p.rot===180)?'unten':'oben']);if(byT('schalter'))L.push(['Schalter',c.sw?'Ein':'Aus']);
- if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','weggestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.auto?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}if(byT('summer'))L.push(['Summer',has('buzz')?'lärmt':'still']);
+ if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','abgestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.auto?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}if(byT('summer'))L.push(['Summer',has('buzz')?'lärmt':'still']);
  if(X.dinge)L.push(['Dazwischen',c.nah?c.nah==='kabel'?'nichts':X.dinge.find(d=>d.g===c.nah).n.split(' ')[0]:'Luft']);if(X.rac)L.push(['Rotes Kabel',c.ab?'abgerissen':'steckt']);
  d.innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 function free(){clear();set({power:1});showState();save();panel('Frei spielen',X.free);
@@ -391,6 +401,8 @@ const zelle=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-95" y="-11" wi
 const draht=(...p)=>p.map(q=>`<path d="M${q.map(v=>v.join(' ')).join('L')}" fill="none" stroke="#1d63bd" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
 /* Ein-Aus-Schalter im Schema: Anschlüsse bei x-110 und x+110 */
 const kipp=(x,y)=>big('schalter',300,300,1.1,x,y);
+/* Kreis um ein Teil der Lupe: Batterie und Lämpchen unten, a und b = Anschlüsse links und rechts, m = Weg durch das Teil, on = Strom fliesst von Anfang an */
+const lupKreis=(s,a,b,m=[],on=0)=>({s:draht([[235,653],[90,653],[90,a[1]],a],[b,[910,b[1]],[910,680],[720,680]],[[425,653],[692,653]])+zelle(330,653)+birne(720,595,.6)+s,p:[[235,653],[90,653],[90,a[1]],...m,[910,b[1]],[910,680],[720,680],[720,653],[235,653]],on});
 /* Schema des offenen Relais, 1000 x 700: Lämpchen-Kreis über den Hebel, Spulen-Kreis über den Taster, eine Batterie */
 const inside=()=>`${draht([[645,610],[620,610],[620,675],[50,675],[50,250],[150,250]],[[620,610],[620,540],[600,540]],[[440,540],[414,540]],[[414,432],[975,432]],[[935,222],[975,222],[975,610],[835,610]])}<circle cx="620" cy="610" r="13" fill="#1d63bd"/><circle cx="975" cy="432" r="13" fill="#1d63bd"/>
  <path d="M150 262V588H340" fill="none" stroke="#6b6e7c" stroke-width="28" stroke-linejoin="round"/><g data-r="coil"><rect x="312" y="280" width="56" height="320" fill="#9a9dab"/><rect x="292" y="266" width="96" height="26" rx="5" fill="#b9bcc6"/>${winding(280,340,120,220,8)}</g>
@@ -410,19 +422,20 @@ const Z={
  prop:()=>({s:`<g transform="translate(500 350) scale(2.3)"><g class="zprop">${D.prop()}</g></g>`,p:[[0,0],[1,0]]}),
  batt:()=>({s:draht([[615,560],[850,560],[850,452]],[[882,419],[955,419],[955,140],[615,140]])+birne(850,350,.7)+big('batt',145,400,2.1),p:[[615,560],[850,560],[850,419],[955,419],[955,140],[615,140],[615,560]],on:1}),
  lamp:()=>({s:draht([[235,616],[130,616],[130,474],[500,474]],[[560,407],[870,407],[870,616],[780,616]],[[560,616],[425,616]])+birne(500,270,1.4)+zelle(330,616)+kipp(670,616),p:[[235,616],[130,616],[130,474],[500,474],[500,407],[870,407],[870,616],[235,616]],sw:[670,616]}),
- taster:()=>({s:big('taster',300,300,2.9),p:[[210,350],[790,350]]}),
- schalter:()=>({s:big('schalter',300,300,2.9),p:[[210,350],[790,350]]}),
- um:()=>({s:big('um',250,300,2.25),p:[[612,125],[612,265],[511,350],[387,350]],q:[[612,575],[612,435],[511,350],[387,350]]}),
- reed:()=>({s:big('reed',700,700,2.6,500,270)+'<g class="zmag"><rect x="360" y="560" width="140" height="66" fill="#d8232a"/><rect x="500" y="560" width="140" height="66" fill="#4d4b57"/><text x="430" y="608" font-size="44" font-weight="700" fill="#fff" text-anchor="middle">N</text><text x="570" y="608" font-size="44" font-weight="700" fill="#fff" text-anchor="middle">S</text></g>',p:[[240,270],[760,270]]}),
+ taster:()=>lupKreis(big('taster',300,300,2.4,500,190),[260,190],[740,190]),
+ schalter:()=>lupKreis(big('schalter',300,300,2.4,500,190),[260,190],[740,190]),
+ um:()=>({s:draht([[325,640],[120,640],[120,270],[255,270]],[[405,120],[560,120],[560,168],[622,168]],[[405,420],[560,420],[560,468],[622,468]],[[650,195],[650,230],[880,230],[880,640],[515,640]],[[650,495],[650,530],[880,530]])+zelle(420,640)
+  +`<g class="nur0">${birne(650,110,.6)}</g><g class="nur1">${birne(650,410,.6)}</g>`+big('um',250,300,1.5,330,270),p:[[325,640],[120,640],[120,270],[337,270],[405,213],[405,120],[560,120],[560,168],[650,168],[650,230],[880,230],[880,640],[325,640]],q:[[325,640],[120,640],[120,270],[337,270],[405,327],[405,420],[560,420],[560,468],[650,468],[650,530],[880,530],[880,640],[325,640]]}),
+ reed:()=>lupKreis(big('reed',700,700,2.4,500,190)+'<g class="zmag"><rect x="380" y="466" width="120" height="58" fill="#d8232a"/><rect x="500" y="466" width="120" height="58" fill="#4d4b57"/><text x="440" y="509" font-size="40" font-weight="700" fill="#fff" text-anchor="middle">N</text><text x="560" y="509" font-size="40" font-weight="700" fill="#fff" text-anchor="middle">S</text></g>',[260,190],[740,190]),
  summer:()=>({s:`${draht([[235,616],[130,616],[130,510],[330,510]],[[670,510],[870,510],[870,616],[780,616]],[[560,616],[425,616]])}${zelle(330,616)}${kipp(670,616)}<path d="M270 545V330a40 40 0 0 1 40-40h380a40 40 0 0 1 40 40v215z" fill="#2b2a35"/><rect x="300" y="320" width="400" height="210" rx="16" fill="#e3e2e6"/><rect x="455" y="284" width="90" height="42" fill="#e3e2e6"/><path d="M300 425h30M670 425h30" stroke="#6b6e7c" stroke-width="26"/><g class="zplate"><rect x="322" y="414" width="356" height="16" rx="6" fill="#f0c65a"/><rect x="400" y="402" width="200" height="12" rx="4" fill="#fff" stroke="#8d90a0" stroke-width="3"/></g><g class="zwaves" fill="none" stroke="#e8622c" stroke-width="14" stroke-linecap="round"><path d="M440 230q60-50 120 0M400 180q100-84 200 0M360 130q140-118 280 0"/></g>`,p:[[235,616],[130,616],[130,510],[870,510],[870,616],[235,616]],hide:[270,730,510],sw:[670,616]}),
  spule:()=>({s:`${draht([[330,470],[330,540],[100,540],[100,616],[150,616]],[[550,470],[550,540],[800,540],[800,616],[710,616]],[[490,616],[340,616]])}${zelle(245,616)}${kipp(600,616)}<rect x="150" y="318" width="590" height="64" rx="8" fill="#b9bcc6" stroke="#8d90a0" stroke-width="4"/><rect x="300" y="230" width="280" height="240" rx="12" fill="#8a4a1c"/>${Array.from({length:9},(_,i)=>`<rect class="wind" x="${304+i*31}" y="216" width="25" height="268" rx="10"/>`).join('')}<g class="zfield" fill="none" stroke="#e8622c" stroke-width="10" stroke-linecap="round"><path d="M770 290q34 60 0 120M130 290q-34 60 0 120"/></g><g class="zclip"><path d="M850 336H772a24 24 0 0 0 0 48H862a34 34 0 0 0 0-68H790" fill="none" stroke="#5a5a68" stroke-width="11" stroke-linecap="round"/></g>`,p:[[150,616],[100,616],[100,540],[330,540],[330,350],[550,350],[550,540],[800,540],[800,616],[150,616]],sw:[600,616]}),
  leiste:k=>{const n=Math.min(k,3),x=i=>500+(i-(n-1)/2)*280,L=x(0),r=x(n-1),stud=(x,y)=>`<rect x="${x-34}" y="${y}" width="68" height="34" rx="9" fill="#dfe1ea" stroke="#8d90a0" stroke-width="4"/>`;
-  return{s:`<rect x="60" y="560" width="880" height="50" rx="8" fill="#d2cedd"/>`+(n===3?`<rect x="430" y="462" width="140" height="70" rx="16" fill="#7fa9e0"/>${stud(500,432)}<path d="M466 532v28h68v-28" fill="#8d90a0"/>`:'')
+  return lupKreis(`<g transform="translate(0 -110)"><rect x="130" y="560" width="740" height="50" rx="8" fill="#d2cedd"/>`+(n===3?`<rect x="430" y="462" width="140" height="70" rx="16" fill="#7fa9e0"/>${stud(500,432)}<path d="M466 532v28h68v-28" fill="#8d90a0"/>`:'')
   +[L,r].map(q=>`<rect x="${q-60}" y="440" width="120" height="92" rx="16" fill="#d8232a"/>${stud(q,410)}<rect x="${q-34}" y="530" width="68" height="30" fill="#8d90a0"/>`).join('')
   +`<rect x="${L-75}" y="300" width="${r-L+150}" height="80" rx="30" fill="#1d63bd" stroke="#fff" stroke-width="5"/>`+Array.from({length:n},(_,i)=>stud(x(i),268)).join('')+[L,r].map(q=>`<rect x="${q-44}" y="376" width="88" height="40" rx="8" fill="#17509b"/>`).join('')
-  +(n===3?'<text x="500" y="420" text-anchor="middle" font-size="30" font-weight="700" fill="#c4472f">Lücke</text>':'')+Array.from({length:n===3?3:0},(_,i)=>`<path d="M${x(i)} 180v60m-20-20l20 20 20-20" fill="none" stroke="#2f9a45" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`).join(''),p:n>1?[[L,470],[L,340],[r,340],[r,470]]:[[500,500],[500,290]],on:1}}};
+  +(n===3?'<text x="500" y="420" text-anchor="middle" font-size="30" font-weight="700" fill="#c4472f">Lücke</text>':'')+Array.from({length:n===3?3:0},(_,i)=>`<path d="M${x(i)} 180v60m-20-20l20 20 20-20" fill="none" stroke="#2f9a45" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+'</g>'+(n>1?'':draht([[500,165],[500,110],[520,110]])),[L-60,376],n>1?[r+60,376]:[500,110],n>1?[[L,376],[L,230],[r,230],[r,376]]:[[500,376],[500,110]],1)}};
 Z.kern=Z.spule;
-Z.kabel=()=>({s:`<path d="M60 350H640" stroke="#8e1319" stroke-width="190"/><path d="M60 350H640" stroke="#d8232a" stroke-width="170"/><path d="M60 300H640" stroke="#fff" stroke-width="16" opacity=".25"/><ellipse cx="640" cy="350" rx="34" ry="90" fill="#a8161c"/>${[-44,-22,0,22,44].map((y,i)=>`<path d="M640 ${350+y}H${900-Math.abs(i-2)*24}" stroke="${i%2?'#e09a56':'#c9772e'}" stroke-width="21" stroke-linecap="round"/>`).join('')}<g font-size="34" font-weight="700" fill="#2a2140" text-anchor="middle"><text x="340" y="200">Kunststoff</text><text x="790" y="250">Draht aus Metall</text></g>`,p:[[70,350],[880,350]],on:1});
+Z.kabel=()=>lupKreis(`<g transform="translate(60 -50) scale(.85)"><path d="M60 350H640" stroke="#8e1319" stroke-width="190"/><path d="M60 350H640" stroke="#d8232a" stroke-width="170"/><path d="M60 300H640" stroke="#fff" stroke-width="16" opacity=".25"/><ellipse cx="640" cy="350" rx="34" ry="90" fill="#a8161c"/>${[-44,-22,0,22,44].map((y,i)=>`<path d="M640 ${350+y}H${900-Math.abs(i-2)*24}" stroke="${i%2?'#e09a56':'#c9772e'}" stroke-width="21" stroke-linecap="round"/>`).join('')}<g font-size="34" font-weight="700" fill="#2a2140" text-anchor="middle"><text x="340" y="200">Kunststoff</text><text x="790" y="250">Draht aus Metall</text></g></g>`,[112,247.5],[820,247.5],[],1);
 function zoomFlow(){const f=$('zf');if(!f||!zpath)return;const P=zpath.q&&zon?zpath.q:zpath.p,L=len(P),e=f.children,n=Math.min(e.length,Math.round(L/85)),d=zpath.hide;
  for(let i=0;i<e.length;i++){const[x,y,r]=pos(P,(i*L/n+T)%L);e[i].setAttribute('transform',`translate(${x} ${y}) rotate(${r})`);e[i].setAttribute('opacity',i<n&&(zon||zpath.q)&&!(d&&x>d[0]&&x<d[1]&&y===d[2])?1:0)}}
 function zoom(z,extra=''){zpath=z;$('zoom').innerHTML=`<rect x="8" y="8" width="984" height="684" rx="34" fill="#efedf3"/>${z.s}<g id="zf" pointer-events="none">${arrow.repeat(Math.round(Math.max(len(z.p),z.q?len(z.q):0)/85))}</g>${extra}<g id="zh"></g>`;$('board').style.display='none';$('zoom').removeAttribute('hidden');zset(z.on||0)}
@@ -456,7 +469,7 @@ function look(i,done,kind='relais'){halt();tool('tL');const V=BLICK[kind],LK=V.L
 /* ---------- Von vorn ---------- */
 function again(){halt();tool('tR');const m=me(),n=[X.tab||'Bauen','Testen','Rätsel','Frei spielen'][S.tab],K=['build','step','quiz'][S.tab];
  panel('Von vorn?','Was möchtest du nochmals machen?');
- btn('Nur «'+n+'»',()=>{if(K){m[K]=0;m.done[S.tab]=0}go(S.tab)});
+ btn('Nur «'+n+'»',()=>{if(K){m[K]=0;m.done[S.tab]=0;if(!S.tab)vorOk=0}go(S.tab)});
  btn('Die ganze Station',()=>{delete S.p[X.nr];open(S.st)});
  btn('Nein, weiter wie bisher',()=>resume(),'lite')}
 /* ---------- Navigation ---------- */
@@ -466,7 +479,7 @@ const tool=id=>{for(const i of['tL','tR'])$(i).setAttribute('aria-current',i===i
 function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i);b.setAttribute('aria-current',S.tab===i);b.classList.toggle('done',!!d[i])})}
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
 const resume=()=>go(S.tab);
-function open(nr,tab){S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':X.tuer?'0 0 1420 780':X.platten?.length>1?'0 0 1090 1170':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
+function open(nr,tab){vorOk=0;S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':X.tuer?'0 0 1420 780':X.platten?.length>1?'0 0 1090 1170':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
  for(const i of['gem','rac'])$(i).style.display=X.gem||(X.rac||X.tuer)&&i==='rac'?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x+turn(u.rot,0,100)[0]-700} ${u.y+turn(u.rot,0,100)[1]-400}) rotate(${u.rot||0} 700 400)`)}$('stab').style.display=X.stab?'':'none';$('tuer').style.display=X.tuer?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;{$('brett').innerHTML=(X.platten||[{x:0,y:0,c:10,r:7}]).map(platte).join('');if(X.szene)document.querySelector('.loch').style.display='none';$('dinge').innerHTML=(X.dinge||[]).map(d=>`<g data-d="${d.g}">${G[d.g][2]}</g>`).join('');dA={};kA={}}$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('auto').style.display=X.auto?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
  /* gleicher Aufbau wie an der Station davor: nicht nochmals bauen */
  if(neu&&X.wie&&S.p[X.wie]?.done[0]){m.build=X.parts.length;m.done[0]=1}
