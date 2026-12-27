@@ -20,6 +20,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.4 Andika,"Comic Sans MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
 button:focus-visible,[role=button]:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+[role=button]:focus:not(:focus-visible){outline:none}
 h1,h2,h3{font-family:Fredoka,Andika,sans-serif;font-weight:600;line-height:1.1;margin:0}
 #app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:8px 12px 12px}
 nav{display:flex;gap:8px;align-items:center}
@@ -72,6 +73,8 @@ nav .tool svg{width:28px;height:28px}
 .zfield,.zwaves,.zhalo{opacity:0}.on .zfield,.on .zwaves{opacity:1}.glut{stroke:#8d90a0}
 .on .zhalo{opacity:.7}.on .glut{stroke:#e8622c}.zclip{transform:translate(70px,230px)}.on .zclip{transform:none}
 #zoom[data-inv] .zhalo{opacity:.7}#zoom[data-inv] .glut{stroke:#e8622c}#zoom[data-inv].on .zhalo{opacity:0}#zoom[data-inv].on .glut{stroke:#8d90a0}
+/* Der Ring lädt nur ein, solange der Schalter offen ist */
+#zoom.on [aria-label=Schalter] .glow{display:none}
 .zrot{transform-origin:500px 270px}.on .zrot{animation:um 1.6s linear infinite}.on .zprop{animation:um 1.2s linear infinite}@keyframes um{to{transform:rotate(360deg)}}
 .on .zplate{animation:zit .09s infinite alternate}@keyframes zit{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
 #zoom.auf .zlid{transform:translateY(-760px);transition-duration:.8s}
@@ -200,7 +203,7 @@ nav .tool svg{width:28px;height:28px}
 <p>Stromreise von DrDonik, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a>. Schriften Andika und Fredoka: SIL Open Font License. Privates Projekt, nicht von KOSMOS. Zum Bauen braucht ihr den Kasten und seine Anleitung.</p>
 </section>
 </div>
-<script src="stations.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="stations.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
