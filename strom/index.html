@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stromreise">
-<meta name="description" content="Interaktive Lernreise über Strom für Kinder der 2. Klasse, mit siebenundzwanzig Stationen in fünf Stromkreisen: Schalter mit Ampel und Treppenhauslicht, Magnete mit Kompass, Alarmanlage mit Relais, Motor mit Luftschraube, Kabel zwischen zwei Platten. Das Kind baut jede Schaltung Teil für Teil nach, sieht den Strom als gelbe Pfeile fliessen, sagt voraus, was passiert, und löst Rätsel. Violette Seite mit gezeichneter Steckplatte, Diamant und Waschbär. Schaltkreis-Simulation, Elektrobaukasten.">
+<meta name="description" content="Interaktive Lernreise über Strom für Kinder der 2. Klasse, mit achtundzwanzig Stationen in fünf Stromkreisen: Schalter mit Ampel und Treppenhauslicht, Magnete mit Kompass, Alarmanlage mit Relais, Motor mit Luftschraube, Kabel zwischen zwei Platten. Das Kind baut jede Schaltung Teil für Teil nach, sieht den Strom als gelbe Pfeile fliessen, sagt voraus, was passiert, und löst Rätsel. Violette Seite mit gezeichneter Steckplatte, Diamant und Waschbär. Schaltkreis-Simulation, Elektrobaukasten.">
 <style>
 /* Schriften lokal eingebettet (SIL Open Font License), kein Abruf bei Google */
 @font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(fonts/andika-400.woff2) format('woff2')}
@@ -50,7 +50,7 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 .st{display:grid;grid-template-columns:1fr auto;gap:8px 10px;margin:0;font-size:19px}
 .st dd{margin:0;font-weight:700}
 [role=button]{cursor:pointer}
-.glow{animation:gl 1.1s infinite alternate}@keyframes gl{from{opacity:.25}to{opacity:1}}
+.glow{animation:gl 1.1s infinite alternate}@keyframes gl{from{opacity:.5}to{opacity:1}}
 #eltern{background:var(--paper);border-radius:22px;padding:24px clamp(18px,4vw,48px) 40px;overflow:auto;font-size:17px}
 #eltern>*{max-width:68ch}#eltern h2{font-size:30px}#eltern h3{font-size:21px;margin-top:26px}#eltern p,#eltern ul{margin:8px 0}#eltern li{margin:5px 0}
 [hidden]{display:none!important}
@@ -73,6 +73,8 @@ nav .tool svg{width:28px;height:28px}
 .zfield,.zwaves,.zhalo{opacity:0}.on .zfield,.on .zwaves{opacity:1}.glut{stroke:#8d90a0}
 .on .zhalo{opacity:.7}.on .glut{stroke:#e8622c}.zclip{transform:translate(70px,230px)}.on .zclip{transform:none}
 #zoom[data-inv] .zhalo{opacity:.7}#zoom[data-inv] .glut{stroke:#e8622c}#zoom[data-inv].on .zhalo{opacity:0}#zoom[data-inv].on .glut{stroke:#8d90a0}
+/* Zweites Lämpchen beim Umschalter: leuchtet, solange der Hebel nicht umgelegt ist */
+.nur0 .zhalo,.on .nur1 .zhalo{opacity:.7}.nur0 .glut{stroke:#e8622c}.on .nur0 .zhalo{opacity:0}.on .nur0 .glut{stroke:#8d90a0}
 /* Der Ring lädt nur ein, solange der Schalter offen ist */
 #zoom.on [aria-label=Schalter] .glow{display:none}
 .zrot{transform-origin:500px 270px}.on .zrot{animation:um 1.6s linear infinite}.on .zprop{animation:um 1.2s linear infinite}@keyframes um{to{transform:rotate(360deg)}}
@@ -115,8 +117,8 @@ nav .tool svg{width:28px;height:28px}
 <h3>Kreis «Magnete»</h3>
 <ul>
 <li><b>Was klebt am Magnet? (42):</b> Magnete ziehen Eisen an, aber nicht jedes Metall. Sie wirken auch durch Papier.</li>
-<li><b>Der Kompass (43):</b> Die Nadel ist ein Magnet. Durch Streichen wird auch eine Büroklammer zum Magneten.</li>
-<li><b>Der Strom-Magnet (46):</b> Fliesst Strom durch eine Spule, wird sie zum Magneten. Ohne Strom ist er weg.</li>
+<li><b>Der Kompass (43):</b> Die Nadel ist ein Magnet. Durch Streichen wird auch eine Büroklammer zum Magnet.</li>
+<li><b>Der Strom-Magnet (46):</b> Fliesst Strom durch eine Spule, wird sie zum Magnet. Ohne Strom ist er weg.</li>
 <li><b>Schalten ohne Berühren (50):</b> Ein Magnet schliesst den Magnetschalter. Den braucht es später beim Alarm.</li>
 <li><b>Der Magnet, der festhält (eigener Aufbau):</b> Die Spule kann den Magnetschalter nicht schliessen, aber geschlossen halten.</li>
 <li><b>Unser eigenes Relais (eigener Aufbau):</b> Hilft ein Magnet in der Nähe mit, schaltet die Spule das Licht an und aus.</li>
@@ -132,7 +134,7 @@ nav .tool svg{width:28px;height:28px}
 </ul>
 <h3>Kreis «Motor»</h3>
 <ul>
-<li><b>Ziehen und stossen (eigener Aufbau):</b> N und S ziehen sich an, gleiche Seiten stossen sich weg. Das braucht es, um den Motor zu verstehen.</li>
+<li><b>Ziehen und stossen (eigener Aufbau):</b> N und S ziehen sich an, gleiche Enden stossen sich ab. Das braucht es, um den Motor zu verstehen.</li>
 <li><b>Der Ventilator (38):</b> Ein Motor macht aus Strom eine Bewegung, mit Magneten und einer Spule.</li>
 <li><b>Langsam oder schnell (41):</b> Die Spule lässt weniger Strom durch. Der Schalter führt daran vorbei.</li>
 <li><b>Vorwärts und rückwärts (40):</b> Die Stromrichtung bestimmt die Drehrichtung.</li>
@@ -162,10 +164,10 @@ nav .tool svg{width:28px;height:28px}
 </ul>
 <h3>Vor dem echten Bauen</h3>
 <ul>
-<li>Die Leiste an der Batterie kommt zum Schluss. So fliesst beim Bauen kein Strom.</li>
+<li>Das Teil, das den Strom bringt, kommt zum Schluss. Meist ist es die Leiste an der Batterie, manchmal ein Schalter, ein Taster oder ein Kabel. So fliesst beim Bauen kein Strom.</li>
 <li>Wo der Hebel der echten Umschalter beim Einbauen steht, ist Zufall. Leuchtet zuerst etwas anderes als hier, legt den Hebel um.</li>
 <li>Kreuzen sich zwei Leisten (Versuch 59 bei B5 und F6, Versuch 60 bei E4), ist das richtig so. Lange Leisten haben unten nur an den Enden Kontakt, oben dagegen an jedem Punkt.</li>
-<li>Verhält sich eine Schaltung anders als hier oder werden Batterien oder Teile warm, sofort die Leiste an der Batterie abziehen.</li>
+<li>Verhält sich eine Schaltung anders als hier oder werden Batterien oder Teile warm, sofort das Teil direkt an der Batterie abziehen, bei zwei Batterien an beiden.</li>
 </ul>
 <h3>Magnete</h3>
 <ul>
@@ -203,7 +205,7 @@ nav .tool svg{width:28px;height:28px}
 <p>Stromreise von DrDonik, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a>. Schriften Andika und Fredoka: SIL Open Font License. Privates Projekt, nicht von KOSMOS. Zum Bauen braucht ihr den Kasten und seine Anleitung.</p>
 </section>
 </div>
-<script src="stations.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="stations.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

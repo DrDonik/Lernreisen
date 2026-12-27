@@ -5,6 +5,7 @@ Braucht nur Python und Node. Geprüft wird:
 - jeder gesprochene Text der Waldreise hat einen Clip, jedes Tier ein Bild
 - jede fest verlinkte lokale Datei ist vorhanden (Gross-/Kleinschreibung zählt)
 - das JavaScript hat keine Syntaxfehler
+- jede falsche Antwort in den Rätseln der Stromreise hat einen Hinweis
 
 Pfade, die das JavaScript erst beim Ausführen zusammensetzt, prüft das Skript nicht.
 """
@@ -62,7 +63,25 @@ def check_syntax(name, code, input_type="commonjs"):
         errors.append(f"Syntaxfehler in {name}:\n{result.stderr.strip()}")
 
 
+# Listet Rätsel, bei denen auf eine falsche Antwort kein Hinweis folgt
+HINTS = """
+const { ST } = new Function(require('fs').readFileSync(0, 'utf8') + ';return { ST }')();
+for (const s of ST) s.quiz.forEach((q, i) => (q.o || q.spots).forEach((_, k) => {
+  if (k !== q.r && !(q.no || [])[k]) console.log(`Station ${s.nr}, Rätsel ${i + 1}: Hinweis zu Antwort ${k + 1} fehlt`);
+}));
+"""
+
+
+def check_hints():
+    code = (ROOT / "strom" / "stations.js").read_text(encoding="utf-8")
+    result = subprocess.run(["node", "-e", HINTS], input=code, capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        errors.append(f"Rätsel der Stromreise nicht lesbar:\n{result.stderr.strip()}")
+    errors.extend(result.stdout.splitlines())
+
+
 check_wald()
+check_hints()
 for page in [ROOT / "index.html", *sorted(ROOT.glob("*/index.html"))]:
     html = page.read_text(encoding="utf-8")
     check_links(page, html)

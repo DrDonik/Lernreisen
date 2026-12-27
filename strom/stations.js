@@ -4,7 +4,7 @@
    c = Name im Spielstand bei mehreren gleichen Teilen (btn, btn2, u1, u2) oder Name des Lämpchens, nm = Anzeigename. u = 0: erster Kontakt, 1: zweiter. */
 /* szene = Tisch statt Steckplatte, g = Gegenstand (Mitte x,y), fe = der Magnet zieht ihn an, z = kommt erst nach dem Suchen dazu. stab = Magnet neben der Platte [x,[fern,nah]].
    quer = eigener Aufbau (nicht aus der Anleitung) mit Magnet längs zum Magnetschalter: pos 0 weg, 1 hilft mit, 2 ganz nah; zu = Magnetschalter geschlossen. wie = gleicher Aufbau wie diese Station.
-   schub = eigener Aufbau mit Magnet auf Schienen: pos 0 liegt bereit, 1 klebt am Eisen, 2 weggestossen; dreh = umgedreht. */
+   schub = eigener Aufbau mit Magnet auf Schienen: pos 0 liegt bereit, 1 klebt am Eisen, 2 abgestossen; dreh = umgedreht. */
 /* kab = Kabel aus dem Light-Kasten: p = Punkte des Bogens, lage = andere Lage je nach Zustand, wo = ganzer Satz statt der Steckplätze.
    platten = kleine Platte oder zwei Platten: x,y = Versatz in Feldern, c,r = Spalten und Reihen. Koordinaten der Teile sind immer die des ganzen Bildes.
    dinge = Gegenstände zum Prüfen (nah = Ding zwischen den Kabeln, 'kabel' = Enden berühren sich), leit = leitet. ab = Kabel abgerissen, bruch = Draht innen gebrochen. Nummern ab 201: Versuch im Light-Kasten + 200.
@@ -45,16 +45,16 @@ const ST=[
  steps:[
  {s:{power:1},h:'Zwei Wachen',t:'Im Museum steht ein Tresor. Leuchtet das Lämpchen, geht er auf. Dafür braucht es zwei Wachen.',b:'Los!'},
  {s:{power:1},h:Q,t:'Du drückst nur den linken Taster. Leuchtet es?',o:['Ja, es leuchtet','Nein, es bleibt dunkel'],ic:['light','dark'],r:1,act:'press',do:'Probiere es aus. Drücke den linken Taster.'},
- {s:{power:1,btn:1},h:'Noch dunkel',t:'Links ist der Weg jetzt zu. Aber rechts ist noch eine Lücke.'},
+ {s:{power:1,btn:1},h:'Noch dunkel',t:'Links ist jetzt keine Lücke mehr. Aber rechts ist noch eine.'},
  {s:{power:1,btn:1},h:'Zu zweit',t:'Die linke Wache drückt weiter. Drücke du jetzt den rechten Taster.',act:'press2'},
  {s:{power:1,btn:1,btn2:1},h:'Es leuchtet!',t:'Beide Lücken sind zu. Der Strom läuft zuerst durch den einen Taster und dann durch den anderen.'},
  {s:{power:1,btn:1,btn2:1},h:'Was jetzt?',t:'Die linke Wache lässt los. Du drückst weiter. Leuchtet es noch?',o:['Ja, es leuchtet weiter','Nein, es wird dunkel'],ic:['light','dark'],r:1,act:'release'},
  {s:{power:1,btn2:1},h:'Wieder dunkel',t:'Eine einzige Lücke reicht. Dann steht der Strom überall still.'},
  {s:{power:1},h:'Merke es dir',t:'Sitzen zwei Taster hintereinander, müssen beide gedrückt sein.'}],
  quiz:[
- {s:{power:1,btn2:1},h:'Finde die Lücke',t:'Ein Taster ist gedrückt. Wo ist die Lücke? Tippe auf einen Kreis.',spots:[[500,200,'Linker Taster'],[800,200,'Rechter Taster'],[900,300,'Lämpchen']],r:0,ok:'Genau! Der linke Taster ist offen. Darum bleibt es dunkel.',no:['','Dieser Taster ist gedrückt. Dort ist der Weg zu.','Das Lämpchen ist ganz. Es bekommt nur keinen Strom.']},
+ {s:{power:1,btn2:1},h:'Finde die Lücke',t:'Ein Taster ist gedrückt. Wo ist die Lücke? Tippe auf einen Kreis.',spots:[[500,200,'Linker Taster'],[800,200,'Rechter Taster'],[900,300,'Lämpchen']],r:0,ok:'Genau! Der linke Taster ist offen. Darum bleibt es dunkel.',no:['','Dieser Taster ist gedrückt. Dort ist keine Lücke.','Das Lämpchen ist ganz. Es bekommt nur keinen Strom.']},
  {s:{power:1,miss:'mid'},h:'Ein Teil fehlt',t:'Das Teil zwischen den Tastern fehlt. Beide Wachen drücken. Was passiert?',o:['Es leuchtet','Es leuchtet schwach','Es bleibt dunkel'],r:2,demo:[{btn:1,btn2:1}],ok:'Genau! Beide Taster sind zu. Aber dazwischen ist eine Lücke.',no:['Fahre den Weg mit dem Finger nach. Kommst du überall durch?','Mit einer Lücke fliesst gar kein Strom. Auch nicht ein bisschen.']},
- {s:{power:1,btn:1,btn2:1},h:'In der Fabrik',t:'Eine starke Presse läuft nur, wenn man zwei Knöpfe zugleich drückt. Warum ist das schlau?',o:['Sie braucht so weniger Strom','Beide Hände sind weg von der Presse','Sie presst so doppelt so stark'],r:1,ok:'Genau! Wer mit beiden Händen drückt, kann sich nicht einklemmen.',no:['Die Knöpfe sind nur Schalter. Denke an die Hände.','Die Knöpfe sind nur Schalter. Denke an die Hände.']}],
+ {s:{power:1,btn:1,btn2:1},h:'In der Fabrik',t:'Eine starke Presse läuft nur, wenn man zwei Knöpfe zugleich drückt. Warum ist das schlau?',o:['Sie braucht so weniger Strom','Beide Hände sind weg von der Presse','Sie presst so doppelt so stark'],r:1,ok:'Genau! Wer mit beiden Händen drückt, kann sich nicht einklemmen.',no:['Die Knöpfe sind nur Schalter. Denke an die Hände.','','Die Knöpfe sind nur Schalter. Denke an die Hände.']}],
  end:'Baue es in echt. Einer drückt links, einer rechts. Schafft es auch einer allein?',
  free:'Drücke beide Taster. Mit zwei Fingern oder schnell nacheinander.'},
 
@@ -76,7 +76,7 @@ const ST=[
  quiz:[
  {s:{power:1,btn2:1},h:'Beide Wege',t:'Welches Teil braucht der Strom auf jedem Weg?',spots:[[600,200,'Oberer Taster'],[600,300,'Unterer Taster'],[800,500,'Lämpchen']],r:2,ok:'Genau! Beide Wege gehen durch das Lämpchen.',no:['Durch den oberen Taster geht nur der obere Weg.','Durch den unteren Taster geht nur der untere Weg.']},
  {s:{power:1},h:'Ein Knopf ist kaputt',t:'Der obere Taster klemmt und geht nie mehr zu. Kannst du trotzdem Licht machen?',o:['Ja, mit dem unteren','Nein, jetzt geht nichts mehr','Nur, wenn du beide drückst'],r:0,demo:[{btn2:1}],ok:'Genau! Der untere Taster hat seinen eigenen Weg.',no:['','Fahre den unteren Weg mit dem Finger nach. Ist er ganz?','Braucht der untere Weg den oberen Taster?']},
- {s:{power:1},h:'Eine Klingel, zwei Türen',t:'An beiden Türen soll ein Knopf die gleiche Klingel läuten. Wie baust du die Knöpfe ein?',o:['Hintereinander auf einem Weg','Jeden auf einem eigenen Weg'],r:1,ok:'Genau! So läutet es, egal an welcher Tür jemand drückt.',no:['Dann müssten an beiden Türen zugleich Leute drücken.']}],
+ {s:{power:1},h:'Eine Klingel, zwei Türen',t:'An beiden Türen soll ein Knopf die gleiche Klingel läuten. Wie baust du die Knöpfe ein?',o:['Hintereinander auf einem Weg','Jeden auf einem eigenen Weg'],r:1,ok:'Genau! So läutet es, egal an welcher Türe jemand drückt.',no:['Dann müssten an beiden Türen zugleich Leute drücken.']}],
  end:'Baue es in echt. Wo findest du sonst noch zwei Knöpfe, die das Gleiche tun?',
  free:'Drücke einen Taster oder beide zusammen.'},
 
@@ -94,7 +94,7 @@ const ST=[
  {s:{power:1},h:'Immer nur eines',t:'Der Hebel berührt oben oder unten. Beides zugleich geht nicht.'},
  {s:{power:1},h:'Merke es dir',t:'Ein Umschalter macht nicht einfach aus. Er schickt den Strom auf einen anderen Weg.'}],
  quiz:[
- {s:{power:1,u1:1},h:'Finde die Lücke',t:'Oben ist es dunkel. Wo ist die Lücke für das obere Lämpchen?',spots:[[600,200,'Oberes Lämpchen'],[485,300,'Hebel im Umschalter'],[700,300,'Leiste rechts']],r:1,ok:'Genau! Der Hebel ist unten. Oben berührt er nichts.',no:['Das Lämpchen ist ganz. Ihm fehlt nur der Strom.','Die Leiste ist ganz. Sie reicht bis zum oberen Lämpchen.']},
+ {s:{power:1,u1:1},h:'Finde die Lücke',t:'Oben ist es dunkel. Wo ist die Lücke für das obere Lämpchen?',spots:[[600,200,'Oberes Lämpchen'],[485,300,'Hebel im Umschalter'],[700,300,'Leiste rechts']],r:1,ok:'Genau! Der Hebel ist unten. Oben berührt er nichts.',no:['Das Lämpchen ist ganz. Ihm fehlt nur der Strom.','','Die Leiste ist ganz. Sie reicht bis zum oberen Lämpchen.']},
  {s:{power:1},h:'Ein Lämpchen weg',t:'Du nimmst das untere Lämpchen weg. Was macht das obere?',o:['Es geht aus','Es leuchtet weiter','Es leuchtet heller'],r:1,demo:[{miss:'lu'}],ok:'Genau! Das obere Lämpchen hat seinen eigenen Kreis.',no:['Fahre den Kreis für oben mit dem Finger nach. Geht er durch das untere Lämpchen?','','Unten ist vorher kein Strom geflossen. Also ändert sich oben nichts.']},
  {s:{power:1},h:'Bei der Eisenbahn',t:'Was macht mit dem Zug das Gleiche wie der Umschalter mit dem Strom?',o:['Die Schranke','Die Bremse','Die Weiche'],r:2,ok:'Genau! Die Weiche schickt den Zug auf das eine oder das andere Gleis.',no:['Die Schranke hält die Autos an. Was schickt den Zug auf einen anderen Weg?','Die Bremse hält den Zug an. Was schickt ihn auf einen anderen Weg?']}],
  end:'Baue es in echt. Male zwei Schilder dazu: frei und besetzt.',
@@ -115,9 +115,9 @@ const ST=[
  {s:{power:1,u2:1},h:'Wieder hell',t:'Jetzt zeigen beide Hebel zur oberen Leiste. Auch das ist ein ganzer Kreis.'},
  {s:{power:1,u2:1},h:'Merke es dir',t:'Zeigen beide Hebel zur gleichen Leiste, ist es hell. Jeder Hebel kann das Licht an- und ausmachen.'}],
  quiz:[
- {s:{power:1,u2:1},h:'Kein Strom',t:'Es ist hell. Wo fliesst gerade trotzdem kein Strom? Tippe auf einen Kreis.',spots:[[600,100,'Obere Leiste'],[600,300,'Untere Leiste'],[600,400,'Lange Leiste']],r:1,ok:'Genau! Beide Hebel zeigen nach oben. Unten berührt sie keiner.',no:['Schau auf die Pfeile. Dort läuft der Strom gerade durch.','Durch die lange Leiste muss der Strom immer.']},
+ {s:{power:1,u2:1},h:'Kein Strom',t:'Es ist hell. Wo fliesst gerade trotzdem kein Strom? Tippe auf einen Kreis.',spots:[[600,100,'Obere Leiste'],[600,300,'Untere Leiste'],[600,400,'Lange Leiste']],r:1,ok:'Genau! Beide Hebel zeigen nach oben. Unten berührt sie keiner.',no:['Schau auf die Pfeile. Dort läuft der Strom gerade durch.','','Durch die lange Leiste muss der Strom immer.']},
  {s:{power:1,miss:'oben'},h:'Eine Leiste fehlt',t:'Die obere Leiste fehlt. Geht das Licht noch an?',o:['Nein, nie mehr','Ja, wenn beide Hebel nach unten zeigen','Ja, immer'],r:1,demo:[{u2:1},{u1:1,u2:0}],ok:'Genau! Der untere Weg ist noch ganz. Der obere geht nicht mehr.',no:['Fahre den unteren Weg mit dem Finger nach. Ist er ganz?','','Was passiert, wenn beide Hebel nach oben zeigen?']},
- {s:{power:1,u1:1},h:'Im Schlafzimmer',t:'Ein Schalter ist an der Tür, einer am Bett. Du machst an der Tür Licht. Wo kannst du es ausmachen?',o:['Nur an der Tür','Nur am Bett','An der Tür oder am Bett'],r:2,ok:'Genau! Es sind zwei Umschalter wie hier. Jeder kann immer umschalten.',no:['Dann müsstest du nochmals aufstehen. Was konnte der rechte Hebel hier?','Was passiert, wenn du an der Tür nochmals umschaltest?']}],
+ {s:{power:1,u1:1},h:'Im Schlafzimmer',t:'Ein Schalter ist an der Türe, einer am Bett. Du machst an der Türe Licht. Wo kannst du es ausmachen?',o:['Nur an der Türe','Nur am Bett','An der Türe oder am Bett'],r:2,ok:'Genau! Es sind zwei Umschalter wie hier. Jeder kann immer umschalten.',no:['Dann müsstest du nochmals aufstehen. Was konnte der rechte Hebel hier?','Was passiert, wenn du an der Türe nochmals umschaltest?']}],
  end:'Baue es in echt. Suche dann zu Hause ein Licht mit zwei Schaltern.',
  free:'Lege die beiden Hebel um.'},
 
@@ -174,11 +174,11 @@ const ST=[
  free:'Tippe auf ein Ding.'},
 
 {nr:43,name:'Der Kompass',ic:'kompass',szene:1,tab:'Vorbereiten',ok:'Bereit!',fertig:'Bereit!',
- parts:[{g:'kompass',x:330,y:400,n:'Kompass',wo:'Stecke ihn auf C7. Warte, bis die Nadel ruhig steht.'},{g:'magnet',x:870,y:150,n:'Magnet',wo:'Lege ihn weit weg vom Kompass.'},{g:'klammer',x:870,y:640,n:'Büroklammer',wo:'Suche eine Büroklammer aus Metall.'}],
+ parts:[{g:'kompass',x:330,y:400,n:'Kompass',wo:'Lege ihn flach auf den Tisch. Warte, bis die Nadel ruhig steht.'},{g:'magnet',x:870,y:150,n:'Magnet',wo:'Lege ihn weit weg vom Kompass.'},{g:'klammer',x:870,y:640,n:'Büroklammer',wo:'Suche eine Büroklammer aus Metall.'}],
  built:'Alles liegt bereit. Der Magnet ist noch weit weg vom Kompass.',
  paths:[],
  steps:[
- {s:{},h:'Die rote Spitze',t:'Sie zeigt immer nach Norden. Denn die Nadel ist selber ein kleiner Magnet.',b:'Los!'},
+ {s:{},h:'Die rote Spitze',t:'Sie zeigt nach Norden, wenn kein Magnet in der Nähe ist. Die Nadel ist selber ein kleiner Magnet.',b:'Los!'},
  {s:{},h:Q,t:'Du schiebst den Magnet zum Kompass. Was macht die Nadel?',o:['Sie bleibt stehen','Sie dreht sich'],r:1,act:'mag',do:'Probiere es aus. Tippe auf den Magnet.'},
  {s:{mag:1},h:'Sie dreht sich!',t:'Die rote Spitze zeigt jetzt zum Magnet. Er ist hier stärker als der Magnet der Erde.'},
  {s:{mag:1},h:'Umgedreht',t:'Du drehst den Magnet um. Was macht die rote Spitze?',o:['Sie zeigt weiter zum Magnet','Sie dreht sich weg'],r:1,act:'dreh',do:'Probiere es aus. Tippe auf den Magnet.'},
@@ -191,7 +191,7 @@ const ST=[
  {s:{cm:1},h:'Merke es dir',t:'Aus Eisen kann ein Magnet werden. Mit Strom geht das auch. Das siehst du an der nächsten Station.'}],
  quiz:[
  {s:{leer:1,zeig:120},h:'Wo ist der Magnet?',t:'Unter dem Tisch ist ein Magnet versteckt. Er zieht die rote Spitze an. Wo liegt er?',spots:[[640,220,'Oben rechts'],[640,580,'Unten rechts'],[90,650,'Unten links']],r:1,ok:'Genau! Die rote Spitze zeigt zu ihm.',no:['Schau auf die rote Spitze. Wohin zeigt sie?','','Dorthin zeigt das weisse Ende. Schau auf die rote Spitze.']},
- {s:{},h:'Zwei Magnete',t:'Du hältst das N von einem Magnet an das N von einem anderen. Was passiert?',o:['Sie ziehen sich an','Sie stossen sich ab','Gar nichts'],r:1,ok:'Genau! Gleiche Enden stossen sich ab. N und S ziehen sich an.',no:['So ist es bei N und S. Was machte die rote Spitze beim N?','Beim Kompass ist etwas passiert. Was machte die rote Spitze beim N?']},
+ {s:{},h:'Zwei Magnete',t:'Du hältst das N von einem Magnet an das N von einem anderen. Was passiert?',o:['Sie ziehen sich an','Sie stossen sich ab','Gar nichts'],r:1,ok:'Genau! Gleiche Enden stossen sich ab. N und S ziehen sich an.',no:['So ist es bei N und S. Was machte die rote Spitze beim N?','','Beim Kompass ist etwas passiert. Was machte die rote Spitze beim N?']},
  {s:{},h:'Im Nebel',t:'Mia wandert im Nebel. Ihr Kompass liegt gleich neben dem Magnet ihrer Tasche. Zeigt er richtig?',o:['Ja, er zeigt immer nach Norden','Ja, Nebel stört ihn nicht','Nein, der Magnet stört ihn'],r:2,demo:[{mag:1}],ok:'Genau! Mia muss den Kompass weit weg vom Magnet halten.',no:['Zeigte die rote Spitze auch neben deinem Magnet nach Norden?','Der Nebel stört ihn nicht. Aber was liegt gleich daneben?']}],
  end:'Wo ist bei dir zu Hause Norden? Finde es mit dem Kompass heraus.',
  free:'Tippe auf den Magnet oder auf die Klammer.'},
@@ -253,7 +253,7 @@ const ST=[
  quiz:[
  {s:{power:1,sw:1,zu:1},h:'Wer hält fest?',t:'Dein Magnet ist weg und es leuchtet trotzdem. Welches Teil hält den Magnetschalter zu?',spots:[[700,500,'Lämpchen'],[500,500,'Spule'],[300,500,'Batterie']],r:1,ok:'Genau! Die Spule ist ein Magnet, solange Strom durch sie fliesst.',no:['Das Lämpchen macht nur Licht. Welches Teil ist ein Magnet?','','Die Batterie gibt den Strom. Welches Teil wird damit zum Magnet?']},
  {s:{power:1},h:'Ohne die Spule',t:'Der Schalter steht auf Aus. Du hältst deinen Magnet ans rote Teil und nimmst ihn wieder weg. Was passiert?',o:['Es leuchtet und bleibt an','Es leuchtet nur kurz','Es bleibt immer dunkel'],r:1,demo:[{pos:2},{pos:0}],ok:'Genau! Zumachen kann dein Magnet. Aber jetzt hält niemand fest.',no:['Wer hält den Magnetschalter fest, wenn die Spule keinen Strom hat?','','Dein Magnet ist stark. Was macht er mit dem Magnetschalter?']},
- {s:{power:1,sw:1,zu:1},h:'Bei Feuer',t:'Ein Strom-Magnet hält eine schwere Tür offen. Bei Feuer soll sie von selber zugehen. Was muss passieren?',o:['Der Strom geht aus','Es kommt mehr Strom','Jemand schiebt die Tür'],r:0,demo:[{sw:0}],ok:'Genau! Ohne Strom lässt der Magnet los. Dann geht die Tür zu.',no:['','Mit mehr Strom hält der Magnet noch fester.','Von selber heisst: ohne Hilfe. Was hält die Tür offen?']}],
+ {s:{power:1,sw:1,zu:1},h:'Bei Feuer',t:'Ein Strom-Magnet hält eine schwere Türe offen. Bei Feuer soll sie von selber zugehen. Was muss passieren?',o:['Der Strom geht aus','Es kommt mehr Strom','Jemand schiebt die Türe'],r:0,demo:[{sw:0}],ok:'Genau! Ohne Strom lässt der Magnet los. Dann geht die Türe zu.',no:['','Mit mehr Strom hält der Magnet noch fester.','Von selber heisst: ohne Hilfe. Was hält die Türe offen?']}],
  end:'Lass alles stehen! Mit dem gleichen Aufbau geht es an der nächsten Station weiter.',
  free:'Tippe auf den Magnet und auf den Schalter.'},
 
@@ -269,13 +269,13 @@ const ST=[
  {s:{power:1,pos:1},h:Q,t:'Dein Magnet liegt still. Du stellst den Schalter auf Ein. Was macht das Lämpchen?',o:['Es bleibt dunkel','Es leuchtet'],ic:['dark','light'],r:1,act:'sw',do:'Probiere es aus. Tippe auf den Schalter.'},
  {s:{power:1,pos:1,sw:1,zu:1},h:'Es leuchtet!',t:'Beide Magnete zusammen sind stark genug. Der Magnetschalter geht zu.'},
  {s:{power:1,pos:1,sw:1,zu:1},h:'Und zurück?',t:'Du stellst den Schalter auf Aus. Was macht das Lämpchen?',o:['Es leuchtet weiter','Es geht aus'],ic:['light','dark'],r:1,act:'sw'},
- {s:{power:1,pos:1},h:'An und aus!',t:'Dein Magnet liegt zu weit weg, um allein festzuhalten. Darum geht das Licht aus.'},
+ {s:{power:1,pos:1},h:'An und aus!',t:'Dein Magnet liegt zu weit weg, um allein festzuhalten. Stelle den Schalter nochmals auf Ein.',act:'sw'},
  {s:{power:1,pos:1,sw:1,zu:1},h:'Gelb und Violett',t:'Gelb ist der Strom für das Lämpchen. Violett ist der Strom für die Spule. Schau: Durch den Schalter geht nur Violett!'},
  {s:{power:1,pos:1,sw:1,zu:1},h:'Ein Relais!',t:'Der Schalter schaltet die Spule. Die Spule schaltet das Licht. So etwas heisst Relais. Man sagt: Relee.'}],
  quiz:[
  {s:{power:1,pos:1,sw:1,zu:1},h:'Wer macht zu?',t:'Welches Teil macht den gelben Kreis vom Lämpchen zu?',spots:[[400,600,'Ein-Aus-Schalter'],[500,400,'Magnetschalter'],[700,500,'Lämpchen']],r:1,ok:'Genau! Und den Magnetschalter bewegen die Magnete.',no:['Durch diesen Schalter fliesst kein gelber Strom. Er schaltet nur die Spule.','','Das Lämpchen ist kein Schalter. Wo kann der gelbe Kreis auf- und zugehen?']},
  {s:{power:1,pos:1},h:'Magnet weg',t:'Du nimmst deinen Magnet ganz weg. Dann stellst du den Schalter auf Ein. Was macht das Lämpchen?',o:['Es leuchtet','Es leuchtet schwach','Es bleibt dunkel'],r:2,demo:[{pos:0},{sw:1}],ok:'Genau! Allein ist die Spule zu schwach, um den Magnetschalter zuzumachen.',no:['Wer hat der Spule vorher geholfen?','Der Magnetschalter ist offen oder zu. Ein bisschen zu gibt es nicht.']},
- {s:{power:1,pos:1,sw:1,zu:1},h:'Der grosse Kran',t:'Ein kleiner Knopf startet einen riesigen Kran. Dazwischen sitzt ein Relais. Wozu?',o:['Der Kran wird dadurch leiser','Der starke Strom muss nicht durch den Knopf','Der Kran braucht dann keinen Strom'],r:1,ok:'Genau! Durch den Knopf fliesst nur der kleine Strom für die Spule.',no:['Das Relais ist ein Schalter. Denke an Gelb und Violett.','Der Motor braucht immer Strom. Denke an Gelb und Violett.']}],
+ {s:{power:1,pos:1,sw:1,zu:1},h:'Der grosse Kran',t:'Ein kleiner Knopf startet einen riesigen Kran. Dazwischen sitzt ein Relais. Wozu?',o:['Der Kran wird dadurch leiser','Der starke Strom muss nicht durch den Knopf','Der Kran braucht dann keinen Strom'],r:1,ok:'Genau! Durch den Knopf fliesst nur der kleine Strom für die Spule.',no:['Das Relais ist ein Schalter. Denke an Gelb und Violett.','','Der Motor braucht immer Strom. Denke an Gelb und Violett.']}],
  end:'Zeig jemandem dein Relais! Im Kreis «Alarm» triffst du ein fertiges. Erkennst du es wieder?',
  free:'Tippe auf den Magnet und auf den Schalter.'},
 
@@ -291,15 +291,15 @@ const ST=[
  {s:{power:1,sw:1},h:'Der Alarm wacht',t:'Es leuchtet und ist still. Der Magnet hält den Magnetschalter zu.'},
  {s:{power:1,sw:1},h:'Der leichte Weg',t:'Der Strom könnte auch durch den Summer. Aber durch den Magnetschalter geht es viel leichter.'},
  {s:{power:1,sw:1},h:'Wer schleicht da?',t:'Der Waschbär macht leise die Türe auf. Was passiert?',o:HB,ic:['loud','quiet'],r:0,act:'tuer'},
- {s:{power:1,sw:1,offen:1,rac:1},h:'Erwischt!',t:'Mit der Türe ist auch der Magnet weg. Der leichte Weg ist offen. Jetzt muss der Strom durch den Summer.'},
+ {s:{power:1,sw:1,offen:1,rac:1},h:'Erwischt!',t:'Mit der Türe ist auch der Magnet weg. Der leichte Weg hat jetzt eine Lücke. Darum muss der Strom durch den Summer.'},
  {s:{power:1,sw:1,offen:1,rac:1},h:'Und das Lämpchen?',t:'Der Summer lässt nur wenig Strom durch. Das reicht nicht zum Leuchten.'},
  {s:{power:1,sw:1,offen:1,rac:1},h:'Türe zu!',t:'Schick den Waschbären hinaus. Tippe auf die Türe.',act:'zu'},
  {s:{power:1,sw:1},h:'Du willst hinaus',t:'Jetzt soll es nicht lärmen. Stelle zuerst den Schalter auf Aus.',act:'sw'},
  {s:{power:1},h:'Und los',t:'Öffne jetzt die Türe.',act:'tuer'},
  {s:{power:1,offen:1},h:'Alles still',t:'Der Schalter macht eine Lücke in den ganzen Kreis. So kommst nur du ohne Lärm hinaus.'}],
  quiz:[
- {s:{power:1,sw:1,offen:1,rac:1},h:'Finde die Lücke',t:'Es lärmt. Wo ist der leichte Weg offen?',spots:[[500,700,'Ein-Aus-Schalter'],[700,700,'Lämpchen'],[1000,600,'Magnetschalter']],r:2,ok:'Genau! Ohne Magnet ist der Magnetschalter offen.',no:['Der Schalter steht auf Ein. Dort fliesst Strom.','Durch das Lämpchen fliesst noch Strom, nur zu wenig zum Leuchten.']},
- {s:{power:1,sw:1},h:'Das Klebeband hält nicht',t:'Die Türe ist zu. Da fällt der Magnet auf den Boden. Was passiert?',o:['Es bleibt still, denn die Türe ist zu','Es lärmt','Das Lämpchen leuchtet heller'],r:1,demo:[{ab:1}],ok:'Genau! Der Magnetschalter spürt nur den Magnet. Die Türe spürt er nicht.',no:['Was spürt der Magnetschalter: die Türe oder den Magnet?','','Zum Leuchten braucht das Lämpchen den leichten Weg. Ist der noch zu?']},
+ {s:{power:1,sw:1,offen:1,rac:1},h:'Finde die Lücke',t:'Es lärmt. Wo hat der leichte Weg eine Lücke?',spots:[[500,700,'Ein-Aus-Schalter'],[700,700,'Lämpchen'],[1000,600,'Magnetschalter']],r:2,ok:'Genau! Ohne Magnet ist der Magnetschalter offen.',no:['Der Schalter steht auf Ein. Dort fliesst Strom.','Durch das Lämpchen fliesst noch Strom, nur zu wenig zum Leuchten.']},
+ {s:{power:1,sw:1},h:'Das Klebeband hält nicht',t:'Die Türe ist zu. Da fällt der Magnet auf den Boden. Was passiert?',o:['Es bleibt still, denn die Türe ist zu','Es lärmt','Das Lämpchen leuchtet heller'],r:1,demo:[{ab:1}],ok:'Genau! Der Magnetschalter spürt nur den Magnet. Die Türe spürt er nicht.',no:['Was spürt der Magnetschalter: die Türe oder den Magnet?','','Zum Leuchten braucht das Lämpchen den leichten Weg. Ist der noch ganz?']},
  {s:{sw:1},h:'Dunkel und still',t:'Der Schalter steht auf Ein und die Türe ist zu. Trotzdem ist es dunkel. Was kann das sein?',o:['Der Alarm wacht','Die Batterie ist leer','Der Waschbär war da'],r:1,ok:'Genau! Wacht der Alarm, leuchtet das Lämpchen. So siehst du, ob er noch Strom hat.',no:['Wie sieht das Lämpchen aus, wenn der Alarm wacht?','','Jetzt ist die Türe zu und der Magnet ist nah. Was müsste das Lämpchen tun?']}],
  end:'Baue ihn in echt. Klebe den Magnet unten an deine Türe und lege die Platte daneben. Wie nah muss er sein?',
  free:'Tippe auf die Türe und auf den Schalter.'},
@@ -344,7 +344,7 @@ const ST=[
  quiz:[
  {s:{power:1,gem:1,relay:1},h:'Was macht der Magnet?',t:'Welches Teil macht der Diamant mit seinem Magnet zu?',spots:[[600,362,'Hebel im Relais'],[400,600,'Magnetschalter'],[700,400,'Summer']],r:1,ok:'Genau! Der Magnet schliesst den Magnetschalter.',no:['Den Hebel zieht die Spule. Woher bekommt sie Strom?','','Der Summer ist gar kein Schalter.']},
  {s:{power:1,rac:1},h:'Was war zuerst?',t:'Der Diamant ist weg. Was geschah als Erstes?',o:['Der Hebel ging nach oben','Der Summer lärmte','Der Magnetschalter ging auf'],r:2,ok:'Genau! Erst geht der Magnetschalter auf. Dann lässt die Spule los. Dann lärmt der Summer.',no:['Der Hebel ging nach oben, weil die Spule keinen Strom mehr hatte. Was war davor?','Der Summer war das Letzte. Was war davor?']},
- {s:{power:1,gem:1,relay:1},h:'Ein schlauer Dieb',t:'Der Waschbär klebt einen eigenen Magneten an den Magnetschalter. Dann nimmt er den Diamanten. Was passiert?',o:['Alarm!','Es bleibt still','Es lärmt nur kurz'],r:1,demo:[{mag:1},{rac:1},{gem:0}],ok:'Genau! Der Magnetschalter merkt nur: Da ist ein Magnet. Welcher, weiss er nicht.',no:['Der Magnetschalter spürt nur einen Magneten. Fehlt ihm einer?','','Geht der Magnetschalter überhaupt auf?']}],
+ {s:{power:1,gem:1,relay:1},h:'Ein schlauer Dieb',t:'Der Waschbär klebt einen eigenen Magnet an den Magnetschalter. Dann nimmt er den Diamanten. Was passiert?',o:['Alarm!','Es bleibt still','Es lärmt nur kurz'],r:1,demo:[{mag:1},{rac:1},{gem:0}],ok:'Genau! Der Magnetschalter merkt nur: Da ist ein Magnet. Welcher, weiss er nicht.',no:['Der Magnetschalter spürt nur einen Magnet. Fehlt ihm einer?','','Geht der Magnetschalter überhaupt auf?']}],
  end:'Baue den Alarm in echt. Lass jemanden den Dieb spielen.',
  free:'Tippe auf den Diamanten.'},
 
@@ -453,12 +453,12 @@ const ST=[
  {s:{power:1,pos:1},h:'Er klebt noch!',t:'Das Eisen zieht jetzt nicht mehr. Aber dein Magnet ist immer ein Magnet. Er hält sich selbst am Eisen fest.'},
  {s:{power:1,pos:1},h:'Dreh ihn um',t:'Nimm deinen Magnet weg. Lege ihn umgedreht auf die Schienen. Jetzt zeigt das S zum Eisen.',act:'dreh'},
  {s:{power:1,dreh:1},h:Q,t:'Du stellst den Schalter wieder auf Ein. Was macht dein Magnet?',o:['Er rutscht zum Eisen','Er rutscht weg'],r:1,act:'sw',w:1900},
- {s:{power:1,sw:1,dreh:1,pos:2},h:'Weggestossen!',t:'Jede Seite vom Magnet ist anders: N oder S. Hier treffen sich zwei gleiche Seiten. Sie stossen sich weg.'},
- {s:{power:1,sw:1,dreh:1,pos:2},h:'Merke es dir',t:'N und S ziehen sich an. Zwei gleiche Seiten stossen sich weg.'}],
+ {s:{power:1,sw:1,dreh:1,pos:2},h:'Abgestossen!',t:'Ein Magnet hat zwei Enden, N und S. Hier treffen sich zwei gleiche Enden. Sie stossen sich ab.'},
+ {s:{power:1,sw:1,dreh:1,pos:2},h:'Merke es dir',t:'N und S ziehen sich an. Zwei gleiche Enden stossen sich ab.'}],
  quiz:[
- {s:{power:1},h:'N und N',t:'Du hältst zwei Magnete zusammen, N an N. Was passiert?',o:['Sie ziehen sich an','Sie stossen sich weg','Es passiert nichts'],r:1,ok:'Genau! Gleiche Seiten stossen sich weg.',no:['Das machen N und S. Hier sind beide Seiten gleich.','','Zwei Magnete lassen sich nie in Ruhe, wenn sie nahe sind.']},
- {s:{power:1,pos:1},h:'Warum klebt er?',t:'Der Strom ist aus. Warum klebt dein Magnet trotzdem am Eisen?',o:['Die Spule hat noch Strom','Dein Magnet zieht das Eisen an','Das Eisen stösst ihn weg'],r:1,ok:'Genau! Das kennst du von der Büroklammer. Ein Magnet zieht Eisen an, auch ohne Strom.',no:['Der Schalter steht auf Aus. Durch die Spule fliesst nichts.','','Dann würde er wegrutschen. Er klebt aber.']},
- {s:{power:1,dreh:1},h:'Der Zug, der schwebt',t:'Im Boden vom Spielzeugzug sind Magnete. In der Schiene darunter auch. Wie müssen sie liegen, damit der Zug schwebt?',o:['N über S','N über N','Das ist egal'],r:1,demo:[{sw:1}],ok:'Genau! Gleiche Seiten stossen sich weg. Darum bleibt der Zug oben.',no:['N und S ziehen sich an. Dann klebt der Zug auf der Schiene.','','Drehe in Gedanken einen Magnet um. Was ändert sich?']}],
+ {s:{power:1,sw:1,dreh:1,pos:2},h:'Zieh ihn wieder an',t:'Der Strom fliesst und stösst deinen Magnet ab. Wie wird er wieder angezogen?',o:['Mit mehr Strom','Du drehst den Magnet um','Du stellst den Schalter auf Aus'],r:1,demo:[{dreh:0,pos:1}],ok:'Genau! Jetzt treffen sich N und S. Sie ziehen sich an.',no:['Mit mehr Strom stösst es ihn noch stärker ab.','','Dann stösst ihn nichts mehr ab. Aber wer zieht ihn dann?']},
+ {s:{power:1,pos:1},h:'Warum klebt er?',t:'Der Strom ist aus. Warum klebt dein Magnet trotzdem am Eisen?',o:['Die Spule hat noch Strom','Dein Magnet zieht das Eisen an','Das Eisen stösst ihn ab'],r:1,ok:'Genau! Das kennst du von der Büroklammer. Ein Magnet zieht Eisen an, auch ohne Strom.',no:['Der Schalter steht auf Aus. Durch die Spule fliesst nichts.','','Dann würde er wegrutschen. Er klebt aber.']},
+ {s:{power:1,dreh:1},h:'Der Zug, der schwebt',t:'Im Boden vom Spielzeugzug sind Magnete. In der Schiene darunter auch. Wie müssen sie liegen, damit der Zug schwebt?',o:['N über S','N über N','Das ist egal'],r:1,demo:[{sw:1}],ok:'Genau! Gleiche Enden stossen sich ab. Darum bleibt der Zug oben.',no:['N und S ziehen sich an. Dann klebt der Zug auf der Schiene.','','Drehe in Gedanken einen Magnet um. Was ändert sich?']}],
  end:'Ziehen und stossen: Genau so dreht sich ein Motor! An der nächsten Station schaust du hinein.',
  free:'Lege den Schalter um. Tippe auf den Magnet, dann dreht er sich um.'},
 
@@ -494,9 +494,9 @@ const ST=[
  {s:{power:1,btn:1,sw:1},h:'Schnell!',t:'Der Strom nimmt den leichten Weg durch den Schalter. Durch die Spule fliesst fast nichts mehr.'},
  {s:{power:1,sw:1},h:'Merke es dir',t:'Auf einem schweren Weg fliesst wenig Strom. Auf einem leichten Weg fliesst viel.'}],
  quiz:[
- {s:{power:1,btn:1,sw:1},h:'Welcher Weg?',t:'Die Luftschraube dreht schnell. Wo fliesst fast kein Strom?',spots:[[600,500,'Schalter'],[700,500,'Spule'],[400,300,'Motor']],r:1,ok:'Genau! Der Weg durch den Schalter ist viel leichter.',no:['Schau auf die Pfeile. Durch den Schalter läuft der Strom gerade.','Ohne Strom würde der Motor stehen.']},
+ {s:{power:1,btn:1,sw:1},h:'Welcher Weg?',t:'Die Luftschraube dreht schnell. Wo fliesst fast kein Strom?',spots:[[600,500,'Schalter'],[700,500,'Spule'],[400,300,'Motor']],r:1,ok:'Genau! Der Weg durch den Schalter ist viel leichter.',no:['Schau auf die Pfeile. Durch den Schalter läuft der Strom gerade.','','Ohne Strom würde der Motor stehen.']},
  {s:{power:1,miss:'spu'},h:'Die Spule fehlt',t:'Der Schalter steht auf Aus und die Spule ist weg. Du drückst den Taster. Was passiert?',o:['Sie dreht langsam','Sie dreht schnell','Sie dreht gar nicht'],r:2,demo:[{btn:1}],ok:'Genau! Jetzt haben beide Wege eine Lücke.',no:['Fahre beide Wege mit dem Finger nach. Ist einer davon ganz?','Fahre beide Wege mit dem Finger nach. Ist einer davon ganz?']},
- {s:{power:1,btn:1},h:'Mit dem Velo',t:'Für den Strom ist die Spule ein schwerer Weg. Was ist für dich auf dem Velo so?',o:['Eine glatte Strasse','Ein Weg durch tiefen Sand','Ein Weg bergab'],r:1,ok:'Genau! Du kommst vorwärts, aber nur langsam.',no:['Dort fährst du ganz leicht. So ist der Weg durch den Schalter.','Dort fährst du ganz leicht. So ist der Weg durch den Schalter.']}],
+ {s:{power:1,btn:1},h:'Mit dem Velo',t:'Für den Strom ist die Spule ein schwerer Weg. Was ist für dich auf dem Velo so?',o:['Eine glatte Strasse','Ein Weg durch tiefen Sand','Ein Weg bergab'],r:1,ok:'Genau! Du kommst vorwärts, aber nur langsam.',no:['Dort fährst du ganz leicht. So ist der Weg durch den Schalter.','','Dort fährst du ganz leicht. So ist der Weg durch den Schalter.']}],
  end:'Baue es in echt. Hörst du den Unterschied zwischen langsam und schnell?',
  free:'Drücke den Taster und stelle den Schalter um.'},
 
@@ -540,13 +540,13 @@ const ST=[
  {s:{power:1,sw:1},h:'Gebremst!',t:'Dreht der Motor von selber weiter, macht er ein wenig Strom. Dieser Strom läuft im Kreis zurück und bremst ihn.'},
  {s:{power:1,sw:1},h:'Merke es dir',t:'Ein Motor kann auch bremsen. Er braucht dafür einen Kreis ohne Lücke.'}],
  quiz:[
- {s:{power:1,sw:1},h:'Der Kreis zum Bremsen',t:'Beim Bremsen macht der Motor selber Strom. Durch welches Teil läuft er?',spots:[[400,600,'Taster'],[800,300,'Schalter'],[300,500,'Batterie']],r:1,demo:[{btn:1,relay:1},{btn:0,relay:0}],ok:'Genau! Er läuft durch den Schalter und das Relais zurück in den Motor.',no:['Der Taster ist beim Bremsen offen. Dort ist eine Lücke.','Die Batterie braucht es zum Bremsen nicht. Der Motor macht den Strom selber.']},
+ {s:{power:1,sw:1},h:'Der Kreis zum Bremsen',t:'Beim Bremsen macht der Motor selber Strom. Durch welches Teil läuft er?',spots:[[400,600,'Taster'],[800,300,'Schalter'],[300,500,'Batterie']],r:1,demo:[{btn:1,relay:1},{btn:0,relay:0}],ok:'Genau! Er läuft durch den Schalter und das Relais zurück in den Motor.',no:['Der Taster ist beim Bremsen offen. Dort ist eine Lücke.','','Die Batterie braucht es zum Bremsen nicht. Der Motor macht den Strom selber.']},
  {s:{power:1},h:'Keine Bremse',t:'Der Schalter steht auf Aus. Warum bremst der Motor jetzt nicht?',o:['Die Batterie ist zu stark','Das Relais schläft','Sein Kreis hat eine Lücke'],r:2,ok:'Genau! Ohne Kreis kein Strom. Und ohne Strom keine Bremse.',no:['Nach dem Loslassen ist die Batterie gar nicht mehr mit dem Motor verbunden.','Beim Bremsen schläft das Relais immer. Was ist mit dem Schalter?']},
  {s:{power:1},h:'Im Zug',t:'Ein Zug fährt bergab und bremst mit seinen Motoren. Was machen sie dabei?',o:['Sie machen Strom','Sie machen den Zug leichter','Gar nichts, sie sind aus'],r:0,ok:'Genau! Und diesen Strom kann ein anderer Zug brauchen.',no:['','Der Zug bleibt gleich schwer. Was macht ein Motor, wenn er von selber dreht?','Wären sie aus, würden sie nicht bremsen. Was macht ein Motor, wenn er von selber dreht?']}],
  end:'Baue es in echt. Hör genau hin: Wann verstummt der Motor schneller?',
  free:'Drücke den Taster. Einmal mit Schalter auf Aus und einmal auf Ein.'},
 
-{nr:39,name:'Abheben!',ic:'flug',flug:1,
+{nr:39,name:'Abheben!',ic:'flug',flug:1,vor:{h:'Hole einen Erwachsenen',t:'Hier fliegt die Luftschraube hoch. Baut und startet sie nur zusammen.',b:'Wir sind zusammen'},
  parts:[{t:'batt',x:300,y:200,l:1},{t:'motor',x:500,y:400,rot:180,l:1,tip:'Achtung: Das Plus zeigt jetzt nach oben.'},{t:'taster',x:300,y:600,l:1},{w:[3,4,3,6],l:2},{w:[5,4,5,6],l:2},{t:'prop',x:500,y:300,l:3,wo:'Stecke sie auf den Motor.'},{w:[3,2,5,2],l:2,id:'last',tip:'Jetzt ist der Strom dran.'}],
  built:'Alle 7 Teile stecken. Hole jetzt einen Erwachsenen. Starte nie allein!',
  paths:[{w:[[300,400],[300,600],[500,600],[500,200],[300,200],[300,400]],on:c=>c.btn,motor:-1}],
@@ -602,7 +602,7 @@ const ST=[
  {s:{power:1,ab:1,rac:1},h:'Schnell anstecken!',t:'Der Waschbär steckt das Kabel wieder an. Was passiert?',o:['Es lärmt weiter','Es wird still'],ic:['loud','quiet'],r:1,act:'flick'},
  {s:{power:1},h:'Alles vergessen',t:'Diesem Alarm fehlt das Gedächtnis. Weisst du noch, welches Teil sich etwas merken kann?'}],
  quiz:[
- {s:{power:1,ab:1,rac:1},h:'Finde die Lücke',t:'Es lärmt. Wo ist der leichte Weg offen?',spots:[[500,400,'Lämpchen'],[600,400,'Ende des roten Kabels'],[700,300,'Summer']],r:1,ok:'Genau! Hier war das rote Kabel angesteckt.',no:['Durch das Lämpchen fliesst noch Strom, nur zu wenig zum Leuchten.','','Durch den Summer fliesst gerade Strom. Darum lärmt er.']},
+ {s:{power:1,ab:1,rac:1},h:'Finde die Lücke',t:'Es lärmt. Wo hat der leichte Weg eine Lücke?',spots:[[500,400,'Lämpchen'],[600,400,'Ende des roten Kabels'],[700,300,'Summer']],r:1,ok:'Genau! Hier war das rote Kabel angesteckt.',no:['Durch das Lämpchen fliesst noch Strom, nur zu wenig zum Leuchten.','','Durch den Summer fliesst gerade Strom. Darum lärmt er.']},
  {s:{power:1},h:'Innen gebrochen',t:'Das rote Kabel steckt noch. Aber innen ist der Draht gebrochen. Was passiert?',o:['Es bleibt still, denn das Kabel steckt','Es lärmt','Das Lämpchen leuchtet heller'],r:1,demo:[{bruch:1}],ok:'Genau! Der Strom läuft im Draht. Ist er gebrochen, ist das wie ein abgerissenes Kabel.',no:['Der Strom läuft innen im Draht. Kommt er dort noch durch?','','Zum Leuchten braucht das Lämpchen den leichten Weg. Ist der noch da?']},
  {s:{power:1,miss:'la'},h:'Ohne Lämpchen',t:'Das Lämpchen fehlt. Nun reisst der Waschbär das Kabel ab. Was passiert?',o:['Es lärmt','Es lärmt nur kurz','Gar nichts'],r:2,demo:[{ab:1,rac:1}],ok:'Genau! Beide Wege führen durch das Lämpchen. Stecke dort nie nur eine Leiste ein, das wäre ein Kurzschluss.',no:['Fahre dem Weg von Plus nach. Kommt der Strom bis zum Summer?','Fahre dem Weg von Plus nach. Kommt der Strom bis zum Summer?']}],
  end:'Baue die Falle in echt. Eine Spielfigur ist der Dieb. Sie reisst das Kabel ab. Spanne es nie dort, wo jemand geht!',
@@ -628,9 +628,9 @@ const ST=[
  free:'Halte den Taster kurz oder lange. Schickst du SOS?'},
 
 {nr:105,name:'Das Relais hilft weiter',ic:'telegraf',platten:[OBEN,UNTEN],
- parts:[{t:'batt',x:500,y:200,l:1},{t:'relais',x:600,y:800,rot:90,l:1,tip:'Die Spule ist oben.'},{t:'batt',x:200,y:900,l:1,id:'b2',tip:'Das ist die zweite Batterie.'},{t:'taster',x:500,y:400,l:2},{w:[2,9,4,9],l:2},{w:[4,10,4,10],l:2},{t:'summer',x:400,y:1100,rot:90,l:2,tip:'Das Plus zeigt nach links.'},{w:[4,10,4,11],l:3},
+ parts:[{t:'batt',x:500,y:200,l:1},{t:'relais',x:600,y:800,rot:90,l:1,tip:'Die Spule ist oben.'},{t:'batt',x:200,y:900,l:1,id:'b2',tip:'Das ist die zweite Batterie.'},{w:[7,4,7,4],l:1,tip:'Darauf kommt gleich der Taster.'},{w:[4,11,4,11],l:1,tip:'Darauf kommt gleich der Summer.'},{t:'taster',x:500,y:400,l:2},{w:[2,9,4,9],l:2},{w:[4,10,4,10],l:2},{t:'summer',x:400,y:1100,rot:90,l:2,tip:'Das Plus zeigt nach links.'},{w:[4,10,4,11],l:3},
  {kab:'schwarz',l:2,p:L105.s,wo:'Es geht von B3 oben zu B4 unten.'},{kab:'rot',l:3,p:L105.r,id:'last',wo:'Es geht von D5 oben zu B6 unten.',tip:'Jetzt ist der Strom dran.'}],
- built:'Alle 10 Teile stecken. Zwei Batterien und zwei Kreise! Die Kabel führen nur zur Spule.',
+ built:'Alle 12 Teile stecken. Zwei Batterien und zwei Kreise! Die Kabel führen nur zur Spule.',
  paths:[{w:[[500,400],...kurve(L105.r),[400,800],...kurve(L105.s).reverse(),[500,400]],on:c=>c.btn,coil:1},
  {w:[[200,1100],[400,1100],[400,1000],[462,1000],[500,945],[500,900],[200,900],[200,1100]],on:c=>c.relay,buzz:1,need:['b2'],f:'#7fdcff'}],
  steps:[
@@ -668,10 +668,10 @@ const LOOKM=[
 const LUPE={
 batt:{t:'Die Batterie schiebt den Strom an. Bei Plus läuft er hinaus. Bei Minus kommt er zurück.'},
 lamp:{t:'Im Glas ist ein ganz dünner Draht. Der Strom macht ihn so heiss, dass er leuchtet.',a:'Strom an',b:'Strom aus'},
-taster:{t:'Drückst du, ist der Weg für den Strom zu. Lässt du los, geht er von selber wieder auf.',a:'Drücken',b:'Loslassen'},
-schalter:{t:'Er bleibt so, wie du ihn stellst. Auf Ein ist der Weg zu. Auf Aus ist er offen.',a:'Auf Ein',b:'Auf Aus'},
+taster:{t:'Drückst du, ist die Lücke weg und der Strom fliesst. Lässt du los, ist sie von selber wieder da.',a:'Drücken',b:'Loslassen'},
+schalter:{t:'Er bleibt so, wie du ihn stellst. Auf Ein hat der Kreis keine Lücke. Auf Aus hat er eine.',a:'Auf Ein',b:'Auf Aus'},
 um:{t:'Der Hebel berührt immer einen von zwei Kontakten. So schickt er den Strom auf den einen oder den anderen Weg.',a:'Hebel umlegen',b:'Hebel umlegen'},
-reed:{t:'Im Glas sind zwei dünne Metallstreifen. Kommt ein Magnet, berühren sie sich. Dann ist der Weg zu.',a:'Magnet hin',b:'Magnet weg'},
+reed:{t:'Im Glas sind zwei dünne Metallstreifen. Kommt ein Magnet, berühren sie sich. Dann ist die Lücke weg.',a:'Magnet hin',b:'Magnet weg'},
 summer:{t:'Innen ist ein dünnes Plättchen. Mit Strom zittert es ganz schnell. Das hörst du als Ton.',a:'Strom an',b:'Strom aus'},
 prop:{t:'Dreht sie sich, schiebt sie die Luft weg. Das spürst du als Wind. Halte nie die Finger hinein.',a:'Drehen',b:'Anhalten'},
 spule:{t:'Die Spule ist viel Draht, eng gewickelt. Fliesst Strom durch, wird sie zum Magnet.',a:'Strom an',b:'Strom aus'},
