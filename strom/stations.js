@@ -7,7 +7,8 @@
    schub = eigener Aufbau mit Magnet auf Schienen: pos 0 liegt bereit, 1 klebt am Eisen, 2 weggestossen; dreh = umgedreht. */
 /* kab = Kabel aus dem Light-Kasten: p = Punkte des Bogens, lage = andere Lage je nach Zustand, wo = ganzer Satz statt der Steckplätze.
    platten = kleine Platte oder zwei Platten: x,y = Versatz in Feldern, c,r = Spalten und Reihen. Koordinaten der Teile sind immer die des ganzen Bildes.
-   dinge = Gegenstände zum Prüfen (nah = Ding zwischen den Kabeln, 'kabel' = Enden berühren sich), leit = leitet. ab = Kabel abgerissen, bruch = Draht innen gebrochen. Nummern ab 201: Versuch im Light-Kasten + 200. */
+   dinge = Gegenstände zum Prüfen (nah = Ding zwischen den Kabeln, 'kabel' = Enden berühren sich), leit = leitet. ab = Kabel abgerissen, bruch = Draht innen gebrochen. Nummern ab 201: Versuch im Light-Kasten + 200.
+   tuer = Türe rechts neben der Platte, an der der Magnet klebt: offen = Türe offen, ab = Magnet abgefallen. */
 const KLEIN={x:0,y:0,c:7,r:5},OBEN={x:2,y:0,c:7,r:5,n:'Obere Platte'},UNTEN={x:0,y:6,c:10,r:7,n:'Untere Platte'};
 /* Weicher Bogen durch die Punkte (Catmull-Rom) */
 const kurve=P=>P.slice(1).flatMap((q,i)=>{const a=P[i-1]||P[i],b=P[i],d=P[i+2]||q;return Array.from({length:8},(_,k)=>{const t=(k+1)/8,f=j=>.5*(2*b[j]+(q[j]-a[j])*t+(2*a[j]-5*b[j]+4*q[j]-d[j])*t*t+(3*b[j]-a[j]-3*q[j]+d[j])*t**3);return[Math.round(f(0)),Math.round(f(1))]})}).reduce((o,q)=>[...o,q],[P[0]]);
@@ -277,6 +278,31 @@ const ST=[
  {s:{power:1,pos:1,sw:1,zu:1},h:'Der grosse Kran',t:'Ein kleiner Knopf startet einen riesigen Kran. Dazwischen sitzt ein Relais. Wozu?',o:['Der Kran wird dadurch leiser','Der starke Strom muss nicht durch den Knopf','Der Kran braucht dann keinen Strom'],r:1,ok:'Genau! Durch den Knopf fliesst nur der kleine Strom für die Spule.',no:['Das Relais ist ein Schalter. Denke an Gelb und Violett.','Der Motor braucht immer Strom. Denke an Gelb und Violett.']}],
  end:'Zeig jemandem dein Relais! Im Kreis «Alarm» triffst du ein fertiges. Erkennst du es wieder?',
  free:'Tippe auf den Magnet und auf den Schalter.'},
+
+{nr:106,name:'Der Türalarm',ic:'tuer',tuer:1,
+ parts:[{t:'batt',x:400,y:500,l:1},{t:'lamp',x:600,y:700,l:1,id:'la'},{t:'summer',x:900,y:500,l:1,tip:'Das Plus zeigt nach unten.'},{t:'reed',x:1000,y:500,rot:90,l:1},{w:[4,5,9,5],l:2},{w:[8,7,9,7],l:2},{w:[10,5,10,5],l:2},{w:[10,7,10,7],l:2},{w:[9,5,10,5],l:3},{w:[9,7,10,7],l:3},
+ {t:'schalter',x:400,y:700,l:2,tip:'Stelle ihn auf Aus.'}],
+ built:'Alle 11 Teile stecken. Es ist still und dunkel. Der Schalter steht noch auf Aus.',
+ paths:[{w:[[400,700],[1000,700],[1000,500],[400,500],[400,700]],on:c=>c.sw&&!c.offen&&!c.ab,lamp:1,need:['la']},
+ {w:[[400,700],[900,700],[900,500],[400,500],[400,700]],on:c=>c.sw&&(c.offen||c.ab),buzz:1,need:['la']}],
+ steps:[
+ {s:{power:1},h:'Wer kommt herein?',t:'Die Türe ist zu. An ihr klebt dein Magnet. Er ist ganz nah beim Magnetschalter.',b:'Los!'},
+ {s:{power:1},h:'Alarm einschalten',t:'Stelle den Schalter auf Ein.',act:'sw'},
+ {s:{power:1,sw:1},h:'Der Alarm wacht',t:'Es leuchtet und ist still. Der Magnet hält den Magnetschalter zu.'},
+ {s:{power:1,sw:1},h:'Der leichte Weg',t:'Der Strom könnte auch durch den Summer. Aber durch den Magnetschalter geht es viel leichter.'},
+ {s:{power:1,sw:1},h:'Wer schleicht da?',t:'Der Waschbär macht leise die Türe auf. Was passiert?',o:HB,ic:['loud','quiet'],r:0,act:'tuer'},
+ {s:{power:1,sw:1,offen:1,rac:1},h:'Erwischt!',t:'Mit der Türe ist auch der Magnet weg. Der leichte Weg ist offen. Jetzt muss der Strom durch den Summer.'},
+ {s:{power:1,sw:1,offen:1,rac:1},h:'Und das Lämpchen?',t:'Der Summer lässt nur wenig Strom durch. Das reicht nicht zum Leuchten.'},
+ {s:{power:1,sw:1,offen:1,rac:1},h:'Türe zu!',t:'Schick den Waschbären hinaus. Tippe auf die Türe.',act:'zu'},
+ {s:{power:1,sw:1},h:'Du willst hinaus',t:'Jetzt soll es nicht lärmen. Stelle zuerst den Schalter auf Aus.',act:'sw'},
+ {s:{power:1},h:'Und los',t:'Öffne jetzt die Türe.',act:'tuer'},
+ {s:{power:1,offen:1},h:'Alles still',t:'Der Schalter macht eine Lücke in den ganzen Kreis. So kommst nur du ohne Lärm hinaus.'}],
+ quiz:[
+ {s:{power:1,sw:1,offen:1,rac:1},h:'Finde die Lücke',t:'Es lärmt. Wo ist der leichte Weg offen?',spots:[[500,700,'Ein-Aus-Schalter'],[700,700,'Lämpchen'],[1000,600,'Magnetschalter']],r:2,ok:'Genau! Ohne Magnet ist der Magnetschalter offen.',no:['Der Schalter steht auf Ein. Dort fliesst Strom.','Durch das Lämpchen fliesst noch Strom, nur zu wenig zum Leuchten.']},
+ {s:{power:1,sw:1},h:'Das Klebeband hält nicht',t:'Die Türe ist zu. Da fällt der Magnet auf den Boden. Was passiert?',o:['Es bleibt still, denn die Türe ist zu','Es lärmt','Das Lämpchen leuchtet heller'],r:1,demo:[{ab:1}],ok:'Genau! Der Magnetschalter spürt nur den Magnet. Die Türe spürt er nicht.',no:['Was spürt der Magnetschalter: die Türe oder den Magnet?','','Zum Leuchten braucht das Lämpchen den leichten Weg. Ist der noch zu?']},
+ {s:{sw:1},h:'Dunkel und still',t:'Der Schalter steht auf Ein und die Türe ist zu. Trotzdem ist es dunkel. Was kann das sein?',o:['Der Alarm wacht','Die Batterie ist leer','Der Waschbär war da'],r:1,ok:'Genau! Wacht der Alarm, leuchtet das Lämpchen. So siehst du, ob er noch Strom hat.',no:['Wie sieht das Lämpchen aus, wenn der Alarm wacht?','','Jetzt ist die Türe zu und der Magnet ist nah. Was müsste das Lämpchen tun?']}],
+ end:'Baue ihn in echt. Klebe den Magnet unten an deine Türe und lege die Platte daneben. Wie nah muss er sein?',
+ free:'Tippe auf die Türe und auf den Schalter.'},
 
 {nr:53,name:'Klick, das Relais',ic:'relais',
  look:'relais',parts:[{t:'relais',x:500,y:300,l:1,tip:'Man sagt: Relee.'},{t:'batt',x:300,y:300,l:1},{w:[3,1,7,1],l:1},{w:[3,6,8,6],l:1},{w:[9,3,9,6],l:1},
@@ -656,4 +682,4 @@ leiste2:{t:'Eine Leiste leitet den Strom von einem Ende zum anderen.'},
 leiste:{t:'Oben kannst du überall etwas aufstecken. Unten hat die Leiste nur an den Enden Kontakt.'}};
 
 /* Die Stromkreise der Übersicht. bald = Anzahl Plätze, die noch leer sind */
-const KR=[{name:'Schalter',ic:'um',nr:[1,36,37,30,33,34]},{name:'Magnete',ic:'magnet',nr:[42,43,46,50,101,102]},{name:'Alarm',ic:'alarm',nr:[53,56,58,59,60]},{name:'Motor',ic:'prop',nr:[103,38,41,40,55,39]},{name:'Kabel',ic:'kabel',nr:[208,216,104,105],dazu:'Du brauchst die kleine Platte und die zwei Kabel.'}];
+const KR=[{name:'Schalter',ic:'um',nr:[1,36,37,30,33,34]},{name:'Magnete',ic:'magnet',nr:[42,43,46,50,101,102]},{name:'Alarm',ic:'alarm',nr:[106,53,56,58,59,60]},{name:'Motor',ic:'prop',nr:[103,38,41,40,55,39]},{name:'Kabel',ic:'kabel',nr:[208,216,104,105],dazu:'Du brauchst die kleine Platte und die zwei Kabel.'}];
