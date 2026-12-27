@@ -247,7 +247,7 @@ const stroke=f=>{strich=performance.now();later(()=>{strich=0;f()},700)};
 const later=(f,ms)=>{clearTimeout(job);job=setTimeout(f,ms)};
 function set(o){stop();strich=0;busy=0;Object.assign(c,NUL,o);shape='-';physics()}
 /* ---------- 1 Bauen ---------- */
-/* Station, deren Hinweis vor dem Bauen schon bestätigt ist. Bewusst nicht im Spielstand */
+/* Station, deren Hinweis vor dem Bauen schon bestätigt ist. Bewusst nicht im Spielstand, open() löscht es */
 let vorOk=0;
 function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({power:i>=P.length});
  if(X.vor&&!i&&vorOk!==X.nr){showParts(()=>0);panel(X.vor.h,X.vor.t);btn(X.vor.b,()=>{vorOk=X.nr;build()});save();return}
@@ -470,7 +470,7 @@ function look(i,done,kind='relais'){halt();tool('tL');const V=BLICK[kind],LK=V.L
 function again(){halt();tool('tR');const m=me(),n=[X.tab||'Bauen','Testen','Rätsel','Frei spielen'][S.tab],K=['build','step','quiz'][S.tab];
  panel('Von vorn?','Was möchtest du nochmals machen?');
  btn('Nur «'+n+'»',()=>{if(K){m[K]=0;m.done[S.tab]=0;if(!S.tab)vorOk=0}go(S.tab)});
- btn('Die ganze Station',()=>{delete S.p[X.nr];vorOk=0;open(S.st)});
+ btn('Die ganze Station',()=>{delete S.p[X.nr];open(S.st)});
  btn('Nein, weiter wie bisher',()=>resume(),'lite')}
 /* ---------- Navigation ---------- */
 const views=[build,test,riddle,free],navEl=document.querySelector('nav');
@@ -479,7 +479,7 @@ const tool=id=>{for(const i of['tL','tR'])$(i).setAttribute('aria-current',i===i
 function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i);b.setAttribute('aria-current',S.tab===i);b.classList.toggle('done',!!d[i])})}
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
 const resume=()=>go(S.tab);
-function open(nr,tab){S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':X.tuer?'0 0 1420 780':X.platten?.length>1?'0 0 1090 1170':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
+function open(nr,tab){vorOk=0;S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':X.tuer?'0 0 1420 780':X.platten?.length>1?'0 0 1090 1170':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
  for(const i of['gem','rac'])$(i).style.display=X.gem||(X.rac||X.tuer)&&i==='rac'?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x+turn(u.rot,0,100)[0]-700} ${u.y+turn(u.rot,0,100)[1]-400}) rotate(${u.rot||0} 700 400)`)}$('stab').style.display=X.stab?'':'none';$('tuer').style.display=X.tuer?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;{$('brett').innerHTML=(X.platten||[{x:0,y:0,c:10,r:7}]).map(platte).join('');if(X.szene)document.querySelector('.loch').style.display='none';$('dinge').innerHTML=(X.dinge||[]).map(d=>`<g data-d="${d.g}">${G[d.g][2]}</g>`).join('');dA={};kA={}}$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('auto').style.display=X.auto?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
  /* gleicher Aufbau wie an der Station davor: nicht nochmals bauen */
  if(neu&&X.wie&&S.p[X.wie]?.done[0]){m.build=X.parts.length;m.done[0]=1}
