@@ -1,6 +1,6 @@
 /* Inhalte der Stromreise. Koordinaten: Spalte*100, Reihe*100 (A=100 ... G=700).
    Teile: t = Bauteil mit erstem Kontakt x,y und rot 90 für senkrecht; w = Leitleiste [Spalte,Reihe,Spalte,Reihe]; l = Ebene laut Anleitung.
-   Wege: w = Punkte ab Pluspol, on = Bedingung, coil/lamp/buzz/motor = was der Weg versorgt (motor: Tempo, Vorzeichen = Drehrichtung), v = Tempo der Pfeile, brems = der Motor macht den Strom selber, need = entfernbare Teile, x = Kreuzung unter einer anderen Leiste (dritter Wert 1: der Weg läuft dort senkrecht).
+   Wege: w = Punkte ab Pluspol, on = Bedingung, coil/lamp/buzz/motor = was der Weg versorgt (motor: Tempo, Vorzeichen = Drehrichtung), v = Stärke des Stroms und damit Tempo der Pfeile (ohne Angabe 1, Summer 1/3), brems = der Motor macht den Strom selber, need = entfernbare Teile, x = Kreuzung unter einer anderen Leiste (dritter Wert 1: der Weg läuft dort senkrecht).
    c = Name im Spielstand bei mehreren gleichen Teilen (btn, btn2, u1, u2) oder Name des Lämpchens, nm = Anzeigename. u = 0: erster Kontakt, 1: zweiter. */
 /* szene = Tisch statt Steckplatte, g = Gegenstand (Mitte x,y), fe = der Magnet zieht ihn an, z = kommt erst nach dem Suchen dazu. stab = Magnet neben der Platte [x,[fern,nah]].
    quer = eigener Aufbau (nicht aus der Anleitung) mit Magnet längs zum Magnetschalter: pos 0 weg, 1 hilft mit, 2 ganz nah; zu = Magnetschalter geschlossen. wie = gleicher Aufbau wie diese Station.
@@ -76,7 +76,7 @@ const ST=[
  quiz:[
  {s:{power:1,btn2:1},h:'Beide Wege',t:'Welches Teil braucht der Strom auf jedem Weg?',spots:[[600,200,'Oberer Taster'],[600,300,'Unterer Taster'],[800,500,'Lämpchen']],r:2,ok:'Genau! Beide Wege gehen durch das Lämpchen.',no:['Durch den oberen Taster geht nur der obere Weg.','Durch den unteren Taster geht nur der untere Weg.']},
  {s:{power:1},h:'Ein Knopf ist kaputt',t:'Der obere Taster klemmt und geht nie mehr zu. Kannst du trotzdem Licht machen?',o:['Ja, mit dem unteren','Nein, jetzt geht nichts mehr','Nur, wenn du beide drückst'],r:0,demo:[{btn2:1}],ok:'Genau! Der untere Taster hat seinen eigenen Weg.',no:['','Fahre den unteren Weg mit dem Finger nach. Ist er ganz?','Braucht der untere Weg den oberen Taster?']},
- {s:{power:1},h:'Eine Klingel, zwei Türen',t:'An beiden Türen soll ein Knopf die gleiche Klingel läuten. Wie baust du die Knöpfe ein?',o:['Hintereinander auf einem Weg','Jeden auf einem eigenen Weg'],r:1,ok:'Genau! So läutet es, egal an welcher Türe jemand drückt.',no:['Dann müssten an beiden Türen zugleich Leute drücken.']}],
+ {s:{power:1},h:'Ein Gong, zwei Türen',t:'Zur Bühne führen zwei Türen. An beiden soll ein Knopf den gleichen Gong läuten. Wie baust du die Knöpfe ein?',o:['Hintereinander auf einem Weg','Jeden auf einem eigenen Weg'],r:1,ok:'Genau! So läutet der Gong, egal an welcher Türe jemand drückt.',no:['Dann müssten an beiden Türen zugleich Leute drücken.']}],
  end:'Baue es in echt. Im Bus hat es viele Halteknöpfe. Alle tun das Gleiche. Wo findest du das sonst noch?',
  free:'Drücke einen Taster oder beide zusammen.'},
 
@@ -96,7 +96,7 @@ const ST=[
  quiz:[
  {s:{power:1,u1:1},h:'Finde die Lücke',t:'Oben ist es dunkel. Wo ist die Lücke für das obere Lämpchen?',spots:[[600,200,'Oberes Lämpchen'],[485,300,'Hebel im Umschalter'],[700,300,'Leiste rechts']],r:1,ok:'Genau! Der Hebel ist unten. Oben berührt er nichts.',no:['Das Lämpchen ist ganz. Ihm fehlt nur der Strom.','','Die Leiste ist ganz. Sie reicht bis zum oberen Lämpchen.']},
  {s:{power:1},h:'Ein Lämpchen weg',t:'Du nimmst das untere Lämpchen weg. Was macht das obere?',o:['Es geht aus','Es leuchtet weiter','Es leuchtet heller'],r:1,demo:[{miss:'lu'}],ok:'Genau! Das obere Lämpchen hat seinen eigenen Kreis.',no:['Fahre den Kreis für oben mit dem Finger nach. Geht er durch das untere Lämpchen?','','Unten ist vorher kein Strom geflossen. Also ändert sich oben nichts.']},
- {s:{power:1},h:'Bei der Eisenbahn',t:'Was macht mit dem Zug das Gleiche wie der Umschalter mit dem Strom?',o:['Die Schranke','Die Bremse','Die Weiche'],r:2,ok:'Genau! Die Weiche schickt den Zug auf das eine oder das andere Gleis.',no:['Die Schranke hält die Autos an. Was schickt den Zug auf einen anderen Weg?','Die Bremse hält den Zug an. Was schickt ihn auf einen anderen Weg?']}],
+ {s:{power:1},h:'Das Bühnentram',t:'Das Tram fährt einmal links und einmal rechts auf die Bühne. Was macht mit dem Tram das Gleiche wie der Umschalter mit dem Strom?',o:['Die Schranke','Die Bremse','Die Weiche'],r:2,ok:'Genau! Die Weiche schickt das Tram auf das eine oder das andere Gleis.',no:['Die Schranke hält die Autos an. Was schickt das Tram auf einen anderen Weg?','Die Bremse hält das Tram an. Was schickt es auf einen anderen Weg?']}],
  end:'Baue es in echt. Am WC im Zug zeigt so ein Licht, ob es frei ist. Male zwei Schilder dazu: frei und besetzt.',
  free:'Tippe auf den Hebel im grünen Teil.'},
 
@@ -292,7 +292,7 @@ const ST=[
  {s:{power:1,sw:1},h:'Der leichte Weg',t:'Der Strom könnte auch durch den Summer. Aber durch den Magnetschalter geht es viel leichter.'},
  {s:{power:1,sw:1},h:'Wer schleicht da?',t:'Der Waschbär macht leise die Türe auf. Was passiert?',o:HB,ic:['loud','quiet'],r:0,act:'tuer'},
  {s:{power:1,sw:1,offen:1,rac:1},h:'Erwischt!',t:'Mit der Türe ist auch der Magnet weg. Der leichte Weg hat jetzt eine Lücke. Darum muss der Strom durch den Summer.'},
- {s:{power:1,sw:1,offen:1,rac:1},h:'Und das Lämpchen?',t:'Der Summer lässt nur wenig Strom durch. Das reicht nicht zum Leuchten.'},
+ {s:{power:1,sw:1,offen:1,rac:1},h:'Und das Lämpchen?',t:'Der Summer leistet viel mehr Widerstand als das Lämpchen. Darum fliesst im ganzen Kreis nur wenig Strom. Das reicht nicht zum Leuchten.'},
  {s:{power:1,sw:1,offen:1,rac:1},h:'Türe zu!',t:'Schick den Waschbären hinaus. Tippe auf die Türe.',act:'zu'},
  {s:{power:1,sw:1},h:'Du willst hinaus',t:'Jetzt soll es nicht lärmen. Stelle zuerst den Schalter auf Aus.',act:'sw'},
  {s:{power:1},h:'Und los',t:'Öffne jetzt die Türe.',act:'tuer'},
@@ -489,14 +489,14 @@ const ST=[
  steps:[
  {s:{power:1},h:'Zwei Stufen',t:'Dein Ventilator hat jetzt zwei Stufen. Denn der Strom hat zwei Wege.',b:'Los!'},
  {s:{power:1},h:'Stufe eins',t:'Der Schalter steht auf Aus. Drücke den Taster.',act:'press'},
- {s:{power:1,btn:1},h:'Langsam',t:'Der Strom muss durch die blaue Spule. Das ist ein schwerer Weg. Darum fliesst weniger Strom.'},
+ {s:{power:1,btn:1},h:'Langsam',t:'Die Spule leistet dem Strom Widerstand. Darum fliesst weniger Strom.'},
  {s:{power:1,btn:1},h:Q,t:'Du stellst den Schalter auf Ein. Was macht die Luftschraube?',o:['Sie bleibt stehen','Sie dreht schneller'],r:1,act:'sw',do:'Probiere es aus. Tippe auf den Schalter.'},
  {s:{power:1,btn:1,sw:1},h:'Schnell!',t:'Der Strom nimmt den leichten Weg durch den Schalter. Durch die Spule fliesst fast nichts mehr.'},
- {s:{power:1,sw:1},h:'Merke es dir',t:'Auf einem schweren Weg fliesst wenig Strom. Auf einem leichten Weg fliesst viel.'}],
+ {s:{power:1,sw:1},h:'Merke es dir',t:'Leistet ein Teil viel Widerstand, fliesst wenig Strom. Auf einem leichten Weg fliesst viel.'}],
  quiz:[
  {s:{power:1,btn:1,sw:1},h:'Welcher Weg?',t:'Die Luftschraube dreht schnell. Wo fliesst fast kein Strom?',spots:[[600,500,'Schalter'],[700,500,'Spule'],[400,300,'Motor']],r:1,ok:'Genau! Der Weg durch den Schalter ist viel leichter.',no:['Schau auf die Pfeile. Durch den Schalter läuft der Strom gerade.','','Ohne Strom würde der Motor stehen.']},
  {s:{power:1,miss:'spu'},h:'Die Spule fehlt',t:'Der Schalter steht auf Aus und die Spule ist weg. Du drückst den Taster. Was passiert?',o:['Sie dreht langsam','Sie dreht schnell','Sie dreht gar nicht'],r:2,demo:[{btn:1}],ok:'Genau! Jetzt haben beide Wege eine Lücke.',no:['Fahre beide Wege mit dem Finger nach. Ist einer davon ganz?','Fahre beide Wege mit dem Finger nach. Ist einer davon ganz?']},
- {s:{power:1,btn:1},h:'Mit dem Velo',t:'Für den Strom ist die Spule ein schwerer Weg. Was ist für dich auf dem Velo so?',o:['Eine glatte Strasse','Ein Weg durch tiefen Sand','Ein Weg bergab'],r:1,ok:'Genau! Du kommst vorwärts, aber nur langsam.',no:['Dort fährst du ganz leicht. So ist der Weg durch den Schalter.','','Dort fährst du ganz leicht. So ist der Weg durch den Schalter.']}],
+ {s:{power:1,btn:1},h:'Mit dem Velo',t:'Die Spule leistet dem Strom Widerstand. Was macht dir das Fahren auf dem Velo so schwer?',o:['Eine glatte Strasse','Ein Weg durch tiefen Sand','Ein Weg bergab'],r:1,ok:'Genau! Der Sand leistet dir Widerstand.',no:['Dort fährst du ganz leicht. So ist der Weg durch den Schalter.','','Dort fährst du ganz leicht. So ist der Weg durch den Schalter.']}],
  end:'Baue es in echt. Hörst du den Unterschied zwischen langsam und schnell?',
  free:'Drücke den Taster und stelle den Schalter um.'},
 
@@ -529,7 +529,7 @@ const ST=[
  built:'Alle 15 Teile stecken. Das Relais kennst du von der Bühne.',
  paths:[{w:[[300,600],[300,700],[600,700],[600,440],[545,400],[500,400],[500,200],[700,200],[700,100],[300,100],[300,600]],on:c=>c.relay,motor:1},
  {w:[[300,600],[300,700],[400,700],[400,100],[300,100],[300,600]],on:c=>c.btn,coil:1},
- {w:[[500,200],[500,400],[545,400],[600,360],[600,300],[900,300],[900,100],[700,100],[700,200],[500,200]],on:c=>c.sw&&!c.relay&&c.roll,brems:1}],
+ {w:[[500,200],[500,400],[545,400],[600,360],[600,300],[900,300],[900,100],[700,100],[700,200],[500,200]],on:c=>c.sw&&!c.relay&&c.roll,brems:1,v:.5}],
  steps:[
  {s:{power:1},h:'Anhalten!',t:'Die Seilwinde muss gut bremsen können. Sonst fährt die Wolke zu weit. Hier bremst der Motor sich selber.',b:'Los!'},
  {s:{power:1},h:'Zuerst ohne Bremse',t:'Der Schalter steht auf Aus. Drücke den Taster.',act:'press'},
@@ -583,7 +583,7 @@ const ST=[
  {s:{power:1},h:'Metall leitet',t:'Löffel und Alufolie lassen den Strom durch. Man sagt: Sie leiten. Holz und Glas leiten nicht.'}],
  quiz:[
  {s:{power:1,nah:'holz'},h:'Finde die Lücke',t:'Es ist dunkel. Wo kommt der Strom nicht weiter?',spots:[[500,200,'Lämpchen'],[600,400,'Rotes Kabel'],[927,300,'Holz']],r:2,ok:'Genau! Das Holz berührt beide Kabel. Aber es leitet nicht.',no:['Das Lämpchen ist ganz. Vorhin hat es geleuchtet.','Im Kabel ist Metall. Dort kommt der Strom durch.']},
- {s:{power:1},h:'Aussen Kunststoff',t:'Ein Kabel ist innen aus Metall und aussen aus Kunststoff. Wozu ist der Kunststoff da?',o:['Der Strom läuft darin schneller','Der Strom bleibt im Kabel','Das Kabel bleibt schön warm'],r:1,ok:'Genau! Kunststoff leitet nicht. Darum kannst du ein ganzes Kabel anfassen.',no:['Der Strom läuft im Metall. Kunststoff leitet ihn gar nicht.','','Ein Kabel braucht keine Wärme. Denke an die Ente aus Kunststoff: Leitet sie?']},
+ {s:{power:1},h:'Aussen Kunststoff',t:'Ein Kabel ist innen aus Metall und aussen aus Kunststoff. Wozu ist der Kunststoff da?',o:['Der Strom wird darin stärker','Der Strom bleibt im Kabel','Das Kabel bleibt schön warm'],r:1,ok:'Genau! Kunststoff leitet nicht. Darum kannst du ein ganzes Kabel anfassen.',no:['Der Strom läuft im Metall. Kunststoff leitet ihn gar nicht.','','Ein Kabel braucht keine Wärme. Denke an die Ente aus Kunststoff: Leitet sie?']},
  {s:{power:1},h:'Die Münze',t:'Am Magnet hat die Münze nicht geklebt. Was passiert hier mit ihr?',o:['Dunkel, denn sie klebt nicht am Magnet','Es leuchtet, denn sie ist aus Metall','Es leuchtet nur schwach'],r:1,demo:[{nah:'muenze'}],ok:'Genau! Alle Metalle leiten. Am Magnet kleben aber nur wenige, zum Beispiel Eisen.',no:['Die Alufolie klebt auch nicht am Magnet. Was war mit ihr?','','Metall lässt den Strom gut durch. Wie hell war es beim Löffel?']}],
  end:'Baue es in echt und teste zehn Dinge aus dem Zimmer. Nie eine Steckdose, nie ein Gerät!',
  free:'Tippe auf die Dinge oder auf die Enden der Kabel. In echt gilt: Nie an eine Steckdose, nie an ein Gerät!'},
@@ -598,7 +598,7 @@ const ST=[
  {s:{power:1},h:'Der leichte Weg',t:'Der Strom könnte auch durch den Summer. Aber durch das rote Kabel geht es viel leichter.'},
  {s:{power:1},h:'Wer schleicht da?',t:'Der Waschbär stolpert und reisst das Kabel ab. Was passiert?',o:['Alarm!','Es bleibt still'],ic:['loud','quiet'],r:0,act:'stolper'},
  {s:{power:1,ab:1,rac:1},h:'Erwischt!',t:'Der leichte Weg ist weg. Jetzt muss der Strom durch den Summer.'},
- {s:{power:1,ab:1,rac:1},h:'Und das Lämpchen?',t:'Der Summer lässt nur wenig Strom durch. Das reicht nicht zum Leuchten.'},
+ {s:{power:1,ab:1,rac:1},h:'Und das Lämpchen?',t:'Der Summer leistet viel mehr Widerstand als das Lämpchen. Darum fliesst im ganzen Kreis nur wenig Strom. Das reicht nicht zum Leuchten.'},
  {s:{power:1,ab:1,rac:1},h:'Schnell anstecken!',t:'Der Waschbär steckt das Kabel wieder an. Was passiert?',o:['Es lärmt weiter','Es wird still'],ic:['loud','quiet'],r:1,act:'flick'},
  {s:{power:1},h:'Alles vergessen',t:'Diesem Alarm fehlt das Gedächtnis. Weisst du noch, welches Teil sich etwas merken kann?'}],
  quiz:[
@@ -657,13 +657,13 @@ const ST=[
  {w:[[300,600],[800,600],[800,300],[300,300],[300,600]],on:c=>c.btn2&&c.raus!=='l3',lamp:'l3'}],
  steps:[
  {s:{power:1},h:'Drei hintereinander',t:'Der Strom muss durch alle drei Lämpchen. Fahre dem Kreis mit dem Finger nach.',b:'Los!'},
- {s:{power:1},h:'Warum so schwach?',t:'Die drei Lämpchen teilen sich die Batterie. Für jedes bleibt nur ein wenig.'},
+ {s:{power:1},h:'Warum so schwach?',t:'Jedes Lämpchen leistet dem Strom Widerstand. Drei hintereinander leisten zusammen mehr. Darum fliesst weniger Strom.'},
  {s:{power:1},h:Q,t:'Du drehst das mittlere Lämpchen heraus. Was passiert?',o:['Nur das mittlere geht aus','Alle drei gehen aus'],r:1,act:'raus',id:'l2',do:'Probiere es aus. Tippe auf das mittlere Lämpchen.'},
  {s:{power:1,raus:'l2'},h:'Alle dunkel!',t:'Eine Lücke, und der ganze Kreis steht still. Drehe das Lämpchen wieder hinein.',act:'rein',id:'l2'},
  {s:{power:1},h:Q,t:'Du drückst den oberen Taster. Was passiert?',o:['Alle leuchten heller','Nur das linke leuchtet, aber hell'],r:1,act:'press',do:'Probiere es aus. Drücke den oberen Taster.'},
- {s:{power:1,btn:1},h:'Der leichte Weg',t:'Durch den Taster geht es leichter als durch zwei Lämpchen. Das linke hat die Batterie jetzt für sich allein.'},
+ {s:{power:1,btn:1},h:'Der leichte Weg',t:'Der Taster leistet fast keinen Widerstand. Jetzt bremst nur noch das linke Lämpchen den Strom. Es fliesst mehr Strom.'},
  {s:{power:1,btn:1},h:Q,t:'Jetzt drückst du auch noch den unteren Taster. Was passiert?',o:['Alle drei leuchten hell','Alle drei gehen aus'],r:0,act:'press2',do:'Probiere es aus. Drücke auch den unteren Taster.'},
- {s:{power:1,btn:1,btn2:1},h:'Jedes hat seinen Weg',t:'Jedes Lämpchen hat jetzt seinen eigenen Weg zur Batterie. Keines muss mehr teilen.'},
+ {s:{power:1,btn:1,btn2:1},h:'Jedes hat seinen Weg',t:'Auf jedem Weg leistet nur ein Lämpchen Widerstand. Darum leuchten alle hell.'},
  {s:{power:1,btn:1,btn2:1},h:Q,t:'Beide Taster bleiben gedrückt. Du drehst das mittlere Lämpchen heraus. Was passiert?',o:['Die anderen leuchten weiter','Alle gehen aus'],r:0,act:'raus',id:'l2',do:'Probiere es aus. Tippe auf das mittlere Lämpchen.'},
  {s:{power:1,btn:1,btn2:1,raus:'l2'},h:'Wie zu Hause',t:'Dort hat jede Lampe ihren eigenen Weg. Geht eine kaputt, leuchten die anderen weiter.'}],
  quiz:[

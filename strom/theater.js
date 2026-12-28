@@ -108,7 +108,10 @@ const male=()=>{if(!Z)return;Z.merk&&Z.merk(s);Z.rechne&&Z.rechne(s);const an=ph
 let zielT={},hatSummer=0,windT=0,windV=0,sumT=0;
 const laerm=v=>{if(v&&!sumT){beep();sumT=setInterval(beep,300)}else if(!v&&sumT){clearInterval(sumT);sumT=0}};
 /* Pfeile und Drehzahlen laufen hier */
-let fT=0,lT=0;const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;fT+=dt;sz.querySelectorAll('#fluss>g').forEach((g,i)=>{if(!g.dataset.v)return;const W=Z.wege[i],L=g._l||(g._l=len(W.p)),n=g.children.length,v=(W.v||1)*.16;for(let j=0;j<n;j++){const[x,y,r]=ort(W.p,(j*L/n+fT*v)%L);g.children[j].setAttribute('transform',`translate(${x} ${y}) rotate(${r})`)}});
+/* Gleiche Regel wie auf dem Bauplan: Abstand überall gleich, Tempo = Strom (staerke, strom, pfeil in app.js). wege: v = Strom, q = gleicher Verbraucher */
+let fT=0,lT=0,plan0='',wegP=[];
+const wegPlan=()=>{const a=[...sz.querySelectorAll('#fluss>g')].map((g,i)=>g.dataset.v?i:-1).filter(i=>i>=0),k=B+':'+a;if(k===plan0)return;plan0=k;wegP=[];STROM.strom(STROM.staerke(a.map(i=>{const W=Z.wege[i];return{w:W.p,v:W.v??1,q:W.q||i}})),115).forEach((z,n)=>wegP[a[n]]=z)};
+const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM.ruhig.matches)fT+=dt*.16;wegPlan();sz.querySelectorAll('#fluss>g').forEach((g,i)=>{const z=wegP[i];if(!g.dataset.v||!z)return;for(let j=0;j<g.children.length;j++){const e=g.children[j],o=j<z.n&&STROM.pfeil(z,j,fT);e.setAttribute('opacity',o?1:0);if(o)e.setAttribute('transform',`translate(${o[0]} ${o[1]}) rotate(${o[2]})`)}});
  for(const k in Z.dreh||{}){const a=drehA[k];if(a){a._v=(a._v||0)+((zielT[k]||0)-(a._v||0))*Math.min(1,dt/420);a.playbackRate=a._v<.004?0:a._v}}requestAnimationFrame(tick)};
 const schritt=()=>Z.schritte[s.n];
 /* Ring um das, was als Nächstes dran ist */
@@ -138,7 +141,7 @@ const HOF=Object.entries({gelb:'#fff0a8',ro:'#ff5a48',ge:'#ffd92e',gr:'#3ddc5a'}
 const bauen=nr=>{B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(const k in drehA)drehA[k].cancel();drehA={};zielT={};los=0;wartet=0;
  const K=[...(Z.wege||[]).filter(q=>!q.ohne).map(q=>({p:q.p})),...(Z.kabel||[]).map(p=>({p})),...(Z.farben||[])];
  hatSummer=/M752 374/.test(Z.bild);
- sz.innerHTML=`<defs>${HOF}</defs><g id="ks">${K.map(q=>linie(q.p,q.f?q.f[0]:'#20140e',20)).join('')}${K.map(q=>linie(q.p,q.f?q.f[1]:'#1d63bd',12)).join('')}</g><g id="fluss">${(Z.wege||[]).map(q=>`<g style="display:none">${`<path d="M-13-15L16 0-13 15-6 0z" fill="${q.f||'#ffe14a'}" stroke="#20140e" stroke-width="3.5" stroke-linejoin="round"/>`.repeat(Math.max(6,Math.round(len(q.p)/115)))}</g>`).join('')}</g>${Z.bild}<g id="hz"></g>`;
+ sz.innerHTML=`<defs>${HOF}</defs><g id="ks">${K.map(q=>linie(q.p,q.f?q.f[0]:'#20140e',20)).join('')}${K.map(q=>linie(q.p,q.f?q.f[1]:'#1d63bd',12)).join('')}</g><g id="fluss">${(Z.wege||[]).map(q=>`<g style="display:none">${`<path d="M-13-15L16 0-13 15-6 0z" fill="${q.f||'#ffe14a'}" stroke="#20140e" stroke-width="3.5" stroke-linejoin="round"/>`.repeat(Math.ceil(len(q.p)/115*1.5)+2)}</g>`).join('')}</g>${Z.bild}<g id="hz"></g>`;
  let h='';const da={};sz.querySelectorAll('[data-bed]').forEach(e=>{const k=e.dataset.bed,a=e.dataset.art,[x,y,W,H]=e.dataset.box.split(',').map(Number);const id=k+(da[k]?'_':'');da[k]=1;h+=`<g role="button" tabindex="0" data-k="${k}" data-a="${a}" aria-label="${WORT[a]}"${/taster|schalter|um/.test(a)?' aria-pressed="false"':''}><rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" fill="transparent"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#fff" stroke-width="13"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#e8622c" stroke-width="7"/></g>`});
  $('hz').innerHTML=h;sz.querySelectorAll('#hz [data-k]').forEach(e=>bedien(e,e.dataset.k,e.dataset.a));
  $('bg').src=`img/bg_${RAUM(nr)}.webp`;const m=Z;requestAnimationFrame(t=>{lT=t;if(Z===m)tick(t)})};
@@ -158,7 +161,7 @@ const szene=p=>{phase=p;$('sz').querySelectorAll('.aus').forEach(e=>e.classList.
 const male0=()=>{const p=phase;phase='still';male();phase=p;o.wb('')};
 const rein=async nr=>{if(busy)return;busy=true;hide();S.k=KR.findIndex(k=>k.nr.includes(nr));const[,mx,my]=DING(nr),k=3.1;for(const i of['bk','bn','toE'])$(i).style.display='none';w.style.transform=`translate(${745-mx*k}px,${1000-my*k}px) scale(${k})`;tone(300,.35,'triangle',.08,520);
  await sleep(480);try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});$('bR').animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});await sleep(400)}finally{busy=false}};
-const ruhe=()=>{laerm(0);clearInterval(windT);windT=0;Z=null;B=0;phase=''};
+const ruhe=()=>{plan0='';laerm(0);clearInterval(windT);windT=0;Z=null;B=0;phase=''};
 /* Beim Ausblenden nimmt die Brücke keine Berührung mehr an, sonst startet ein zweites Antippen einen Bauplan ohne Station */
 const raus=()=>{const nr=B;if(!nr)return;ruhe();sperre=performance.now()+450;br.style.pointerEvents='none';br.animate([{opacity:1},{opacity:0}],{duration:380}).onfinish=()=>{if(!Z)br.style.display='none'};go(RAUM(nr));if(full(room)&&!auf(room))setTimeout(klack,500)};
 $('bB').onclick=()=>{if(!busy)raus()};

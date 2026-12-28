@@ -172,14 +172,41 @@ function physics(){/* Eigenes Relais: Zumachen braucht beide Magnete oder ganz n
  else if(relTimer){clearTimeout(relTimer);relTimer=0}
  const a=active(),key=a.join();
  if(key!==shape){shape=key;$('path').innerHTML=a.map(i=>cutAt(X.paths[i]).map(g=>`<polyline points="${g}" ${X.paths[i].f?`stroke="${X.paths[i].f}"`:''}/>`).join('')).join('');
-  const gap=58*a.length;parts=[];a.forEach((i,k)=>{const p=X.paths[i],L=len(p.w);for(let s=0;s<Math.ceil(L/gap);s++)parts.push({f:p.f,p:p.w,x:p.x,x2:p.x2,L,gap,s:s*gap+k*58})});
+  const g=staerke(a.map(i=>{const p=X.paths[i];return{w:p.w,v:p.v??(p.buzz?1/3:1),q:p.lamp||p.motor?JSON.stringify([p.lamp,p.motor]):p.buzz?'b'+p.buzz:'c'+p.coil}}));
+  parts=strom(g,58).flatMap((p,k)=>Array.from({length:p.n},(_,j)=>({f:X.paths[a[k]].f,x:X.paths[a[k]].x,x2:X.paths[a[k]].x2,z:p,j})));
   $('flow').innerHTML=parts.map(p=>`<path d="M-9-12L12 0-9 12-4 0z" fill="${p.f||'#ffe14a'}" stroke="#4a2a00" stroke-width="3" stroke-linejoin="round"/>`).join('')}
  paint();stats()}
+/* Pfeile: Der Abstand ist überall g, das Tempo zeigt den Strom. staerke() teilt den Strom, wenn mehrere Wege q denselben Verbraucher speisen.
+   strom() zerlegt jeden Weg in Stücke. Wo mehrere Wege in gleicher Richtung liegen, fliesst ihre Summe, also laufen die Pfeile dort schneller.
+   Dann rechnet es für jeden Weg mit der Zeit statt mit der Strecke: ab = Zeit am Anfang jedes Stücks, d = Zeit zwischen zwei Pfeilen */
+const staerke=P=>P.map(p=>({w:p.w,i:p.v/P.filter(o=>o.q===p.q).length}));
+function strom(P,g){const ds=P.map(p=>g/p.i),key=t=>t.slice(0,4).join(),gleich=(a,b)=>Math.abs(ds[a]-ds[b])<1e-6;
+ const T=P.map(({w})=>w.slice(1).flatMap((b,i)=>{const a=w[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!l)return[];const ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,S=[0,l];
+  for(const o of P)for(const[x,y]of o.w){const s=(x-a[0])*ux+(y-a[1])*uy;if(s>1&&s<l-1&&Math.abs((x-a[0])*uy-(y-a[1])*ux)<1&&!S.some(q=>Math.abs(q-s)<1))S.push(s)}
+  return S.sort((p,q)=>p-q).slice(1).map((e,k)=>[a[0]+ux*S[k],a[1]+uy*S[k],a[0]+ux*e,a[1]+uy*e].map(Math.round).concat(e-S[k]))}));
+ const M=T.map(L=>new Map(L.map((t,i)=>[key(t),i]))),R=[];
+ T.forEach((L,k)=>{const d=ds[k],wer=L.map(t=>P.map((_,o)=>o).filter(o=>M[o].has(key(t)))),
+   dt=L.map((t,i)=>wer[i][0]<k?R[wer[i][0]].dt[M[wer[i][0]].get(key(t))]:t[4]/wer[i].reduce((a,o)=>a+P[o].i,0));
+  /* Der erste Weg geht genau auf, damit bei der Batterie keine Pfeile zusammenstossen */
+  if(wer.every(S=>S[0]===k)){const t=dt.reduce((a,b)=>a+b,0),f=Math.max(1,Math.round(t/d))*d/t;dt.forEach((_,i)=>dt[i]*=f)}
+  /* Gemeinsames Stück: Pfeile der Wege abwechselnd, bezogen auf den ersten Weg darin. rest = wie viel Zeit bis dahin fehlt */
+  const rest=(i,t,z=0)=>{const S=wer[i],o=S[0];if(o===k)return 0;const G=S.filter(q=>gleich(q,k)),m=Math.min(ds[o],d),soll=R[o].ab[M[o].get(key(L[i]))+z]+(gleich(o,k)?G.indexOf(k)*d/G.length:m/2/S.filter(q=>gleich(q,ds[o]<d?o:k)).length);let r=(soll-t)%m;return r>m/2?r-m:r<-m/2?r+m:r};
+  const ab=[rest(0,0)];
+  for(let i=0;i<L.length;){let e=i+1;while(e<L.length&&wer[e].join()===wer[i].join())e++;
+   for(let n=i;n<e;n++)ab[n+1]=ab[n]+dt[n];
+   /* allein: bis zum nächsten gemeinsamen Stück ausgleichen, gemeinsam: schon unterwegs */
+   const allein=wer[i][0]===k,r=allein?e<L.length?rest(e,ab[e]):0:rest(e-1,ab[e],1),D=ab[e]-ab[i];
+   if(r&&Math.abs(r)<D*.6){const a0=ab[i];for(let n=i+1;n<=e;n++)ab[n]+=r*(ab[n]-a0)/D}
+   i=e}
+  R.push({L,ab,dt,d,n:Math.max(1,Math.ceil((ab.at(-1)-ab[0])/d-.02))})});
+ return R}
+/* Ort des Pfeils j zur Zeit t, null = gerade hinter der Batterie */
+const pfeil=(z,j,t)=>{const p=z.n*z.d,u=z.ab[0]+((j*z.d+t-z.ab[0])%p+p)%p;if(u>=z.ab.at(-1))return null;let i=0;while(z.ab[i+1]<=u)i++;const[x,y,X,Y]=z.L[i],f=(u-z.ab[i])/(z.ab[i+1]-z.ab[i]);return[x+(X-x)*f,y+(Y-y)*f,Math.atan2(Y-y,X-x)*57.3]};
 function pos(p,s){for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=d){const f=s/d;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(b[1]-a[1],b[0]-a[0])*57.3]}s-=d}return[...p[0],0]}
 /* ---------- Bewegung ---------- */
 const A={sy:610,lever:0,sl:0,btn:0,btn2:0,u1:0,u2:0,u3:0,reed:0,gx:470,gy:872,rx:1300,cx:690,cy:350,cr:22,tu:0,ab:0};let tL='';
 const gemAt=()=>c.gem?X.gem||[470,872]:c.rac?[838,868]:[470,872];
-function frame(t){const dt=Math.min(50,t-last);last=t;if(!still.matches)T+=dt*(S.slow?.045:.12)*(S.st&&!zpath&&X.paths.find(p=>p.v&&p.on(c))?.v||1);
+function frame(t){const dt=Math.min(50,t-last);last=t;if(!still.matches)T+=dt*(S.slow?.045:.12);
  if(!$('zoom').hasAttribute('hidden'))zoomFlow();else if(S.st){
  const[gx,gy]=gemAt(),g={lever:c.relay,sl:c.sw,btn:c.btn,btn2:c.btn2,u1:c.u1,u2:c.u2,u3:c.u3,reed:magZu()?1:0,gx,gy,rx:c.rac?X.rac?X.rac[0]:965:1300,cx:c.clip?622:690,cy:c.clip?300:350,cr:c.clip?0:22,tu:c.offen,ab:c.ab};
  for(const k in g)A[k]=still.matches||Math.abs(g[k]-A[k])<.004?g[k]:A[k]+(g[k]-A[k])*Math.min(1,dt/(k[0]==='g'||k[0]==='c'||k==='rx'||k==='tu'||k==='ab'?150:70));
@@ -196,8 +223,8 @@ function frame(t){const dt=Math.min(50,t-last);last=t;if(!still.matches)T+=dt*(S
  if(X.stab){const y=X.stab[1][c.mag?1:0];A.sy=still.matches||Math.abs(y-A.sy)<.3?y:A.sy+(y-A.sy)*Math.min(1,dt/130);set($('stab'),{transform:`translate(${X.stab[0]} ${A.sy})`})}
  if(X.szene){for(const p of vis){const e=document.querySelector(`#parts [data-g="${p.g}"]`),z=ziel(p);p.a=(p.a||z).map((v,i)=>still.matches||Math.abs(z[i]-v)<.3?z[i]:v+(z[i]-v)*Math.min(1,dt/(strich&&p.g==='magnet'?30:130)));set(e,{transform:`translate(${p.a[0]} ${p.a[1]}) rotate(${p.a[2]})`})}
   if(X.nr===43){const z=nadel();if(still.matches)nA=z;else{nV+=((z-nA)*.00006-nV*.0045)*dt;nA+=nV*dt}set(q('.nadel'),{transform:`rotate(${nA})`})}}
- const fl=$('flow').children;parts.forEach((p,i)=>{const s=(p.s+T)%(Math.ceil(p.L/p.gap)*p.gap),[x,y,r]=pos(p.p,Math.min(s,p.L)),under=p.x2&&y===p.x2[1]&&Math.abs(x-p.x2[0])<60||p.x&&(p.x[2]?x===p.x[0]&&Math.abs(y-p.x[1])<46&&Math.abs(r)>1:y===p.x[1]&&Math.abs(x-p.x[0])<34&&r%180<1);
-  fl[i].setAttribute('transform',`translate(${x} ${y}) rotate(${r})`);fl[i].setAttribute('opacity',under||s>p.L?0:1)});
+ const fl=$('flow').children;parts.forEach((p,i)=>{const o=pfeil(p.z,p.j,T),[x,y,r]=o||[0,0,0],under=p.x2&&y===p.x2[1]&&Math.abs(x-p.x2[0])<60||p.x&&(p.x[2]?x===p.x[0]&&Math.abs(y-p.x[1])<46&&Math.abs(r)>1:y===p.x[1]&&Math.abs(x-p.x[0])<34&&r%180<1);
+  fl[i].setAttribute('transform',`translate(${x} ${y}) rotate(${r})`);fl[i].setAttribute('opacity',under||!o?0:1)});
  for(const k of['ws1','ws2'])$(k).style.opacity=still.matches?1:.55+.45*Math.sin(t/70);$('waves').style.opacity=still.matches?1:.55+.45*Math.sin(t/70)}
  requestAnimationFrame(frame)}
 /* ---------- Bausteine der Anzeige ---------- */
@@ -317,7 +344,7 @@ function stats(){const d=$('live');if(!d)return;const a=active(),has=k=>a.some(i
 function free(){clear();set({power:1});showState();save();panel('Frei spielen',X.free);
  setze('<dl id="live" class="st"></dl>');
  if(X.szene){table();stats();return}
- const lab=()=>S.slow?'Strom schneller':'Strom langsamer';btn(lab(),b=>{S.slow=S.slow?0:1;b.textContent=lab();save()});
+ const lab=()=>S.slow?'Zeitlupe aus':'Zeitlupe an';btn(lab(),b=>{S.slow=S.slow?0:1;b.textContent=lab();save()});
  const arm=()=>{const h=[];
   for(const p of X.parts){const k=p.c||'btn';if(p.t==='taster')h.push([p.h,(p.nm||'Taster')+' drücken',()=>{c.flug=0;press(k);if(X.nr===46)c.clip=1;stats()},()=>release(k,X.flug?()=>{c.flug=1;later(()=>{c.flug=0;mW=0},2600)}:0)]);
    if(p.t==='um')h.push([p.h,p.nm+' umlegen',()=>{c[k]=c[k]?0:1;physics()}])}
@@ -443,7 +470,7 @@ $('allE').onclick=()=>{if(!armed){wipe(1);return}S.p={};S.th={w:{},h:{},on:{}};S
 const fit=()=>{const e=$('panel');e.classList.remove('tight');if(e.scrollHeight>e.clientHeight+1)e.classList.add('tight')};
 addEventListener('resize',fit);
 /* Was theater.js und szenen.js brauchen. vor = fertige Station gleich zum freien Spielen öffnen */
-window.STROM={S,D,G,zelle,save,fertig:nr=>finished(stOf(nr)),vor:nr=>{const s=stOf(nr);open(nr,finished(s)?3:undefined)},zu:()=>show(''),eltern:()=>{show('eltern');wipe(0)},start:()=>{if(stOf(S.st)){THEATER.hinter(S.st);open(S.st,S.tab)}else home()}};
+window.STROM={ruhig:still,strom,staerke,pfeil,S,D,G,zelle,save,fertig:nr=>finished(stOf(nr)),vor:nr=>{const s=stOf(nr);open(nr,finished(s)?3:undefined)},zu:()=>show(''),eltern:()=>{show('eltern');wipe(0)},start:()=>{if(stOf(S.st)){THEATER.hinter(S.st);open(S.st,S.tab)}else home()}};
 requestAnimationFrame(frame);
 /* Zuletzt, weil hier nur die Schriftgrösse davon abhängt */
 fit();new MutationObserver(fit).observe($('panel'),{childList:true,characterData:true,subtree:true});

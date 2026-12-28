@@ -1,6 +1,6 @@
 /* Brücken zwischen Theater und Stationen: ein gemaltes Ding, darunter der Stromkreis mit den Teilen, die das Kind gebaut hat.
    Bühne 1400 x 1140: bis y 690 gemalt, darunter der Kreis. Vor dem Bauen ist nur der obere Teil zu sehen.
-   satz = Waschbär vor dem Bauen, bild = SVG, wege = Strom (p = Punkte, an = Bedingung, f = Farbe, ohne = kein Kabel dazu zeichnen, weil es eine Lücke haben kann), kabel = Leitungen ohne eigenen Weg,
+   satz = Waschbär vor dem Bauen, bild = SVG, wege = Strom (p = Punkte, an = Bedingung, f = Farbe, v = Stärke des Stroms und damit Tempo der Pfeile, q = Wege zum gleichen Verbraucher teilen sich den Strom, ohne = kein Kabel dazu zeichnen, weil es eine Lücke haben kann), kabel = Leitungen ohne eigenen Weg,
    start = Zustand, rechne = abgeleitete Werte, zeig = Bild an den Zustand anpassen, schritte = was das Kind am Schluss tut:
    t = Text, k = Bedienung mit Ring, ok = geschafft, tu = der Waschbär ist dran, w = Pause danach. ende = letzter Satz */
 const SZENEN=(()=>{
@@ -14,6 +14,8 @@ const bild=(n,x,y,w,h,id='',{d='',kl='bew',an='',lage='xMidYMid'}={})=>`<g ${id?
 const WB='<g id="z_wb" class="bew"><image id="z_wbb" width="420" height="340" x="-210" y="-340" preserveAspectRatio="xMidYMax meet"/></g>';
 const ding=(g,x,y,k=1,id='',r=0)=>`<g ${id?`id="z_${id}" class="bew"`:''}><g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${G[g][2]}</g></g>`;
 const boden=(y=690)=>`<path d="M-1000 ${y}H2400" stroke="#20140e" stroke-width="22"/><path d="M-1000 ${y}H2400" stroke="#9a6236" stroke-width="12"/>`;
+/* Strom durch den Summer: viel weniger als durch ein Lämpchen */
+const SUM=1/3;
 /* Lichthof: weicher Verlauf, die Farben stehen als Verläufe in theater.js */
 const schein=(x,y,r,an,f='gelb')=>`<circle class="schein" data-an="${an}" cx="${x}" cy="${y}" r="${r*1.25}" fill="url(#hof_${f})"/>`;
 const kegel=(x,y,w,h,an)=>`<path class="schein" data-an="${an}" d="M${x-26} ${y}L${x-w/2} ${y+h}H${x+w/2}L${x+26} ${y}z" fill="#fff0a8" fill-opacity=".5"/>`;
@@ -38,7 +40,7 @@ const Z={
  schritte:[{t:'Ich halte links. Drück du rechts!',k:'b',ok:s=>s.l}],ende:'Hell! Zusammen schaffen wir es.'},
 37:{satz:'Du oder ich: Jeder soll das Licht anmachen können.',
  bild:kegel(700,250,520,440,'l')+bild('spot',560,20,260,300,'ding')+boden()+WB+BAT.replace('translate(200 960)','translate(200 1080)')+teil('taster',700,860,'a')+teil('taster',700,1000,'b'),
- wege:[['a',860],['b',1000]].map(([k,y])=>({p:[[105,1080],[50,1080],[50,60],[600,60],[760,60],[1350,60],[1350,930],[1000,930],[1000,y],[420,y],[420,1080],[295,1080]],an:s=>s[k]})),start:{a:0,b:0},rechne(s){s.l=s.a||s.b},
+ wege:[['a',860],['b',1000]].map(([k,y])=>({p:[[105,1080],[50,1080],[50,60],[600,60],[760,60],[1350,60],[1350,930],[1000,930],[1000,y],[420,y],[420,1080],[295,1080]],an:s=>s[k],q:'l'})),start:{a:0,b:0},rechne(s){s.l=s.a||s.b},
  zeig(s,o){o.wb(s.l?'bow':s.a?'greif':'achsel',700)},
  schritte:[{t:'Zuerst drücke ich den oberen Taster.',tu:s=>s.a=1,w:1800},{t:'Es leuchtet! Jetzt du: Drück den unteren.',vor:s=>s.a=0,k:'b',ok:s=>s.b}],ende:'Einer genügt. Du oder ich!'},
 107:{satz:'Ein Lämpchen ist kaputt und alles ist dunkel. Geht das auch anders?',
@@ -47,7 +49,7 @@ const Z={
  wege:[{p:[[105,1080],[50,1080],[50,262],[520,262],[520,860],[1350,860],[1350,1080],[295,1080]],an:s=>s.b,ohne:1},
   {p:[[105,1080],[50,1080],[50,262],[180,262],[180,120],[880,120],[880,262],[520,262],[520,860],[1350,860],[1350,1080],[295,1080]],an:s=>s.a&&s.b&&!s.raus,ohne:1},
   {p:[[105,1080],[50,1080],[50,262],[180,262],[180,120],[880,120],[880,262],[1350,262],[1350,1080],[295,1080]],an:s=>s.a,ohne:1},
-  {p:[[105,1080],[50,1080],[50,262],[1350,262],[1350,1080],[295,1080]],an:s=>!s.a&&!s.b&&!s.raus,ohne:1}],
+  {p:[[105,1080],[50,1080],[50,262],[1350,262],[1350,1080],[295,1080]],an:s=>!s.a&&!s.b&&!s.raus,ohne:1,v:.5}],
  start:{a:0,b:0,raus:0},halten:1,rechne(s){const x=!s.raus;s.schwach=!s.a&&!s.b&&x;s.l1=s.b;s.l2=s.a&&s.b&&x;s.l3=s.a},
  zeig(s,o){o.t('l2',0,s.raus?150:0,s.raus?18:0);for(const k of['l1','l2','l3'])o.dimm(k,s.schwach);o.wb(s.raus?'greif':s.b&&!s.a?'greif':s.a&&s.b?'plan2':'achsel',s.raus?560:1240,{h:s.raus?270:200})},
  schritte:[{t:'Alle drei leuchten nur schwach. Ich drücke den unteren Taster.',tu:s=>s.b=1,w:2200},{t:'Jetzt du: Drück den oberen!',k:'a',ok:s=>s.a&&s.b,w:1800},{t:'Alle hell! Tippe auf das mittlere Lämpchen und dreh es heraus.',k:'raus',ok:s=>s.raus}],ende:'Die anderen leuchten weiter. So gefällt mir das!'},
@@ -107,7 +109,7 @@ const Z={
  schritte:[{t:'Stell den Schalter auf Ein. Schau auf die Spule!',k:'e',ok:s=>s.e,w:2200}],ende:'Violett schaltet, Gelb leuchtet. Das ist ein Relais!'},
 106:{satz:'Ich spiele den Dieb. Erwischst du mich an der Türe?',
  bild:bild('tuer_zu',500,40,400,650,'zu')+bild('tuer_auf',500,40,400,650,'auf')+boden()+WB+BU+teil('lamp',330,840,'l',{k:.9})+teil('reed',820,840,'zu',{k:.9})+teil('summer',820,970,'b',{k:.8,r:90})+teil('schalter',700,1080,'e',{k:.8})+`<g id="z_mg" class="bew"><g transform="translate(820 760) scale(.6)">${G.magnet[2]}</g></g>`+tipp('auf',700,370,330,600),
- wege:[{p:[[105,1080],[50,1080],[50,840],[240,840],[420,840],[560,840],[1250,840],[1250,1080],[295,1080]],an:s=>s.l},{p:[[105,1080],[50,1080],[50,840],[240,840],[420,840],[560,840],[560,970],[1250,970],[1250,1080],[295,1080]],an:s=>s.b}],
+ wege:[{p:[[105,1080],[50,1080],[50,840],[240,840],[420,840],[560,840],[1250,840],[1250,1080],[295,1080]],an:s=>s.l},{p:[[105,1080],[50,1080],[50,840],[240,840],[420,840],[560,840],[560,970],[1250,970],[1250,1080],[295,1080]],an:s=>s.b,v:SUM}],
  start:{auf:0,e:1},rechne(s){s.zu=!s.auf;s.l=s.e&&!s.auf;s.b=s.e&&s.auf},
  zeig(s,o){o.sicht('zu',!s.auf);o.sicht('auf',s.auf);o.t('mg',s.auf?320:0,s.auf?-20:0);o.wb(s.auf?s.b?'ohren':'wehen':'',710,{h:430,y:690})},
  schritte:[{t:'Der Alarm wacht. Tippe auf die Türe!',k:'auf',ok:s=>s.auf,w:2400}],ende:'Erwischt! Au, meine Ohren!'},
@@ -120,7 +122,7 @@ const Z={
 56:{satz:'So ein schöner Diamant! Passt du gut auf?',
  bild:bild('sockel',150,430,300,260)+`<g id="z_m" class="bew">${bild('diamant',205,270,190,190)}<g transform="translate(300 452) scale(.45)">${G.magnet[2]}</g></g>`+boden()+WB+BU+teil('reed',300,860,'g',{k:.9})+RE+teil('summer',1080,900,'b',{k:.95})+tipp('weg',300,380,260,270),
  kabel:[[N,[790,1030]]],
- wege:[{p:[[105,1080],[50,1080],[50,745],[700,745],C,HEB,U,[790,780],[1080,780],[1080,1020],[1080,1080],[295,1080]],an:s=>s.b},{p:[[105,1080],[50,1080],[50,860],[210,860],[390,860],[520,860],[520,790],[610,790],SO,SU,[610,1080],[295,1080]],an:s=>s.g,f:'#c58bff'}],
+ wege:[{p:[[105,1080],[50,1080],[50,745],[700,745],C,HEB,U,[790,780],[1080,780],[1080,1020],[1080,1080],[295,1080]],an:s=>s.b,v:SUM},{p:[[105,1080],[50,1080],[50,860],[210,860],[390,860],[520,860],[520,790],[610,790],SO,SU,[610,1080],[295,1080]],an:s=>s.g,f:'#c58bff'}],
  start:{weg:0},rechne(s){s.g=!s.weg;s.r=s.g;s.b=!s.r},zeig(s,o){o.t('m',s.weg?360:0,s.weg?-60:0,s.weg?8:0);o.wb(s.weg?'ohren':s.n?'achsel':'greif',s.weg?940:760,{f:s.weg?0:1})},
  schritte:[{t:'Nimm den Diamanten weg. Tippe darauf.',k:'weg',ok:s=>s.weg,w:2000},{t:'Es lärmt! Leg ihn schnell zurück.',k:'weg',ok:s=>!s.weg}],ende:'Alles still. Das merkt ja niemand!'},
 58:{satz:'Der Mond geht immer wieder aus. Kann er sich das Leuchten merken?',
@@ -134,13 +136,13 @@ const Z={
  bild:bild('sirene',990,40,230,280,'ding')+schein(1105,200,210,'b','ro')+bild('sockel',150,430,300,260)+`<g id="z_m" class="bew">${bild('diamant',205,270,190,190)}<g transform="translate(300 452) scale(.45)">${G.magnet[2]}</g></g>`+boden()+WB+BU+teil('reed',300,900,'g',{k:.9})+RE+teil('summer',960,900,'b',{k:.85})+teil('taster',1180,890,'a',{k:.85,r:90})+tipp('weg',300,380,260,270),
  kabel:[],
  wege:(()=>{const P=[[105,1080],[50,1080]],Q=[[700,745],C],K=[[130,1030],[130,900],[210,900],[390,900],[500,900],[500,790],[610,790],SO,SU,[610,1080],[295,1080]];
-  return[{p:[...P,[50,745],...Q,HEB,U,[790,780],[960,780],[960,1020],[960,1080],[295,1080]],an:s=>s.b},{p:[...P,[50,745],...Q,HEB,N,[790,1030],...K],an:s=>s.r&&s.g,f:'#c58bff'},{p:[...P,[50,745],[1180,745],[1180,805],[1180,975],[1180,1030],...K],an:s=>s.a&&s.g&&!s.r,f:'#c58bff'}]})(),
+  return[{p:[...P,[50,745],...Q,HEB,U,[790,780],[960,780],[960,1020],[960,1080],[295,1080]],an:s=>s.b,v:SUM},{p:[...P,[50,745],...Q,HEB,N,[790,1030],...K],an:s=>s.r&&s.g,f:'#c58bff'},{p:[...P,[50,745],[1180,745],[1180,805],[1180,975],[1180,1030],...K],an:s=>s.a&&s.g&&!s.r,f:'#c58bff'}]})(),
  start:{weg:0,a:0,r:1},rechne(s){s.g=!s.weg;s.r=s.g&&(s.a||s.r)?1:0;s.b=!s.r},zeig(s,o){o.t('m',s.weg?300:0,s.weg?-60:0,s.weg?8:0);o.wb(s.weg?'hat':s.b?'ohren':'achsel',720);o.sicht('m',!s.weg)},
  schritte:[{t:'Alles ist still. Ich nehme den Diamanten.',tu:s=>s.weg=1,w:2600},{t:'Uii! Ich lege ihn zurück.',tu:s=>s.weg=0,w:2600},{t:'Es lärmt immer noch! Nur du kannst es: Drück den Taster.',k:'a',ok:s=>s.r}],ende:'Puh, still. Dein Alarm vergisst nicht!'},
 60:{satz:'Ich kenne den Code bestimmt. Oder doch nicht?',
  bild:bild('safe',430,40,540,640,'zu')+bild('tresor_auf',360,40,620,640,'auf')+boden()+WB+BU+teil('um',340,900,'u',{k:.8})+teil('taster',650,960,'a',{k:.8})+teil('um',900,960,'v',{k:.8})+teil('lamp',1160,860,'l',{k:.75})+teil('summer',1160,1000,'b',{k:.75,r:90}),
  wege:(()=>{const P=[[105,1080],[50,1080],[50,900],[300,900],[336,900]],M=[[1350,1105],[330,1105],[330,1080],[295,1080]],D=[...P,[380,940],[380,1040],[480,1040],[480,960],[570,960],[730,960],[860,960],[896,960]],B=[[1085,1000],[1235,1000],[1350,1000],...M];
-  return[{p:[...P,[380,860],[380,770],[1030,770],[1030,1000],...B],an:s=>!s.u},{p:[...D,[940,920],[940,860],[1085,860],[1235,860],[1350,860],...M],an:s=>s.l},{p:[...D,[940,1000],[940,1050],[1030,1050],[1030,1000],...B],an:s=>s.u&&s.a&&s.v}]})(),
+  return[{p:[...P,[380,860],[380,770],[1030,770],[1030,1000],...B],an:s=>!s.u,v:SUM},{p:[...D,[940,920],[940,860],[1085,860],[1235,860],[1350,860],...M],an:s=>s.l},{p:[...D,[940,1000],[940,1050],[1030,1050],[1030,1000],...B],an:s=>s.u&&s.a&&s.v,v:SUM}]})(),
  start:{u:1,v:1,a:0,offen:0},rechne(s){s.l=s.u&&!s.v&&s.a?1:0;s.b=!s.u||(s.a&&s.v)?1:0;if(s.l)s.offen=1},zeig(s,o){o.sicht('zu',!s.offen);o.sicht('auf',s.offen);o.wb(s.offen?'plan2':s.b?'ohren':'achsel',1180)},
  schritte:[{t:'Ich probiere es. Taster drücken!',tu:s=>s.a=1,w:2000},{t:'Falsch! Stell du den Code ein: links nach unten, rechts nach oben.',vor:s=>s.a=0,k:['u','v'],ok:s=>s.u&&!s.v,w:700},{t:'Jetzt drück den Taster.',k:'a',ok:s=>s.offen,w:1200}],ende:'Offen! Da liegt eine Eintrittskarte. Für dich!'},
 103:{satz:'Das Tram steht still. Kann ein Magnet es bewegen?',
@@ -154,7 +156,7 @@ const Z={
  schritte:[{...GEDR,w:2600}],ende:'Hui, so ein Wind! Danke!'},
 41:{satz:'Zuerst ein leiser Wind, dann ein Sturm. Geht das?',
  bild:bild('wmasch',900,90,400,590)+bild('prop',870,30,460,460,'pr',{d:'1100px 260px',kl:'dreh'})+`<g id="z_sf" class="bew" style="transform-origin:420px 640px">${bild('schiff',180,120,480,560,'',{lage:'xMidYMax'})}</g>`+boden()+WB+BU+teil('spule',620,960,'e2',{k:.9})+teil('schalter',620,840,'e',{k:.9})+teil('taster',1050,900,'a',{k:.95}),
- wege:[[960,s=>s.a&&!s.e],[840,s=>s.a&&s.e]].map(([y,an])=>({p:[[105,1080],[50,1080],[50,745],[980,745],[980,560],[1220,560],[1220,745],[1350,745],[1350,900],[830,900],[830,y],[410,y],[410,900],[360,900],[360,1080],[295,1080]],an,v:y===960?.4:1})),
+ wege:[[960,s=>s.a&&!s.e],[840,s=>s.a&&s.e]].map(([y,an])=>({p:[[105,1080],[50,1080],[50,745],[980,745],[980,560],[1220,560],[1220,745],[1350,745],[1350,900],[830,900],[830,y],[410,y],[410,900],[360,900],[360,1080],[295,1080]],an,v:y===960?.45:1})),
  start:{a:0,e:0},halten:1,rechne(s){s.e2=s.a&&!s.e},dreh:{pr:s=>s.a?s.e?1.3:.3:0},wind:s=>s.a?s.e?1:.25:0,
  zeig(s,o){o.t('sf',s.a?s.e?-50:-14:0,0,s.a?s.e?-14:-4:0);o.wb(s.a&&s.e?'wehen':s.a?'plan2':'achsel',780,{h:270,f:0})},
  schritte:[{t:'Drück den Taster.',k:'a',ok:s=>s.a&&!s.e,w:2200},{t:'Ein leiser Wind. Jetzt der Sturm: Stell den Schalter auf Ein!',k:'e',ok:s=>s.a&&s.e,w:2200}],ende:'Sturm auf hoher See! Halt dich fest!'},
@@ -169,7 +171,7 @@ const Z={
 55:{satz:'Halt! Die Wolke fährt immer zu weit.',
  bild:`<path d="M-1000 110H930" stroke="#7b5230" stroke-width="9"/><path d="M930 110L1080 330" stroke="#7b5230" stroke-width="9"/><circle cx="930" cy="110" r="30" fill="#8a8494" ${A}/><path d="M560 470l16 34 37 5-27 26 7 37-33-18-33 18 7-37-27-26 37-5z" fill="#ffd92e" ${A}/>`+bild('winde',900,260,460,430,'ding')+`<g id="z_wo" class="lauf"><path d="M130 110v60M230 110v60" stroke="#20140e" stroke-width="7"/>${bild('wolke',0,150,360,230)}</g>`+boden()+WB+BU+teil('taster',270,880,'a',{k:.85})+RE+teil('schalter',1040,850,'e',{k:.85}),
  kabel:[],
- wege:[{p:[[105,1080],[50,1080],[50,1030],[790,1030],N,HEB,C,[700,745],[880,745],[880,560],[1330,560],[1330,1080],[295,1080]],an:s=>s.r},{p:[[105,1080],[50,1080],[50,880],[185,880],[355,880],[520,880],[520,790],[610,790],SO,SU,[610,1080],[295,1080]],an:s=>s.a,f:'#c58bff'},{p:[C,[700,745],[880,745],[880,560],[1330,560],[1330,850],[1125,850],[955,850],[850,850],[850,790],[790,790],U,HEB,C],an:s=>s.brems}],
+ wege:[{p:[[105,1080],[50,1080],[50,1030],[790,1030],N,HEB,C,[700,745],[880,745],[880,560],[1330,560],[1330,1080],[295,1080]],an:s=>s.r},{p:[[105,1080],[50,1080],[50,880],[185,880],[355,880],[520,880],[520,790],[610,790],SO,SU,[610,1080],[295,1080]],an:s=>s.a,f:'#c58bff'},{p:[C,[700,745],[880,745],[880,560],[1330,560],[1330,850],[1125,850],[955,850],[850,850],[850,790],[790,790],U,HEB,C],an:s=>s.brems,v:.5}],
  start:{a:0,e:0,x:0},puls:1500,rechne(s){s.r=s.a},
  lauf(s,o,los){if(los==='an'){s.x=380;o.weg('wo',380,1500,'linear')}else{s.brems=s.e&&s.x===380;s.x=s.brems?381:640;o.weg('wo',s.brems?395:640,s.brems?200:1300,'ease-out')}},zurueck(s,o){s.brems=0;s.x=0;o.weg('wo',0,900,'ease-in-out')},
  zeig(s,o){o.wb(s.x===640?'ohren':s.x===381?'plan2':'hoch',760,{h:255,f:s.x===640||s.x===381?0:1})},
@@ -189,20 +191,20 @@ const Z={
 216:{satz:'Ich schleiche ganz leise. Mich hörst du nie!',
  bild:boden()+`<g id="z_k1"><path d="M480 760V668Q480 640 520 640H880Q920 640 920 668V760" fill="none" stroke="#8e1319" stroke-width="20"/><path d="M480 760V668Q480 640 520 640H880Q920 640 920 668V760" fill="none" stroke="#d8232a" stroke-width="12"/></g><g id="z_k2"><path d="M480 760V668Q480 640 520 640H660Q700 640 740 600" fill="none" stroke="#8e1319" stroke-width="20" stroke-linecap="round"/><path d="M480 760V668Q480 640 520 640H660Q700 640 740 600" fill="none" stroke="#d8232a" stroke-width="12" stroke-linecap="round"/><circle cx="920" cy="760" r="17" fill="#d8232a" stroke="#8e1319" stroke-width="5"/></g>`+WB+BU+teil('lamp',250,860,'l',{k:.9})+teil('summer',700,930,'b',{r:90})+tipp('los',200,520,320,340),
  kabel:[[[105,1080],[50,1080],[50,860],[480,860],[480,930],[920,930],[920,860],[1350,860],[1350,1080],[295,1080]],[[480,860],[480,760]],[[920,860],[920,760]]],
- wege:[{p:[[105,1080],[50,1080],[50,860],[160,860],[340,860],[480,860],[480,640],[920,640],[920,860],[1350,860],[1350,1080],[295,1080]],an:s=>s.l,ohne:1},{p:[[105,1080],[50,1080],[50,860],[160,860],[340,860],[480,860],[480,930],[920,930],[920,860],[1350,860],[1350,1080],[295,1080]],an:s=>s.b}],
+ wege:[{p:[[105,1080],[50,1080],[50,860],[160,860],[340,860],[480,860],[480,640],[920,640],[920,860],[1350,860],[1350,1080],[295,1080]],an:s=>s.l,ohne:1},{p:[[105,1080],[50,1080],[50,860],[160,860],[340,860],[480,860],[480,930],[920,930],[920,860],[1350,860],[1350,1080],[295,1080]],an:s=>s.b,v:SUM}],
  start:{los:0,ab:0},rechne(s){s.l=!s.ab;s.b=s.ab},zeig(s,o){o.sicht('k1',!s.ab);o.sicht('k2',s.ab);o.wb(s.ab?s.n>1?'ohren':'stolper':'greif',s.los?s.ab?1040:640:200)},
  folge(s,male){if(s.los&&!s.ab)setTimeout(()=>{if(s.los){s.ab=1;male()}},900);if(!s.los)s.ab=0},
  schritte:[{t:'Schick mich los. Tippe auf mich!',k:'los',ok:s=>s.ab,w:2200}],ende:'Hoppla! Das war wohl nicht so leise.'},
 104:{satz:'Ich bin weit weg und schlafe. Weckst du mich?',
  bild:bild('bell',560,110,280,400,'gl',{d:'700px 150px',kl:'flink'})+boden()+bild('sleep',960,470,380,230,'sl')+WB+BU+teil('taster',290,890,'a')+teil('summer',1060,900,'b',{k:.95}),
  kabel:[],farben:[{p:[[390,890],[600,890],[600,800],[1060,800]],f:['#8e1319','#d8232a']},{p:[[1060,1000],[1060,1080],[600,1080],[295,1080]],f:['#17131f','#3a3844']}],
- wege:[{p:[[105,1080],[50,1080],[50,890],[190,890],[390,890],[600,890],[600,800],[1060,800],[1060,1000],[1060,1080],[295,1080]],an:s=>s.a}],start:{a:0,wach:0},rechne(s){s.b=s.a;if(s.a)s.wach=1},
+ wege:[{p:[[105,1080],[50,1080],[50,890],[190,890],[390,890],[600,890],[600,800],[1060,800],[1060,1000],[1060,1080],[295,1080]],an:s=>s.a,v:SUM}],start:{a:0,wach:0},rechne(s){s.b=s.a;if(s.a)s.wach=1},
  zeig(s,o){o.t('gl',0,0,s.a?9:0);o.sicht('sl',!s.wach);o.wb(s.wach?s.a?'jump':'plan2':'',1140)},
  schritte:[{t:'Drück den Taster, kurz oder lang.',k:'a',ok:s=>s.wach&&!s.a,w:900}],ende:'Ich bin wach! Schick mir noch ein Zeichen.'},
 109:{satz:'Du rufst und ich höre dich. Aber wie antworte ich dir?',
  bild:bild('kaestchen',90,250,340,430,'ding')+bild('kaestchen',970,250,340,430)+`<path d="M700 40V690" stroke="#ffffff50" stroke-width="8" stroke-dasharray="4 26" stroke-linecap="round"/>`+boden()+WB+BU+teil('taster',330,800,'a',{k:.85})+teil('summer',330,940,'d',{k:.85,r:90})+teil('summer',1070,800,'c',{k:.85,r:90})+teil('taster',1070,940,'b',{k:.85}),
  farben:[{p:[[415,800],[985,800]],f:['#8e1319','#d8232a']},{p:[[415,940],[985,940]],f:['#17131f','#3a3844']}],
- wege:[{p:[[105,1080],[50,1080],[50,800],[245,800],[415,800],[985,800],[1155,800],[1350,800],[1350,1080],[295,1080]],an:s=>s.a},{p:[[105,1080],[50,1080],[50,940],[245,940],[415,940],[985,940],[1155,940],[1350,940],[1350,1080],[295,1080]],an:s=>s.b,f:'#6db7ff'}],
+ wege:[{p:[[105,1080],[50,1080],[50,800],[245,800],[415,800],[985,800],[1155,800],[1350,800],[1350,1080],[295,1080]],an:s=>s.a,v:SUM},{p:[[105,1080],[50,1080],[50,940],[245,940],[415,940],[985,940],[1155,940],[1350,940],[1350,1080],[295,1080]],an:s=>s.b,f:'#6db7ff',v:SUM}],
  start:{a:0,b:0},rechne(s){s.c=s.a;s.d=s.b},zeig(s,o){o.wb(s.b?'druck':s.a?'jump':'plan2',830,{h:300,f:s.b?1:0})},
  schritte:[{t:'Ruf mich! Drück deinen Taster.',k:'a',ok:s=>s.gerufen&&!s.a,w:700},{t:'Ich höre dich! Jetzt antworte ich zweimal.',tu:s=>s.b=1,w:900},{t:'Ich höre dich! Jetzt antworte ich zweimal.',tu:s=>s.b=0,w:500},{t:'Ich höre dich! Jetzt antworte ich zweimal.',tu:s=>s.b=1,w:900}],merk:s=>{if(s.a)s.gerufen=1},ende:'Zweimal heisst Ja. Jetzt reden wir ohne Worte!'},
 105:{satz:'Die Pause ist fertig! Kommt das Zeichen beim Gong an?',
