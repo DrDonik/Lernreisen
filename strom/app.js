@@ -104,8 +104,8 @@ $('board').innerHTML=`<g id="brett"></g><g id="dinge"></g>
 const S={v:7,st:0,k:0,tab:0,slow:0,p:{}};
 try{const o=JSON.parse(localStorage.getItem('stromreise')||'null'),alt=JSON.parse(localStorage.getItem('stromreise59')||'null');
  if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;
-  /* 104 und 105 sind seit v7 enger gebaut, 105 mit mehr Teilen. Angefangenes beginnt neu, Fertiges bleibt fertig */
-  if(v<7)for(const[n,alt,neu]of[[104,6,6],[105,v<6?10:12,14]]){const r=o.p&&o.p[n];if(r)r.build=r.build<alt?0:neu}
+  /* 104 und 105 sind seit v7 enger gebaut, 105 mit mehr Teilen. Nur ganz geschaffte Stationen bleiben, wie sie sind. Alle anderen beginnen wieder beim Bauen */
+  if(v<7)for(const[n,neu]of[[104,6],[105,14]]){const r=o.p&&o.p[n];if(r){const d=r.done=r.done||[0,0,0];if(d[1]&&d[2])r.build=neu;else{r.build=d[0]=0;if(o.st===n)o.tab=0}}}
   o.v=7;Object.assign(S,o);if(!KR[S.k])S.k=0}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
 const save=()=>{try{localStorage.setItem('stromreise',JSON.stringify(S))}catch(e){}};
 const me=()=>S.p[X.nr]||(S.p[X.nr]={build:0,step:0,quiz:0,done:[0,0,0]});
