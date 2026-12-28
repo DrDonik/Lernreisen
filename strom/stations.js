@@ -661,9 +661,9 @@ const ST=[
  {w:[3,6,4,6],l:2},{w:[4,4,6,4],l:2},{w:[6,6,8,6],l:2},{w:[8,3,8,4],l:2},{t:'taster',x:600,y:400,l:3,c:'btn',nm:'Oberer Taster'},{t:'taster',x:400,y:600,l:3,c:'btn2',nm:'Unterer Taster'},{w:[3,3,3,4],l:2,id:'last',tip:'Jetzt ist der Strom dran.'}],
  built:'Alle 12 Teile stecken. Drei Lämpchen leuchten, aber nur schwach.',
  paths:[{w:[[300,600],[400,600],[400,400],[600,400],[600,600],[800,600],[800,300],[300,300],[300,600]],on:c=>!c.btn&&!c.btn2&&!c.raus,lamp:['l1','l2','l3'],schwach:1,a:'lampen3'},
- {w:[[300,600],[400,600],[400,400],[800,400],[800,300],[300,300],[300,600]],on:c=>c.btn&&c.raus!=='l1',lamp:'l1'},
- {w:[[300,600],[600,600],[600,400],[800,400],[800,300],[300,300],[300,600]],on:c=>c.btn&&c.btn2&&c.raus!=='l2',lamp:'l2'},
- {w:[[300,600],[800,600],[800,300],[300,300],[300,600]],on:c=>c.btn2&&c.raus!=='l3',lamp:'l3'}],
+ {w:[[300,600],[400,600],[400,400],[800,400],[800,300],[300,300],[300,600]],on:c=>c.btn&&!c.raus.includes('l1'),lamp:'l1'},
+ {w:[[300,600],[600,600],[600,400],[800,400],[800,300],[300,300],[300,600]],on:c=>c.btn&&c.btn2&&!c.raus.includes('l2'),lamp:'l2'},
+ {w:[[300,600],[800,600],[800,300],[300,300],[300,600]],on:c=>c.btn2&&!c.raus.includes('l3'),lamp:'l3'}],
  steps:[
  {s:{power:1},h:'Drei hintereinander',t:'Der Strom muss durch alle drei Lämpchen. Fahre dem Kreis mit dem Finger nach.',b:'Los!'},
  {s:{power:1},h:'Warum so schwach?',t:'Jedes Lämpchen leistet dem Strom Widerstand. Drei hintereinander leisten zusammen mehr. Darum fliesst weniger Strom.'},

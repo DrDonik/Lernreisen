@@ -104,14 +104,15 @@ $('board').innerHTML=`<g id="brett"></g><g id="dinge"></g>
 const S={v:7,st:0,k:0,tab:0,slow:0,p:{},th:{w:{},h:{},on:{}}};
 try{const o=JSON.parse(localStorage.getItem('stromreise')||'null'),alt=JSON.parse(localStorage.getItem('stromreise59')||'null');
  if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;
-  /* 104 und 105 sind seit v7 enger gebaut, 105 mit mehr Teilen. Angefangenes beginnt neu, Fertiges bleibt fertig */
-  if(v<7)for(const[n,alt,neu]of[[104,6,6],[105,v<6?10:12,14]]){const r=o.p&&o.p[n];if(r)r.build=r.build<alt?0:neu}
+  /* 104 und 105 sind seit v7 enger gebaut, 105 mit mehr Teilen. Nur ganz geschaffte Stationen bleiben, wie sie sind. Alle anderen beginnen wieder beim Bauen */
+  if(v<7)for(const[n,neu]of[[104,6],[105,14]]){const r=o.p&&o.p[n];if(r){const d=r.done=r.done||[0,0,0];if(d[1]&&d[2])r.build=neu;else{r.build=d[0]=0;if(o.st===n)o.tab=0}}}
   o.v=7;Object.assign(S,o);if(!KR[S.k])S.k=0}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
 const save=()=>{try{localStorage.setItem('stromreise',JSON.stringify(S))}catch(e){}};
 const me=()=>S.p[X.nr]||(S.p[X.nr]={build:0,step:0,quiz:0,done:[0,0,0]});
 const finished=s=>{const p=S.p[s.nr];return!!(p&&p.done[1]&&p.done[2])};
 let X=ST[0];
 /* ---------- Simulation ---------- */
+/* raus = Kennungen der herausgedrehten Lämpchen, aneinandergehängt */
 const NUL={power:0,gem:0,mag:0,btn:0,btn2:0,sw:0,u1:0,u2:0,u3:0,raus:'',relay:0,rac:0,clip:0,miss:'',nah:'',seen:0,papier:0,mehr:0,dreh:0,cl:0,cm:0,zeig:0,leer:0,flug:0,pos:0,zu:0,ab:0,bruch:0,offen:0};
 const c={...NUL};let guess='',relTimer=0,job=0,busy=0,shape='-',parts=[],T=0,last=0;
 const active=(k=c)=>X.paths.map((p,i)=>i).filter(i=>{const p=X.paths[i];return k.power&&p.on(k)&&!(p.need||[]).includes(k.miss)});
@@ -130,7 +131,7 @@ const HAND='<g fill="#fbf8f2" stroke="#2a2140" stroke-width="5" stroke-linejoin=
 function paint(){const a=active(),has=k=>a.some(i=>X.paths[i][k]),q=s=>document.querySelector('#parts '+s);
  $('waves').style.display=has('buzz')&&!X.parts.some(p=>p.c==='s1')?'':'none';for(const k of['s1','s2']){const e=$('w'+k),u=byC(k);e.style.display=u&&a.some(i=>X.paths[i].buzz===k)?'':'none';if(u)e.setAttribute('transform',`translate(${u.x-700} ${u.y-300})`)}
  if(q('.coil'))q('.coil').setAttribute('fill',has('coil')?'#e8a200':q('.coil').dataset.off||'#7d1015');if(q('.field'))q('.field').setAttribute('display',has('coil')?'':'none');
- for(const p of vis)if(p.t==='lamp'){const e=el(p),on=lit(p),k=COL[p.c]||['#fff','#ffe95c'];e.querySelector('.bulb').setAttribute('fill',on&&matt(p)?'#fff6c4':k[on?1:0]);e.querySelector('.halo').setAttribute('fill',COL[p.c]?k[1]:'#ffd92e');e.querySelector('.halo').setAttribute('opacity',on?matt(p)?.22:.75:0);if(p.c)e.setAttribute('opacity',c.raus===p.c?.3:1)}
+ for(const p of vis)if(p.t==='lamp'){const e=el(p),on=lit(p),k=COL[p.c]||['#fff','#ffe95c'];e.querySelector('.bulb').setAttribute('fill',on&&matt(p)?'#fff6c4':k[on?1:0]);e.querySelector('.halo').setAttribute('fill',COL[p.c]?k[1]:'#ffd92e');e.querySelector('.halo').setAttribute('opacity',on?matt(p)?.22:.75:0);if(p.c)e.setAttribute('opacity',c.raus.includes(p.c)?.3:1)}
  /* Beim Testen und Rätseln bleibt der Taster unten: Eine Hand zeigt, dass ihn jemand gedrückt hält */
  $('finger').innerHTML=S.tab===1||S.tab===2?vis.filter(p=>p.t==='taster'&&c[p.c||'btn']).map(p=>{const[x,y]=turn(p.rot,100,0);return`<g transform="translate(${p.x+x} ${p.y+y}) rotate(${p.rot||0})">${HAND}</g>`}).join(''):'';
  $('mag').style.display=c.mag&&X.nr===56?'':'none';
@@ -342,7 +343,7 @@ function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
 /* ---------- 4 Frei spielen ---------- */
 function stats(){const d=$('live');if(!d)return;const a=active(),has=k=>a.some(i=>X.paths[i][k]),L=[];
  if(X.tuer)L.push(['Türe',c.offen?'offen':'zu']);if(byT('reed'))L.push(['Magnetschalter',magZu()?'zu':'offen']);for(const p of X.parts)if(p.t==='taster')L.push([p.nm||'Taster',c[p.c||'btn']?'gedrückt':'offen']);else if(p.t==='um')L.push([p.nm,p.rot===270?c[p.c]?'rechts':'links':p.rot===90?c[p.c]?'links':'rechts':!c[p.c]===(p.rot===180)?'unten':'oben']);if(byT('schalter'))L.push(['Schalter',c.sw?'Ein':'Aus']);
- if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','abgestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',c.raus===p.c&&p.c?'herausgedreht':matt(p)?'schwach':lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.wolke?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}for(const p of X.parts)if(p.t==='summer')L.push([p.nm||'Summer',a.some(i=>p.c?X.paths[i].buzz===p.c:X.paths[i].buzz)?'lärmt':'still']);
+ if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','abgestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',p.c&&c.raus.includes(p.c)?'herausgedreht':matt(p)?'schwach':lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.wolke?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}for(const p of X.parts)if(p.t==='summer')L.push([p.nm||'Summer',a.some(i=>p.c?X.paths[i].buzz===p.c:X.paths[i].buzz)?'lärmt':'still']);
  if(X.dinge)L.push(['Dazwischen',c.nah?c.nah==='kabel'?'nichts':X.dinge.find(d=>d.g===c.nah).n.split(' ')[0]:'Luft']);if(X.rac)L.push(['Rotes Kabel',c.ab?'abgerissen':'steckt']);
  d.innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 function free(){clear();set({power:1});showState();save();panel('Frei spielen',X.free);
@@ -352,7 +353,7 @@ function free(){clear();set({power:1});showState();save();panel('Frei spielen',X
  const arm=()=>{const h=[];
   for(const p of X.parts){const k=p.c||'btn';if(p.t==='taster')h.push([p.h,(p.nm||'Taster')+' drücken',()=>{c.flug=0;press(k);if(X.nr===46)c.clip=1;stats()},()=>release(k,X.flug?()=>{c.flug=1;later(()=>{c.flug=0;mW=0},2600)}:0)]);
    if(p.t==='um')h.push([p.h,p.nm+' umlegen',()=>{c[k]=c[k]?0:1;physics()}])}
-  if(X.nr===107)for(const p of X.parts)if(p.t==='lamp')h.push([p.b,p.nm+' drehen',()=>{c.raus=c.raus===p.c?'':p.c;physics()}]);
+  if(X.nr===107)for(const p of X.parts)if(p.t==='lamp')h.push([p.b,p.nm+' drehen',()=>{c.raus=c.raus.includes(p.c)?c.raus.replace(p.c,''):c.raus+p.c;physics()}]);
   if(byT('schalter'))h.push([byT('schalter').b,'Schalter umlegen',()=>{c.sw=c.sw?0:1;physics();if(X.schub)arm()}]);
   if(X.quer)h.push([querBox(),'Magnet schieben',()=>{c.pos=(c.pos+1)%3;physics();arm()}]);
   if(X.schub)h.push([querBox(),'Magnet umdrehen',()=>{c.dreh=c.dreh?0:1;c.pos=0;physics();arm()}]);
