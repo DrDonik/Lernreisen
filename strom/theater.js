@@ -42,7 +42,7 @@ const boen=(e,n,W,ri)=>{for(let i=0;i<n;i++){e.insertAdjacentHTML('beforeend',`<
 /* ---- Zustand ---- */
 let p38=null;const lauf=()=>{const an=fertig(38)&&TH().w[38];$('r38').style.display=an?'':'none';if(an&&!p38)p38=$('p38').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1500,iterations:Infinity});if(!an&&p38){p38.cancel();p38=null}};
 const full=i=>R[i].d.every(d=>fertig(d[0])),auf=i=>full(i)&&TH().on[i],allOn=()=>IDS.every(auf);
-let room=null,busy=false;
+let room=null,busy=false,sperre=0; /* sperre: Zeit, bis zu der ein zweites Antippen nach dem Verlassen der Brücke nichts auslöst */
 const rec=()=>room&&!auf(room)?room:IDS.find(i=>!auf(i));
 const paint=()=>{lauf();const n=rec(),nx=n&&R[n].d.find(d=>!fertig(d[0]));
  for(const i of IDS){R[i].d.forEach(d=>{const c=$('d'+d[0]).classList;c.toggle('on',fertig(d[0]));c.toggle('next',d===nx)});const l=$('l_'+i);l.classList.toggle('da',full(i));l.classList.toggle('on',!!auf(i));$('r_'+i).classList.toggle('on',!!auf(i))}
@@ -63,7 +63,7 @@ const wob=e=>e.animate([0,9,-9,6,-6,0].map(d=>({transform:`rotate(${d}deg)`})),{
 const pull=i=>{if(!full(i)){tone(150,.18,'triangle',.2,90);wob($('l_'+i));const n=R[i].d.filter(d=>!fertig(d[0])).length;return sign(n==1?'Noch 1 Station bis zum Hebel':`Noch ${n} Stationen bis zum Hebel`,R[i].l[0]+37,R[i].l[1]+146)}
  hide();klack();TH().on[i]=TH().on[i]?0:1;paint();if(TH().on[i])EFF[i]();if(allOn()&&room)setTimeout(()=>allOn()&&$('br').style.display!=='block'&&go(null),1700)};
 const inP=(p,x,y)=>{const a=p.split(',').map(q=>q.split(' ').map(Number));let c=false;for(let i=0,j=a.length-1;i<a.length;j=i++)if(a[i][1]>y!=a[j][1]>y&&x<(a[j][0]-a[i][0])*(y-a[i][1])/(a[j][1]-a[i][1])+a[i][0])c=!c;return c};
-const tap=(x,y)=>{if(busy)return;hide();
+const tap=(x,y)=>{if(busy||performance.now()<sperre)return;hide();
  if(Math.abs(x-772)<85&&y>1610&&y<1930){if(allOn())return show();klack();wob($('l_v'));return sign('Zuerst brauchen alle Räume Licht',772,1560)}
  for(const i of IDS){const[a,b]=R[i].l;if(full(i)&&x>a-22&&x<a+96&&y>b-15&&y<b+165)return pull(i)}
  const t=T.find(t=>Math.hypot(x-t[1],y-t[2])<t[3]*.8);
@@ -78,7 +78,7 @@ let man=false,sx=0,sy=0,mv=false;
 const beam=(x,y)=>{const r=vs>1?145:200,t=$('tl').style;t.width=t.height=2*r+'px';t.transform=`translate(${x-r}px,${y-r}px)`;$('tli').style.transform=`translate(${r-x}px,${r-y}px)`};
 const pt=e=>{const r=$('fit').getBoundingClientRect(),k=1491/r.width;return[((e.clientX-r.left)*k-vx)/vs,((e.clientY-r.top)*k-vy)/vs]};
 w.onpointerdown=e=>{man=true;mv=false;[sx,sy]=pt(e);beam(sx,sy);AC();try{w.setPointerCapture(e.pointerId)}catch(_){}};
-w.onpointermove=e=>{const[x,y]=pt(e);if(e.buttons||e.pointerType=='mouse'){man=true;beam(x,y)}if(e.buttons&&Math.hypot(x-sx,y-sy)*vs>30){if(!mv)hide();mv=true}};
+w.onpointermove=e=>{const[x,y]=pt(e);if(e.buttons||e.pointerType=='mouse'){man=true;beam(x,y)}if(e.buttons&&Math.hypot(x-sx,y-sy)*vs*$('fit').offsetWidth/1491>16){if(!mv)hide();mv=true}};
 w.onpointerup=e=>{if(!mv)tap(...pt(e))};
 const t0=performance.now(),auto=t=>{if(man)return;const k=(t-t0)/1000;beam(745+470*Math.sin(k*.8),900+700*Math.sin(k*.47));requestAnimationFrame(auto)};requestAnimationFrame(auto);
 /* ---- Brücke: gemaltes Ding und Stromkreis ---- */
@@ -157,15 +157,16 @@ const szene=p=>{phase=p;$('sz').querySelectorAll('.aus').forEach(e=>e.classList.
 /* Vor dem Bauen: nur das Ding, ohne Teile und ohne Waschbär auf der Bühne */
 const male0=()=>{const p=phase;phase='still';male();phase=p;o.wb('')};
 const rein=async nr=>{if(busy)return;busy=true;hide();S.k=KR.findIndex(k=>k.nr.includes(nr));const[,mx,my]=DING(nr),k=3.1;for(const i of['bk','bn','toE'])$(i).style.display='none';w.style.transform=`translate(${745-mx*k}px,${1000-my*k}px) scale(${k})`;tone(300,.35,'triangle',.08,520);
- await sleep(480);bauen(nr);br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});$('bR').animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});await sleep(400);busy=false};
+ await sleep(480);try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});$('bR').animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});await sleep(400)}finally{busy=false}};
 const ruhe=()=>{laerm(0);clearInterval(windT);windT=0;Z=null;B=0;phase=''};
-const raus=()=>{const nr=B;ruhe();br.animate([{opacity:1},{opacity:0}],{duration:380}).onfinish=()=>{if(!Z)br.style.display='none'};go(RAUM(nr));if(full(room)&&!auf(room))setTimeout(klack,500)};
+/* Beim Ausblenden nimmt die Brücke keine Berührung mehr an, sonst startet ein zweites Antippen einen Bauplan ohne Station */
+const raus=()=>{const nr=B;if(!nr)return;ruhe();sperre=performance.now()+450;br.style.pointerEvents='none';br.animate([{opacity:1},{opacity:0}],{duration:380}).onfinish=()=>{if(!Z)br.style.display='none'};go(RAUM(nr));if(full(room)&&!auf(room))setTimeout(klack,500)};
 $('bB').onclick=()=>{if(!busy)raus()};
 /* Der Bauplan rollt über das ganze Bild: S.st setzt app.js */
 const rolle=async auf=>{const H=innerHeight,a=$('app');noise(1,2400,.16,k=>Math.sin(Math.PI*k)*(.4+.6*Math.random()));$('r1').style.cssText='display:block;top:-8px';$('r2').style.display='block';
  const q={duration:900,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'},K=auf?[0,H]:[H,0],x=a.animate(K.map(h=>({clipPath:`inset(0 0 ${H-h}px 0)`})),q),y=$('r2').animate(K.map(h=>({top:Math.max(0,h-28)+'px'})),q);
  await Promise.race([y.finished,sleep(1300)]);if(!auf)STROM.zu();x.cancel();y.cancel();$('r1').style.display=$('r2').style.display='none'};
-const plan=async()=>{if(busy)return;busy=true;AC();klack();laerm(0);TH().h[B]=1;STROM.vor(B);await rolle(1);busy=false};
+const plan=async()=>{if(busy||!B)return;busy=true;try{AC();klack();laerm(0);TH().h[B]=1;STROM.vor(B);await rolle(1)}finally{busy=false}};
 $('bP').onclick=plan;$('bG').onclick=()=>{if(busy)return;if(phase==='ende')return raus();plan()};
 /* ---- Finale ---- */
 let run=0;const P=['seil','greif','hat','achsel','ohren','renn','bow'];
@@ -202,11 +203,11 @@ const show=async()=>{const me=++run,ok=()=>me===run;const W=async p=>{await p;if
  for(let i=0;i<2;i++){await W(an('p_bow',[{transform:'none'},{transform:'rotate(13deg)'},{transform:'none'}],1100,{fill:'none'}))}
  await W(sleep(900));$('cone').style.opacity=0;an('mond',[{transform:'translateY(590px)'},{transform:'none'}],1500);fin.classList.remove('auf');await W(sleep(2500));$('end').style.display='flex';busy=false}catch(e){if(e!==0)throw e}};
 const leave=()=>{run++;alarm(false);fin.style.display='none';$('finx').style.display='none';busy=false;go(null)};
-$('nm').onclick=show;$('zr').onclick=$('finx').onclick=leave;$('bk').onclick=()=>{if(!busy)go(null)};$('toE').onclick=()=>STROM.eltern();
+$('nm').onclick=show;$('zr').onclick=$('finx').onclick=leave;$('bk').onclick=()=>{if(!busy&&performance.now()>sperre)go(null)};$('toE').onclick=()=>STROM.eltern();
 const fit=()=>{const W=innerWidth,H=innerHeight,k=Math.min(W/1491,H/2000);wx=(W/k-1491)/2;for(const i of['fit','fit2']){const e=$(i).style;e.width=1491*k+'px';e.height=2000*k+'px';e.left=(W-1491*k)/2+'px';e.top=(H-2000*k)/2+'px'}st.style.transform=fin.style.transform=`scale(${k})`;anordnen()};
 addEventListener('resize',()=>{const r=w.style.transition;w.style.transition='none';fit();if(!B)go(room);w.style.transition=r});fit();
-return{da(){run++;fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null)},
+return{da(){if(busy&&B)return;run++;fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null)},
  /* Beim Neuladen mitten in einer Station: Brücke hinter dem Bauplan bereitlegen */
- hinter(nr){room=RAUM(nr);bauen(nr);br.style.display='block';szene('halb');go(room);for(const i of['bk','bn'])$(i).style.display='none'},
- async zurueck(nr,f){busy=true;bauen(nr);br.style.display='block';szene('halb');await rolle(0);busy=false;if(f)szene('schluss')}}})();
+ hinter(nr){room=RAUM(nr);bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');go(room);for(const i of['bk','bn'])$(i).style.display='none'},
+ async zurueck(nr,f){busy=true;try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');await rolle(0)}finally{busy=false}if(f&&B===nr)szene('schluss')}}})();
 STROM.start();
