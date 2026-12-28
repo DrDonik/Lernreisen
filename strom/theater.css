@@ -24,7 +24,8 @@
 #sg button{display:block;width:100%;min-width:380px;margin-top:20px;height:112px;border:0;border-radius:56px;background:#1d56a5;color:#fff;font-weight:700;font-size:46px}
 .rund{position:absolute;left:14px;top:14px;width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #0006;z-index:3}
 .rund svg{width:64px;height:64px;display:block}
-#bn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#fff;color:#241f3a;border-radius:30px;padding:9px 24px;font-size:24px;pointer-events:none;white-space:nowrap}
+/* Raumschild: flach und oben neben dem Pfeil, damit es nicht wie ein Knopf aussieht und nichts verdeckt */
+#bn{position:absolute;left:92px;top:14px;height:64px;line-height:64px;color:#ffe9a8;font-size:28px;text-shadow:0 0 6px #120e22,0 0 12px #120e22,0 2px 2px #120e22;white-space:nowrap}
 #toE{position:absolute;right:10px;bottom:10px;min-height:46px;padding:0 18px;border-radius:23px;background:#241f3ad0;color:#fff;font-size:17px}
 /* ---- Brücke: gemaltes Ding, darunter der Stromkreis ---- */
 #br{position:absolute;inset:0;overflow:hidden;display:none;background:#17122b;z-index:5}

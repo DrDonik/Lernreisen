@@ -49,6 +49,8 @@ const paint=()=>{lauf();const n=rec(),nx=n&&R[n].d.find(d=>!fertig(d[0]));
  $('l_v').classList.toggle('da',allOn());$('l_v').classList.remove('on');const k=n?R[n].k:[850,1790,0],c=$('rc').style;c.left=k[0]+'px';c.top=k[1]+'px';c.transform=k[2]?'scaleX(-1)':'';
  $('bn').textContent=room?R[room].n:'';save()};
 const hide=()=>$('sg').style.display='none';
+/* Das Raumschild ist kein Knopf. Wer es trotzdem antippt, sieht das nächste Ding (oder den Hebel) aufblitzen */
+$('bn').onclick=()=>{if(busy||!room)return;AC();const d=R[room].d.find(d=>!fertig(d[0])),e=$(d?'d'+d[0]:'l_'+room);tone(660,.12,'triangle',.12,880);e.animate([{opacity:0,transform:'scale(1)'},{opacity:1,transform:'scale(1.25)'},{opacity:0,transform:'scale(1)'}].map(k=>d?k:{transform:k.transform}),{duration:600,iterations:3})};
 let vx=0,vy=0,vs=1,wx=0;
 /* Ausschnitt so gross wie möglich, im Querformat darf er über den Rahmen hinausragen */
 const go=i=>{room=i;hide();if(i){const[x,y,W,H]=R[i].z;vs=Math.min((1491+2*wx)/W,2000/H);const a=1491+wx-1491*vs,b=-wx;vx=Math.max(a,Math.min(b,-(x+W/2)*vs+745));if(a>b)vx=(1491-1491*vs)/2;vy=Math.max(2000-2000*vs,Math.min(0,-(y+H/2)*vs+1000))}else vs=1,vx=vy=0;
