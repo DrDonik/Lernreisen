@@ -88,7 +88,7 @@ const platte=({x,y,c,r})=>{let h='',l='';const X=x*100,Y=y*100,w=c*100+66,k=r*10
  return`<rect x="${X+12}" y="${Y+20}" width="${w}" height="${k}" rx="26" fill="#241344"/><rect x="${X+12}" y="${Y+12}" width="${w}" height="${k}" rx="26" fill="#efedf3"/><g class="loch">${h}<g fill="#7a748a" font-size="30" font-weight="700">${l}</g></g>`};
 $('board').innerHTML=`<g id="brett"></g><g id="dinge"></g>
 <path id="boden" d="M-900 960v-62q1445-40 2890 0v62z" fill="#2c1852"/>
-<g id="tuer"></g><g id="siegel"></g><g id="stab"><rect x="-26" y="6" width="52" height="150" rx="6" fill="#1c1238" opacity=".22"/><rect x="-26" width="52" height="75" fill="#d8232a"/><rect x="-26" y="75" width="52" height="75" fill="#4d4b57"/><g font-size="34" font-weight="700" fill="#fff" text-anchor="middle"><text y="46">N</text><text y="126">S</text></g></g><g id="parts"></g><g id="quer">${stab(260,64).replace('#4d4b57','#x').replace('#d8232a','#4d4b57').replace('#x','#d8232a').replace('>S<','>#<').replace('>N<','>S<').replace('>#<','>N<')}</g><g id="blatt"></g><g id="path" fill="none" stroke="#ffc400" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"></g><g id="mag" transform="translate(345 552)"><rect width="24" height="48" fill="#d8232a"/><rect y="48" width="24" height="48" fill="#4d4b57"/><text x="12" y="32" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">N</text><text x="12" y="80" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">S</text></g><g id="dreh" fill="none" stroke="#e8622c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"></g><g id="auto"><ellipse cy="46" rx="92" ry="9" fill="#1c1238" opacity=".2"/><path d="M-90 28V4q0-14 16-16l26-4 22-26q6-6 14-6H16q9 0 15 7l20 23 28 6q13 3 13 16v24z" fill="#2f7fd0"/><path d="M-32-16l16-20H-2v20zM8-16v-20h7l17 20z" fill="#d7f0ff"/><path d="M80 2h11v10H80z" fill="#ffe95c"/><g class="rad"><circle r="19" fill="#2a2140"/><path d="M-10 0h20M0-10v20" stroke="#fff" stroke-width="4"/></g><g class="rad"><circle r="19" fill="#2a2140"/><path d="M-10 0h20M0-10v20" stroke="#fff" stroke-width="4"/></g></g><g id="over"></g><g id="flow"></g>
+<g id="tuer"></g><g id="siegel"></g><g id="stab"><rect x="-26" y="6" width="52" height="150" rx="6" fill="#1c1238" opacity=".22"/><rect x="-26" width="52" height="75" fill="#d8232a"/><rect x="-26" y="75" width="52" height="75" fill="#4d4b57"/><g font-size="34" font-weight="700" fill="#fff" text-anchor="middle"><text y="46">N</text><text y="126">S</text></g></g><g id="parts"></g><g id="quer">${stab(260,64).replace('#4d4b57','#x').replace('#d8232a','#4d4b57').replace('#x','#d8232a').replace('>S<','>#<').replace('>N<','>S<').replace('>#<','>N<')}</g><g id="blatt"></g><g id="path" fill="none" stroke="#ffc400" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"></g><g id="mag" transform="translate(345 552)"><rect width="24" height="48" fill="#d8232a"/><rect y="48" width="24" height="48" fill="#4d4b57"/><text x="12" y="32" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">N</text><text x="12" y="80" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">S</text></g><g id="dreh" fill="none" stroke="#e8622c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"></g><g id="wolke"><path d="M-2200-52H2200" stroke="#7b5230" stroke-width="8"/><path d="M-26-52V-20M26-52V-20" stroke="#2a2140" stroke-width="6"/><path d="M-62 34a28 28 0 0 1-2-56 38 38 0 0 1 68-20 32 32 0 0 1 54 22 28 28 0 0 1 2 54z" fill="#eef4fb" stroke="#8fa3bd" stroke-width="5" stroke-linejoin="round"/></g><g id="over"></g><g id="flow"></g>
 <g id="waves" fill="none" stroke="#e8622c" stroke-width="9" stroke-linecap="round" pointer-events="none"><path d="M752 374q16 26 0 52M648 374q-16 26 0 52"/><path d="M776 358q28 42 0 84M624 358q-28 42 0 84"/></g><g id="ws1" fill="none" stroke="#e8622c" stroke-width="9" stroke-linecap="round" pointer-events="none"><path d="M752 374q16 26 0 52M648 374q-16 26 0 52"/><path d="M776 358q28 42 0 84M624 358q-28 42 0 84"/></g><g id="ws2" fill="none" stroke="#e8622c" stroke-width="9" stroke-linecap="round" pointer-events="none"><path d="M752 374q16 26 0 52M648 374q-16 26 0 52"/><path d="M776 358q28 42 0 84M624 358q-28 42 0 84"/></g>
 <g id="rac"><ellipse cx="0" cy="98" rx="105" ry="12" fill="#170a30"/><path d="M62 78q62-20 52-86-2-28-22-22-14 6-6 28 6 40-40 52z" fill="#7b7689"/><path d="M116 8l-26 8M112 36l-28 0M94 62l-22-14" stroke="#2f2b3a" stroke-width="13"/>
 <path d="M-62 98q-6-88 62-88t62 88z" fill="#8d889b"/><path d="M-32 98q-4-58 32-58t32 58z" fill="#d9d5e0"/>
@@ -100,8 +100,8 @@ $('board').innerHTML=`<g id="brett"></g><g id="dinge"></g>
 <g id="finger" pointer-events="none"></g><g id="hits"></g><g id="marks"></g>`;
 
 /* ---------- Spielstand ---------- */
-/* st = Nummer des Versuchs (0 = Übersicht), k = gewählter Stromkreis */
-const S={v:7,st:0,k:0,tab:0,slow:0,p:{}};
+/* st = Nummer des Versuchs (0 = Theater), k = Raum. th = Theater: w = Schlussmoment gespielt, h = schon einmal gebaut, on = Hebel im Raum umgelegt */
+const S={v:7,st:0,k:0,tab:0,slow:0,p:{},th:{w:{},h:{},on:{}}};
 try{const o=JSON.parse(localStorage.getItem('stromreise')||'null'),alt=JSON.parse(localStorage.getItem('stromreise59')||'null');
  if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;
   /* 104 und 105 sind seit v7 enger gebaut, 105 mit mehr Teilen. Angefangenes beginnt neu, Fertiges bleibt fertig */
@@ -148,7 +148,7 @@ const QUER=[[880,150],[500,175],[500,316]];let qA=0;
 const SCHUB=[[676,428],[662,478],[748,372]];
 const querAt=()=>X.schub?[...(c.power?SCHUB[c.pos]:[880,150]),c.dreh?180:0]:[...QUER[c.pos],0];
 let strich=0,nA=0,nV=0;
-/* Motor: Tempo mW und Winkel mA, Flughöhe mF, Ort des Autos aX. c.roll = er dreht noch */
+/* Motor: Tempo mW und Winkel mA, Flughöhe mF, Ort der Wolke aX. c.roll = er dreht noch */
 let mW=0,mA=0,mF=0,aX=545;
 const drive=()=>active().reduce((v,i)=>X.paths[i].motor||v,0);
 /* Dinge zwischen den Kabeln: Platz auf dem Tisch und beim Prüfen. dA, kA = jetzige Lage der Dinge und Kabel */
@@ -163,7 +163,7 @@ function motor(dt,set,q){const m=byT('motor');if(!m)return;const z=drive()*.5,br
  set(q('.achse'),{transform:`rotate(${mA} 700 400)`});
  set(q('.prop'),{transform:`translate(0 ${-mF*mF*420}) scale(${1+mF*.8}) rotate(${mA})`,opacity:1-mF**4});
  const[dx,dy]=turn(m.rot,0,100),r=byT('prop')?152:66;$('dreh').innerHTML=mW&&!mF?`<path transform="translate(${m.x+dx} ${m.y+dy}) scale(${mW<0?-1:1} 1)" d="M${-r*.64} ${-r*.77}A${r} ${r} 0 0 1 ${r*.64} ${-r*.77}m-24 0h24v-24"/>`:'';$('dreh').setAttribute('opacity',Math.min(1,Math.abs(mW)*5));
- if(X.auto){aX+=still.matches?0:mW*dt*.35;if(aX>1180)aX=-90;if(aX<-90)aX=1180;set($('auto'),{transform:`translate(${aX} 668)`});document.querySelectorAll('.rad').forEach((e,i)=>set(e,{transform:`translate(${i?50:-50} 28) rotate(${mA})`}))}}
+ if(X.wolke){aX+=still.matches?0:mW*dt*.35;if(aX>1180)aX=-90;if(aX<-90)aX=1180;set($('wolke'),{transform:`translate(${aX} 672)`})}}
 function physics(){/* Eigenes Relais: Zumachen braucht beide Magnete oder ganz nah, Festhalten schafft die Spule allein */
  if(X.quer)c.zu=c.pos===2||c.sw&&(c.pos===1||c.zu)?1:0;
  if(X.schub&&c.power&&c.sw)c.pos=c.dreh?2:1;
@@ -180,7 +180,7 @@ function pos(p,s){for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=Math.hypot
 const A={sy:610,lever:0,sl:0,btn:0,btn2:0,u1:0,u2:0,u3:0,reed:0,gx:470,gy:872,rx:1300,cx:690,cy:350,cr:22,tu:0,ab:0};let tL='';
 const gemAt=()=>c.gem?X.gem||[470,872]:c.rac?[838,868]:[470,872];
 function frame(t){const dt=Math.min(50,t-last);last=t;if(!still.matches)T+=dt*(S.slow?.045:.12)*(S.st&&!zpath&&X.paths.find(p=>p.v&&p.on(c))?.v||1);
- if(!$('zoom').hasAttribute('hidden'))zoomFlow();else if(!S.st)loop(t);else{
+ if(!$('zoom').hasAttribute('hidden'))zoomFlow();else if(S.st){
  const[gx,gy]=gemAt(),g={lever:c.relay,sl:c.sw,btn:c.btn,btn2:c.btn2,u1:c.u1,u2:c.u2,u3:c.u3,reed:magZu()?1:0,gx,gy,rx:c.rac?X.rac?X.rac[0]:965:1300,cx:c.clip?622:690,cy:c.clip?300:350,cr:c.clip?0:22,tu:c.offen,ab:c.ab};
  for(const k in g)A[k]=still.matches||Math.abs(g[k]-A[k])<.004?g[k]:A[k]+(g[k]-A[k])*Math.min(1,dt/(k[0]==='g'||k[0]==='c'||k==='rx'||k==='tu'||k==='ab'?150:70));
  const q=s=>document.querySelector('#parts '+s),set=(e,o)=>{if(e)for(const k in o)e.setAttribute(k,o[k])};
@@ -297,7 +297,7 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
  back()}
 /* ---------- 3 Rätsel ---------- */
 function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
- if(i>=n){set(X.steps.at(-1).s);showState();m.done[2]=1;save();nav();panel('Geschafft!',X.end,{n,i});btn('Zur Karte',home,'big');btn('Frei spielen',()=>go(3),'lite');btn('Rätsel nochmals',()=>{m.quiz=0;riddle()},'lite');return}
+ if(i>=n){set(X.steps.at(-1).s);showState();m.done[2]=1;save();nav();panel('Geschafft!',X.end,{n,i});btn('Zurück ins Theater',home,'big');btn('Frei spielen',()=>go(3),'lite');btn('Rätsel nochmals',()=>{m.quiz=0;riddle()},'lite');return}
  const q=L[i];set(q.s);showState();panel(q.h,q.t,{n,i});save();
  const good=()=>{clear();leer();$('txt').textContent=q.ok;$('fb').textContent='';btn('Weiter',()=>{m.quiz=i+1;riddle()})};
  const bad=k=>{$('fb').textContent=q.no[k];$('fb').className='no'};
@@ -311,7 +311,7 @@ function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
 /* ---------- 4 Frei spielen ---------- */
 function stats(){const d=$('live');if(!d)return;const a=active(),has=k=>a.some(i=>X.paths[i][k]),L=[];
  if(X.tuer)L.push(['Türe',c.offen?'offen':'zu']);if(byT('reed'))L.push(['Magnetschalter',magZu()?'zu':'offen']);for(const p of X.parts)if(p.t==='taster')L.push([p.nm||'Taster',c[p.c||'btn']?'gedrückt':'offen']);else if(p.t==='um')L.push([p.nm,p.rot===270?c[p.c]?'rechts':'links':p.rot===90?c[p.c]?'links':'rechts':!c[p.c]===(p.rot===180)?'unten':'oben']);if(byT('schalter'))L.push(['Schalter',c.sw?'Ein':'Aus']);
- if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','abgestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',c.raus===p.c&&p.c?'herausgedreht':matt(p)?'schwach':lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.auto?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}for(const p of X.parts)if(p.t==='summer')L.push([p.nm||'Summer',a.some(i=>p.c?X.paths[i].buzz===p.c:X.paths[i].buzz)?'lärmt':'still']);
+ if(byT('kern'))L.push(['Spule',has('coil')?'Magnet':'kein Magnet']);if(X.nr===46)L.push(['Klammer',c.clip?'klebt':'liegt da']);if(X.quer)L.push(['Dein Magnet',['weit weg','in der Nähe','ganz nah'][c.pos]]);if(X.schub)L.push(['Dein Magnet',['liegt bereit','klebt am Eisen','abgestossen'][c.pos]]);if(byT('relais'))L.push(['Relais',c.relay?'wach':'schläft']);for(const p of X.parts)if(p.t==='lamp')L.push([p.nm||'Lämpchen',c.raus===p.c&&p.c?'herausgedreht':matt(p)?'schwach':lit(p)?'leuchtet':'dunkel']);if(byT('motor')){const v=drive();L.push(['Motor',!v?'ohne Strom':Math.abs(v)<1?'langsam':X.wolke?v>0?'vorwärts':'rückwärts':byT('prop')?'schnell':'läuft'])}for(const p of X.parts)if(p.t==='summer')L.push([p.nm||'Summer',a.some(i=>p.c?X.paths[i].buzz===p.c:X.paths[i].buzz)?'lärmt':'still']);
  if(X.dinge)L.push(['Dazwischen',c.nah?c.nah==='kabel'?'nichts':X.dinge.find(d=>d.g===c.nah).n.split(' ')[0]:'Luft']);if(X.rac)L.push(['Rotes Kabel',c.ab?'abgerissen':'steckt']);
  d.innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 function free(){clear();set({power:1});showState();save();panel('Frei spielen',X.free);
@@ -338,63 +338,7 @@ function table(){const tip=t=>{$('fb').textContent=t;$('fb').className=''},arm=(
  if(X.nr===42){btn('Andere Dinge',()=>{c.mehr=c.mehr?0:1;c.nah='';tip('');arm()});btn('Papier dazwischen',b=>{c.papier=c.papier?0:1;b.textContent=c.papier?'Papier weg':'Papier dazwischen';paint()},'lite')}
  else{btn('Magnet umdrehen',()=>{c.dreh=c.dreh?0:1});btn('Klammer streichen',()=>{if(strich)return;c.mag=c.cl=0;arm();stroke(()=>{c.cm=1;tip('Jetzt ist die Klammer ein schwacher Magnet.')})})}
  arm()}
-/* ---------- Karte ---------- */
-/* b = Batterie (Mitte), pl/mi = Pole, z = Drehpunkt des Hebels, k = Plätze der Kreise, in = Weg vom Kreis zur ersten Station, out = Rückweg zum Minuspol, n = Plätze je Anzahl, e = Ecken vor einer Station */
-const MAPS=[{v:[1040,775],b:[180,730],pl:[70,730],mi:[264,730],z:[70,335],k:[[175,100],[300,175],[300,325],[300,475],[175,588]],in:x=>[[390,x[1]],[390,130]],out:[[480,730]],
-  n:{8:[[430,130],[600,130],[770,130],[940,130],[940,450],[770,450],[600,450],[430,450]],4:[[600,130],[920,130],[920,450],[600,450]],5:[[480,130],[700,130],[920,130],[820,450],[590,450]],6:[[480,130],[700,130],[920,130],[920,450],[700,450],[480,450]]},e:{5:{3:[920,450]}}},
- {v:[660,1030],b:[180,50],pl:[290,50],mi:[96,50],z:[330,70],k:[[74,195],[202,262],[330,262],[458,262],[586,195]],in:x=>[[x[0],378],[70,378],[70,480]],out:[[480,1000],[25,1000],[25,50]],
-  n:{8:[[140,480],[330,480],[520,480],[520,668],[330,668],[140,668],[140,856],[330,856]],4:[[200,480],[480,480],[480,780],[200,780]],5:[[200,480],[480,480],[480,668],[200,668],[340,856]],6:[[200,480],[480,480],[480,668],[200,668],[200,856],[480,856]]},e:{5:{4:[200,856]}}}];
-let mp=null,ring0=[],mL=0,zOld=null;
-const ICO={stoss:'<rect x="-36" y="-9" width="26" height="18" fill="#4d4b57"/><rect x="10" y="-9" width="26" height="18" fill="#4d4b57"/><path d="M-10-9h5v18h-5zM5-9h5v18H5z" fill="#d8232a"/><path d="M-6-24h-20m7-6l-7 6 7 6M6-24h20m-7-6l7 6-7 6" stroke="#e8622c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 24h20m-7-6l7 6-7 6M28 24H8m7-6l-7 6 7 6" stroke="#2f7fd0" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
- halt:'<rect x="-30" y="-27" width="60" height="19" rx="9" fill="#d8232a"/><path d="M-19-17h38" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="-30" y="9" width="60" height="10" rx="3" fill="#8d90a0"/><rect x="-16" y="-1" width="32" height="30" rx="5" fill="#1d63bd"/><path d="M-8-1v30M0-1v30M8-1v30" stroke="#fff" stroke-width="4"/>',
- eigen:'<path d="M-34 6V-12h20M14-12H34V6" fill="none" stroke="#ffc400" stroke-width="6"/><rect x="-18" y="-22" width="36" height="17" rx="8" fill="#d8232a"/><path d="M-30 26H-14M14 26H30" stroke="#c58bff" stroke-width="6"/><rect x="-16" y="6" width="32" height="26" rx="5" fill="#1d63bd"/><path d="M-8 6v26M0 6v26M8 6v26" stroke="#fff" stroke-width="4"/>',
- prop:'<circle r="29" fill="none" stroke="#e8322c" stroke-width="6"/><path d="M0 0L-7-27H7zM0 0L27 8 20 20zM0 0L-27 8-20 20z" fill="#e8322c"/><circle r="8" fill="#a8161c"/>',
- tempo:'<path d="M-29 14a29 29 0 0 1 58 0" fill="none" stroke="#655c7a" stroke-width="8"/><path d="M12-14a29 29 0 0 1 17 28" fill="none" stroke="#e8622c" stroke-width="8"/><path d="M0 14L15-5" stroke="#2a2140" stroke-width="6" stroke-linecap="round"/><circle cy="14" r="6" fill="#2a2140"/>',
- auto:'<path d="M-28 6V-3l12-3 8-12H9l9 12 11 3v9z" fill="#2f7fd0"/><circle cx="-15" cy="8" r="8" fill="#2a2140"/><circle cx="16" cy="8" r="8" fill="#2a2140"/><path d="M-6 26h-20m7-6l-7 6 7 6M6 26h20m-7-6l7 6-7 6" stroke="#e8622c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
- bremse:'<path d="M-13-31H13L31-13V13L13 31H-13L-31 13V-13z" fill="#d8232a"/><path d="M-9 12V-9M-1 10V-14M7 11V-11M14 13V-4M-9 6q-8-8-9 0 5 14 15 14 17 0 17-12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
- flug:'<ellipse cy="-8" rx="31" ry="10" fill="none" stroke="#e8322c" stroke-width="6"/><path d="M-26-8h52" stroke="#e8322c" stroke-width="7"/><path d="M0 30V12m-9 8l9-9 9 9M-20 30V18M20 30V18" stroke="#2f7fd0" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
- und:'<path d="M-40 0h80" stroke="#1d63bd" stroke-width="7"/><rect x="-34" y="-11" width="30" height="22" rx="9" fill="#1f9d3c"/><rect x="4" y="-11" width="30" height="22" rx="9" fill="#1f9d3c"/><path d="M-27-16h16M11-16h16" stroke="#0d5c20" stroke-width="7" stroke-linecap="round"/>',
- oder:'<path d="M-40 0h12v-16h56v16h12M-28 0v18h56V0" fill="none" stroke="#1d63bd" stroke-width="6"/><rect x="-17" y="-26" width="34" height="19" rx="8" fill="#1f9d3c"/><rect x="-17" y="9" width="34" height="19" rx="8" fill="#1f9d3c"/>',
- um:'<path d="M-32 0L14-30q10-4 10 8v44q0 12-10 8z" fill="#1f9d3c"/><path d="M-22 0h10L10-14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="16" r="4" fill="#fff"/>',
- treppe:'<path d="M-32 26V14h16V2h16v-12h16v-12h16v48z" fill="#8d889b"/><circle cx="-14" cy="-18" r="11" fill="#ffe95c" stroke="#d8232a" stroke-width="4"/>',
- ampel:'<rect x="-15" y="-34" width="30" height="68" rx="9" fill="#2a2140"/><circle cy="-21" r="8" fill="#ff4a3d"/><circle r="8" fill="#ffd92e"/><circle cy="21" r="8" fill="#3ddc5a"/>',
- kompass:'<circle r="29" fill="#2b2a35" stroke="#b9bcc6" stroke-width="5"/><g transform="rotate(35)"><path d="M-7 0L0-21 7 0z" fill="#e8322c"/><path d="M-7 0L0 21 7 0z" fill="#fff"/></g>',
- reed:'<rect x="-34" y="-20" width="68" height="25" rx="12" fill="#d8232a"/><path d="M-24-8h20l12-5M24-8H8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-9 12H9v11H-9z" fill="#d8232a"/><path d="M-9 23H9v9H-9z" fill="#4d4b57"/>',
- magnet:'<path d="M-18-24V2a18 18 0 0 0 36 0v-26" fill="none" stroke="#d8232a" stroke-width="14"/><path d="M-18-28v13M18-28v13" stroke="#b9bcc6" stroke-width="14"/>',
- lamp:'<circle r="19" fill="#ffe95c" stroke="#d8232a" stroke-width="6"/><path d="M-12-12L12 12M12-12L-12 12" stroke="#d8232a" stroke-width="6"/>',
- coil:'<rect x="-28" y="-6" width="56" height="12" rx="3" fill="#8d90a0"/><rect x="-17" y="-17" width="34" height="34" rx="5" fill="#1d63bd"/><path d="M-10-17v34M0-17v34M10-17v34" stroke="#fff" stroke-width="4"/>',
- relais:'<rect x="-27" y="-23" width="54" height="46" rx="8" fill="#d8232a"/><path d="M-15-14v28M4 0L18-13M-3 0h7M18 10v8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>',
- gem:'<path d="M-15-17h30l12 14-27 27-27-27z" fill="#4cc4ee"/><path d="M-15-17l15 14 15-14 12 14H-27z" fill="#9be4fb"/>',
- mem:'<path d="M-13 12V-2a13 13 0 0 1 26 0v14" fill="none" stroke="#655c7a" stroke-width="7"/><rect x="-22" y="-2" width="44" height="29" rx="6" fill="#1f9d3c"/><circle cy="11" r="5" fill="#fff"/>',
- kabel:'<path d="M-22-18C20-34 26 6-4 2S-16 34 22 18" fill="none" stroke="#d8232a" stroke-width="7" stroke-linecap="round"/><circle cx="-24" cy="-17" r="9" fill="#d8232a"/><circle cx="-24" cy="-17" r="4" fill="#fff"/><circle cx="25" cy="17" r="9" fill="#d8232a"/><circle cx="25" cy="17" r="4" fill="#fff"/>',
- leitet:'<path d="M-34 14H-20M20 14H34" stroke="#d8232a" stroke-width="7" stroke-linecap="round"/><path d="M-16 14H6" stroke="#8d90a0" stroke-width="7" stroke-linecap="round"/><ellipse cx="10" cy="14" rx="11" ry="8" fill="#8d90a0"/><circle cy="-14" r="13" fill="#ffe95c" stroke="#d8232a" stroke-width="4"/><path d="M-7-21L7-7M7-21L-7-7" stroke="#d8232a" stroke-width="4"/>',
- stolper:'<path d="M-34 22C-20 2-12 24 0 12" fill="none" stroke="#d8232a" stroke-width="6" stroke-linecap="round"/><path d="M14 24h20" stroke="#d8232a" stroke-width="6" stroke-linecap="round"/><path d="M-8-30v26q0 10 10 10h18q8 0 4-8-4-6-14-8v-20z" fill="#7b7689"/>',
- kette:'<path d="M-36-16Q0 18 36-16" fill="none" stroke="#1c5fb8" stroke-width="5" stroke-linecap="round"/><circle cx="-23" cy="2" r="9" fill="#ffe95c" stroke="#d8232a" stroke-width="3.5"/><circle cx="0" cy="11" r="9" fill="#ffe95c" stroke="#d8232a" stroke-width="3.5"/><circle cx="23" cy="2" r="9" fill="#ffe95c" stroke="#d8232a" stroke-width="3.5"/>',
- vier:'<circle cx="-15" cy="-15" r="11" fill="#fff" stroke="#d8232a" stroke-width="4"/><circle cx="15" cy="-15" r="11" fill="#ffe95c" stroke="#d8232a" stroke-width="4"/><circle cx="-15" cy="15" r="11" fill="#fff" stroke="#d8232a" stroke-width="4"/><circle cx="15" cy="15" r="11" fill="#fff" stroke="#d8232a" stroke-width="4"/>',
- ruf:'<g transform="translate(-17 9) scale(.6)"><path d="M-20 14v-12a20 20 0 0 1 40 0v12l6 8h-52z" fill="#ffc400" stroke="#c98a2c" stroke-width="6" stroke-linejoin="round"/><circle cy="28" r="6" fill="#c98a2c"/></g><g transform="translate(17 9) scale(.6)"><path d="M-20 14v-12a20 20 0 0 1 40 0v12l6 8h-52z" fill="#ffc400" stroke="#c98a2c" stroke-width="6" stroke-linejoin="round"/><circle cy="28" r="6" fill="#c98a2c"/></g><path d="M-16-19H16M9-26l7 7-7 7M-9-26l-7 7 7 7" fill="none" stroke="#e8622c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
- klingel:'<path d="M-20 14v-12a20 20 0 0 1 40 0v12l6 8h-52z" fill="#ffc400" stroke="#c98a2c" stroke-width="4" stroke-linejoin="round"/><circle cy="27" r="6" fill="#c98a2c"/><circle cy="-22" r="5" fill="#c98a2c"/>',
- telegraf:'<path d="M-24-30v60M24-30v60M-34-20h20M14-20h20" stroke="#9c6630" stroke-width="6" stroke-linecap="round"/><path d="M-24-14Q0 6 24-14" fill="none" stroke="#d8232a" stroke-width="4"/><circle cx="-9" cy="18" r="4" fill="#e8622c"/><path d="M1 18h12" stroke="#e8622c" stroke-width="8" stroke-linecap="round"/>',
- tresor:'<rect x="-31" y="-30" width="62" height="56" rx="8" fill="#655c7a"/><rect x="-23" y="-22" width="46" height="40" rx="4" fill="#b9bcc6"/><path d="M-22 26v7M22 26v7" stroke="#655c7a" stroke-width="10"/><circle cy="-2" r="12" fill="#fff" stroke="#2a2140" stroke-width="5"/><path d="M0-2V-19M0-2L15 7M0-2L-15 7" stroke="#2a2140" stroke-width="5" stroke-linecap="round"/>',
- tuer:'<path d="M-24 32V-32H24V32" fill="#b9824c" stroke="#7b5230" stroke-width="6"/><circle cx="-13" cy="-2" r="4" fill="#f0c65a"/><path d="M-19 10h12v9h-12z" fill="#d8232a"/><path d="M-19 19h12v9h-12z" fill="#4d4b57"/>',
- alarm:'<path d="M-18 14v-13a18 18 0 0 1 36 0v13z" fill="#e8622c"/><rect x="-26" y="13" width="52" height="11" rx="4" fill="#2a2140"/><path d="M0-31v7M-24-24l5 6M24-24l-5 6" stroke="#e8622c" stroke-width="5" stroke-linecap="round"/>'};
-const stOf=nr=>ST.find(s=>s.nr===nr),kDone=k=>!k.bald&&k.nr.every(n=>finished(stOf(n)));
-function map(){const box=$('map').getBoundingClientRect();mp=MAPS[box.width>box.height?0:1];const M=mp,[bx,by]=M.b,K=KR[S.k],L=K.nr.map(stOf),N=L.length+(K.bald||0),n=M.n[N],E=M.e[N]||{};$('map').setAttribute('viewBox','0 0 '+M.v.join(' '));
- const seg=[];let from=[M.pl,M.z,M.k[S.k],...M.in(M.k[S.k])];n.forEach((q,i)=>{seg.push([...from,...(E[i]?[E[i]]:[]),q]);from=[q]});seg.push([...from,[n[N-1][0],M.out[0][1]],...M.out.slice(1),M.mi]);
- const all=kDone(K),nx=L.findIndex(s=>!finished(s)),rest=KR.some(k=>!kDone(k)&&k!==K&&k.nr.some(q=>!finished(stOf(q)))),move=nx<0&&rest;ring0=[...seg.flat(),M.pl];mL=len(ring0);
- const ang=i=>Math.atan2(M.k[i][1]-M.z[1],M.k[i][0]-M.z[0])*57.2958,za=ang(S.k),zf=zOld??za,zl=Math.hypot(M.k[S.k][0]-M.z[0],M.k[S.k][1]-M.z[1])-88;zOld=za;
- $('map').innerHTML=seg.map((s,i)=>{const ok=i<L.length?finished(L[i]):all;return`<polyline points="${s}" fill="none" stroke="${ok?'#3d86e6':'#7a5fb5'}" stroke-width="${ok?26:12}" stroke-linejoin="round" stroke-linecap="round" ${ok?'':'stroke-dasharray="1 24"'}/>`+(ok?`<polyline points="${s}" fill="none" stroke="${all?'#ffc400':'#fff'}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`:'')}).join('')
- +`<g id="mflow">${all?Array.from({length:Math.round(mL/70)},()=>'<path d="M-11-14L14 0-11 14-5 0z" fill="#ffe14a" stroke="#4a2a00" stroke-width="3" stroke-linejoin="round"/>').join(''):''}</g>
- <g transform="translate(${bx} ${by}) rotate(${M.pl[0]<bx?-90:90}) scale(1 1.15)"><rect x="-34" y="-70" width="68" height="140" rx="12" fill="#2b2a35"/><rect x="-34" y="-70" width="68" height="46" rx="12" fill="#e2a13a"/><rect x="-12" y="-82" width="24" height="14" rx="4" fill="#b9b5c6"/><path d="M-11-47h22M0-58v22M0 34v22" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`
- +KR.map((k,i)=>{const[x,y]=M.k[i],me=i===S.k,ok=kDone(k);return`<g role="button" tabindex="0" data-k="${i}" aria-label="Stromkreis ${k.name}${me?', gewählt':''}${ok?', geschafft':''}" transform="translate(${x} ${y})">${move&&!me&&!ok&&k.nr.some(q=>!finished(stOf(q)))?'<circle class="glow" r="67" fill="none" stroke="#ffc400" stroke-width="8"/>':''}<rect x="-54" y="-49" width="108" height="108" rx="26" fill="#241344"/><rect x="-54" y="-54" width="108" height="108" rx="26" fill="${ok?'#ffe95c':me?'#fbf8f2':'#b7a6d8'}"/><g transform="scale(1.25)">${ICO[k.ic]}</g><text y="${i||M.v[0]<M.v[1]?88:-68}" text-anchor="middle">${k.name}</text></g>`}).join('')
- +`<g id="hebel" style="transform-origin:${M.z[0]}px ${M.z[1]}px;transform:rotate(${zf}deg)" pointer-events="none"><line x1="${M.z[0]}" y1="${M.z[1]}" x2="${M.z[0]+zl}" y2="${M.z[1]}" stroke="#241344" stroke-width="34" stroke-linecap="round"/><line x1="${M.z[0]}" y1="${M.z[1]}" x2="${M.z[0]+zl}" y2="${M.z[1]}" stroke="#e8622c" stroke-width="24" stroke-linecap="round"/></g><circle cx="${M.z[0]}" cy="${M.z[1]}" r="21" fill="#fff" stroke="#241344" stroke-width="6" pointer-events="none"/>`
- +n.map(([x,y],i)=>{const s=L[i];if(!s)return`<g transform="translate(${x} ${y})" opacity=".55"><circle r="50" fill="#4b3080" stroke="#7a5fb5" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/><text y="9" text-anchor="middle">bald</text></g>`;
-  const ok=finished(s),w=s.name.split(' '),two=s.name.length>15?[w.slice(0,-1).join(' '),w.at(-1)]:[s.name];return`<g role="button" tabindex="0" data-nr="${s.nr}" aria-label="Station ${i+1}: ${s.name}${ok?', geschafft':''}" transform="translate(${x} ${y})">${i===nx?'<circle class="glow" r="69" fill="none" stroke="#ffc400" stroke-width="8"/>':''}<circle cy="6" r="56" fill="#241344"/><circle r="56" fill="#fbf8f2"/><g transform="scale(1.25)">${ICO[s.ic]}</g>
-  <circle cx="-42" cy="-42" r="21" fill="${ok?'#2f9a45':'#e8622c'}"/>${ok?'<path d="M-52-42l7 8 13-15" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>':`<text x="-42" y="-33" text-anchor="middle" style="stroke:none">${i+1}</text>`}${two.map((q,k)=>`<text y="${90+k*26}" text-anchor="middle">${q}</text>`).join('')}</g>`}).join('');
- if(zf!==za){$('hebel').getBoundingClientRect();$('hebel').style.transform=`rotate(${za}deg)`}
- $('hint').textContent=(all?'Der Kreis ist zu. Der Strom fliesst!':K.bald?'Hier kommen noch Stationen dazu.':`Schliesse den Kreis «${K.name}»! Dann fliesst der Strom.${K.dazu?' '+K.dazu:''}`)+(move?' Lege jetzt den Hebel um.':'');
- const act=(q,f)=>document.querySelectorAll('#map ['+q+']').forEach(g=>{g.onclick=()=>f(g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f(g)}}});
- act('data-nr',g=>open(+g.dataset.nr));act('data-k',g=>{S.k=+g.dataset.k;save();map()})}
-function loop(){const f=$('mflow');if(!f)return;const n=f.children.length;for(let i=0;i<n;i++){const[x,y,r]=pos(ring0,(i*mL/n+T)%mL);f.children[i].setAttribute('transform',`translate(${x} ${y}) rotate(${r})`)}}
+const stOf=nr=>ST.find(s=>s.nr===nr);
 /* ---------- Lupe und Blick ins Relais ---------- */
 let zpath=null,zon=0;
 const arrow='<path d="M-11-14L14 0-11 14-5 0z" fill="#ffe14a" stroke="#4a2a00" stroke-width="3" stroke-linejoin="round"/>';
@@ -461,7 +405,7 @@ function detail(p){if(BLICK[p.t]){look(0,()=>pick(),p.t);return}
 const BLICK={relais:{L:LOOK,s:inside,p:INL,q:INP,lid:()=>big('relais',500,400,2.25),ring:{coil:[250,250,180,330],arm:[110,150,730,130],spring:[520,36,120,210]},hit:[412,464,216,122]},
  motor:{L:LOOKM,s:innen,p:INM,hide:[420,580,270],lid:()=>big('motor',700,400,2.2),ring:{mag:[265,34,470,472],rotor:[430,110,140,320]},hit:[592,562,216,122]}};
 function look(i,done,kind='relais'){halt();tool('tL');const V=BLICK[kind],LK=V.L,n=LK.length,s=LK[i];
- const lid=`<g class="zlid"><rect x="8" y="8" width="984" height="684" rx="34" fill="#4d2f86"/>${V.lid()}</g>`;
+ const lid=`<g class="zlid"><rect x="8" y="8" width="984" height="684" rx="34" fill="#a9773f"/>${V.lid()}</g>`;
  const z={s:V.s(),p:V.p,q:V.q,hide:V.hide};
  if(s.sym){z.s=`<g transform="translate(20 130) scale(.55)">${inside()}</g><g transform="translate(${775-500*1.25} ${330-400*1.25}) scale(1.25)">${D.relais()}</g>`;for(const k of['p','q'])z[k]=z[k].map(([x,y])=>[20+x*.55,130+y*.55])}
  zoom(z,s.open?'':lid);if(V.q)$('zoom').dataset.inv=1;zset(s.on||0);
@@ -480,25 +424,26 @@ function again(){halt();tool('tR');const m=me(),n=[X.tab||'Bauen','Testen','Rät
  btn('Nein, weiter wie bisher',()=>resume(),'lite')}
 /* ---------- Navigation ---------- */
 const views=[build,test,riddle,free],navEl=document.querySelector('nav');
-const show=v=>{for(const i of['home','play','eltern'])$(i).hidden=i!==v;navEl.hidden=v!=='play'};
+const show=v=>{$('app').hidden=!v;for(const i of['play','eltern'])$(i).hidden=i!==v;navEl.hidden=v!=='play'};
 const tool=id=>{for(const i of['tL','tR'])$(i).setAttribute('aria-current',i===id);if(id)[0,1,2,3].forEach(i=>$('t'+i).setAttribute('aria-current',false))};
 function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i);b.setAttribute('aria-current',S.tab===i);b.classList.toggle('done',!!d[i])})}
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
 const resume=()=>go(S.tab);
 function open(nr,tab){vorOk=0;S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':X.tuer?'0 0 1420 780':X.platten?.length>1?'0 0 1090 1170':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
- for(const i of['gem','rac'])$(i).style.display=X.gem||(X.rac||X.tuer||X.nr===108)&&i==='rac'?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x+turn(u.rot,0,100)[0]-700} ${u.y+turn(u.rot,0,100)[1]-400}) rotate(${u.rot||0} 700 400)`)}$('stab').style.display=X.stab?'':'none';$('tuer').style.display=X.tuer?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;{$('brett').innerHTML=(X.platten||[{x:0,y:0,c:10,r:7}]).map(platte).join('');if(X.szene)document.querySelector('.loch').style.display='none';$('dinge').innerHTML=(X.dinge||[]).map(d=>`<g data-d="${d.g}">${G[d.g][2]}</g>`).join('');dA={};kA={}}$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('auto').style.display=X.auto?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
+ for(const i of['gem','rac'])$(i).style.display=X.gem||(X.rac||X.tuer||X.nr===108)&&i==='rac'?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x+turn(u.rot,0,100)[0]-700} ${u.y+turn(u.rot,0,100)[1]-400}) rotate(${u.rot||0} 700 400)`)}$('stab').style.display=X.stab?'':'none';$('tuer').style.display=X.tuer?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;{$('brett').innerHTML=(X.platten||[{x:0,y:0,c:10,r:7}]).map(platte).join('');if(X.szene)document.querySelector('.loch').style.display='none';$('dinge').innerHTML=(X.dinge||[]).map(d=>`<g data-d="${d.g}">${G[d.g][2]}</g>`).join('');dA={};kA={}}$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('wolke').style.display=X.wolke?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
  /* gleicher Aufbau wie an der Station davor: nicht nochmals bauen */
  if(neu&&X.wie&&S.p[X.wie]?.done[0]){m.build=X.parts.length;m.done[0]=1}
  go(tab??(m.done[0]?m.done[1]?m.done[2]?3:2:1:0));if(X.look&&!m.look)look(0,()=>{m.look=1;resume()},X.look)}
-function home(){halt();set({});S.st=0;save();show('home');map()}
+function home(){const nr=S.st;halt();set({});S.st=0;save();if(nr)THEATER.zurueck(nr,finished(X));else{show('');THEATER.da()}}
 [0,1,2,3].forEach(i=>$('t'+i).onclick=()=>go(i));
 $('tL').onclick=pick;$('tR').onclick=again;$('tH').onclick=home;$('noE').onclick=home;
-$('toE').onclick=()=>{show('eltern');wipe(0)};
+
 let armed=0;const wipe=v=>{armed=v;$('allE').textContent=v?'Wirklich alles löschen':'Ganze Reise zurücksetzen';$('noA').hidden=!v};
-$('allE').onclick=()=>{if(!armed){wipe(1);return}S.p={};S.tab=S.k=0;save();wipe(0);home()};$('noA').onclick=()=>wipe(0);
+$('allE').onclick=()=>{if(!armed){wipe(1);return}S.p={};S.th={w:{},h:{},on:{}};S.tab=S.k=0;save();wipe(0);home()};$('noA').onclick=()=>wipe(0);
 const fit=()=>{const e=$('panel');e.classList.remove('tight');if(e.scrollHeight>e.clientHeight+1)e.classList.add('tight')};
-addEventListener('resize',()=>{fit();if(!$('home').hidden)map()});
-if(stOf(S.st))open(S.st,S.tab);else home();
+addEventListener('resize',fit);
+/* Was theater.js und szenen.js brauchen. vor = fertige Station gleich zum freien Spielen öffnen */
+window.STROM={S,D,G,zelle,save,fertig:nr=>finished(stOf(nr)),vor:nr=>{const s=stOf(nr);open(nr,finished(s)?3:undefined)},zu:()=>show(''),eltern:()=>{show('eltern');wipe(0)},start:()=>{if(stOf(S.st)){THEATER.hinter(S.st);open(S.st,S.tab)}else home()}};
 requestAnimationFrame(frame);
 /* Zuletzt, weil hier nur die Schriftgrösse davon abhängt */
 fit();new MutationObserver(fit).observe($('panel'),{childList:true,characterData:true,subtree:true});
