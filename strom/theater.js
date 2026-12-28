@@ -108,12 +108,12 @@ const male=()=>{if(!Z)return;Z.merk&&Z.merk(s);Z.rechne&&Z.rechne(s);const an=ph
 let zielT={},hatSummer=0,windT=0,windV=0,sumT=0;
 const laerm=v=>{if(v&&!sumT){beep();sumT=setInterval(beep,300)}else if(!v&&sumT){clearInterval(sumT);sumT=0}};
 /* Pfeile und Drehzahlen laufen hier */
-/* Gleiche Regel wie auf dem Bauplan: Abstand überall gleich, Tempo = Strom (staerke, strom, pfeil in app.js). wege: v = Strom, q = gleicher Verbraucher */
+/* Gleiche Regel wie auf dem Bauplan: Tempo = Strom (staerke, strom, pfeil in app.js). wege: v = Name in AMPERE, q = gleicher Verbraucher */
 let fT=0,lT=0,plan0='',wegAn=[],pf=[];
 const wegPlan=()=>{const k=B+':'+wegAn;if(k===plan0)return;plan0=k;const f=wegAn.map(i=>Z.wege[i].f||'#ffe14a');
- pf=STROM.strom(STROM.staerke(wegAn.map(i=>{const W=Z.wege[i];return{w:W.p,v:W.v??1,q:W.q||i}})),115).flatMap(z=>Array.from({length:z.n},(_,j)=>({z,j,f})));
- $('fluss').innerHTML=pf.map(p=>`<path d="M-13-15L16 0-13 15-6 0z" fill="${f[p.z.S[0]]}" stroke="#20140e" stroke-width="3.5" stroke-linejoin="round"/>`).join('')};
-const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM.ruhig.matches)fT+=dt*.16;wegPlan();const E=$('fluss').children;pf.forEach((p,i)=>{const o=STROM.pfeil(p.z,p.j,fT),e=E[i];e.setAttribute('opacity',o?o[3]:0);if(o){e.setAttribute('transform',`translate(${o[0]} ${o[1]}) rotate(${o[2]})`);if(p.z.S.length>1)e.setAttribute('fill',p.f[o[4]])}});
+ pf=STROM.strom(STROM.staerke(wegAn.map(i=>{const W=Z.wege[i];return{w:W.p,v:tempo(W.v||'lampe'),q:W.q||i}})),100).flatMap((z,k)=>Array.from({length:z.n},(_,j)=>({z,j,f:f[k]})));
+ $('fluss').innerHTML=pf.map(p=>`<path d="M-13-15L16 0-13 15-6 0z" fill="${p.f}" stroke="#20140e" stroke-width="3.5" stroke-linejoin="round"/>`).join('')};
+const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM.ruhig.matches)fT+=dt*.16;wegPlan();const E=$('fluss').children;pf.forEach((p,i)=>{const o=STROM.pfeil(p.z,p.j,fT),e=E[i];e.setAttribute('opacity',o?o[3]:0);if(o)e.setAttribute('transform',`translate(${o[0]} ${o[1]}) rotate(${o[2]})`)});
  for(const k in Z.dreh||{}){const a=drehA[k];if(a){a._v=(a._v||0)+((zielT[k]||0)-(a._v||0))*Math.min(1,dt/420);a.playbackRate=a._v<.004?0:a._v}}requestAnimationFrame(tick)};
 const schritt=()=>Z.schritte[s.n];
 /* Ring um das, was als Nächstes dran ist */

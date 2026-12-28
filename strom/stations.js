@@ -1,6 +1,6 @@
 /* Inhalte der Stromreise. Koordinaten: Spalte*100, Reihe*100 (A=100 ... G=700).
    Teile: t = Bauteil mit erstem Kontakt x,y und rot 90 für senkrecht; w = Leitleiste [Spalte,Reihe,Spalte,Reihe]; l = Ebene laut Anleitung.
-   Wege: w = Punkte ab Pluspol, on = Bedingung, coil/lamp/buzz/motor = was der Weg versorgt (motor: Tempo, Vorzeichen = Drehrichtung), v = Stärke des Stroms und damit Tempo der Pfeile (ohne Angabe 1, Summer 1/3), brems = der Motor macht den Strom selber, need = entfernbare Teile, x = Kreuzung unter einer anderen Leiste (dritter Wert 1: der Weg läuft dort senkrecht).
+   Wege: w = Punkte ab Pluspol, on = Bedingung, coil/lamp/buzz/motor = was der Weg versorgt (motor: Tempo, Vorzeichen = Drehrichtung), a = Name in AMPERE, wenn er nicht aus dem Verbraucher folgt, brems = der Motor macht den Strom selber, need = entfernbare Teile, x = Kreuzung unter einer anderen Leiste (dritter Wert 1: der Weg läuft dort senkrecht).
    c = Name im Spielstand bei mehreren gleichen Teilen (btn, btn2, u1, u2) oder Name des Lämpchens, nm = Anzeigename. u = 0: erster Kontakt, 1: zweiter. */
 /* szene = Tisch statt Steckplatte, g = Gegenstand (Mitte x,y), fe = der Magnet zieht ihn an, z = kommt erst nach dem Suchen dazu. stab = Magnet neben der Platte [x,[fern,nah]].
    quer = eigener Aufbau (nicht aus der Anleitung) mit Magnet längs zum Magnetschalter: pos 0 weg, 1 hilft mit, 2 ganz nah; zu = Magnetschalter geschlossen. wie = gleicher Aufbau wie diese Station.
@@ -17,6 +17,15 @@ const S8=[[600,200],[700,110],[810,130]],R8=[[600,400],[720,500],[900,500]],
  L16={zu:[[300,200],[400,95],[620,60],[800,120],[885,300],[860,500],[720,520],[600,400]],ab:[[300,200],[400,95],[620,60],[800,120],[880,300],[850,500],[760,630],[640,660]]},
  L104={r:[[300,700],[250,620],[320,540],[400,500]],s:[[600,500],[680,550],[690,640],[600,700]]},
  L105={s:[[800,500],[880,560],[880,640],[800,700]],r:[[700,500],[720,590],[660,650],[600,700]]};
+/* Wie viel Strom fliesst, in Ampere. Einzige Stelle für diese Werte: Daraus folgt in allen Stationen und Brücken das Tempo der Pfeile, ein einzelnes Lämpchen ist der Massstab. */
+const AMPERE={
+ /* aus der Anleitung zu Easy Elektro Start (Versuche 7, 12, 20, 23, 26) */
+ lampe:.19,lampen2:.14,lampen3:.12,spule:.20,motor:.21,
+ /* geschätzt, noch nicht gemessen */
+ luftschraube:.19,motorSpule:.085,relais:.19,summer:.063,summerLampe:.063,bremse:.095};
+const tempo=k=>AMPERE[k]/AMPERE.lampe;
+/* Name in AMPERE für einen Weg p der Station X */
+const amp=(X,p)=>p.a||(p.lamp?'lampe':p.motor?X.parts.some(q=>q.t==='prop')?'luftschraube':'motor':p.buzz?'summer':X.parts.some(q=>q.t==='relais')?'relais':'spule');
 const LD=['Es leuchtet','Es bleibt dunkel'];
 const Q='Was glaubst du?',HB=['Alarm!','Es bleibt still'];
 const ST=[
@@ -284,7 +293,7 @@ const ST=[
  {t:'schalter',x:400,y:700,l:2,tip:'Stelle ihn auf Aus.'}],
  built:'Alle 11 Teile stecken. Es ist still und dunkel. Der Schalter steht noch auf Aus.',
  paths:[{w:[[400,700],[1000,700],[1000,500],[400,500],[400,700]],on:c=>c.sw&&!c.offen&&!c.ab,lamp:1,need:['la']},
- {w:[[400,700],[900,700],[900,500],[400,500],[400,700]],on:c=>c.sw&&(c.offen||c.ab),buzz:1,need:['la']}],
+ {w:[[400,700],[900,700],[900,500],[400,500],[400,700]],on:c=>c.sw&&(c.offen||c.ab),buzz:1,a:'summerLampe',need:['la']}],
  steps:[
  {s:{power:1},h:'Wer kommt herein?',t:'Die Türe ist zu. An ihr klebt dein Magnet. Er ist ganz nah beim Magnetschalter.',b:'Los!'},
  {s:{power:1},h:'Alarm einschalten',t:'Stelle den Schalter auf Ein.',act:'sw'},
@@ -485,7 +494,7 @@ const ST=[
  {w:[6,3,6,4],l:2},{w:[7,3,7,4],l:2},{w:[6,6,6,7],l:2},{w:[7,6,7,7],l:2},{t:'prop',x:400,y:300,l:3,wo:'Stecke sie auf den Motor.'},{t:'taster',x:300,y:500,rot:90,l:2,id:'last',tip:'Jetzt ist der Strom dran.'}],
  built:'Alle 12 Teile stecken. Halte die Finger weg, wenn sich die Luftschraube dreht!',
  paths:[{w:[[300,500],[300,700],[600,700],[600,300],[300,300],[300,500]],on:c=>c.btn&&c.sw,motor:1},
- {w:[[300,500],[300,700],[700,700],[700,300],[300,300],[300,500]],on:c=>c.btn&&!c.sw,motor:.3,coil:1,v:.45,need:['spu']}],
+ {w:[[300,500],[300,700],[700,700],[700,300],[300,300],[300,500]],on:c=>c.btn&&!c.sw,motor:.3,coil:1,a:'motorSpule',need:['spu']}],
  steps:[
  {s:{power:1},h:'Zwei Stufen',t:'Dein Ventilator hat jetzt zwei Stufen. Denn der Strom hat zwei Wege.',b:'Los!'},
  {s:{power:1},h:'Stufe eins',t:'Der Schalter steht auf Aus. Drücke den Taster.',act:'press'},
@@ -529,7 +538,7 @@ const ST=[
  built:'Alle 15 Teile stecken. Das Relais kennst du von der Bühne.',
  paths:[{w:[[300,600],[300,700],[600,700],[600,440],[545,400],[500,400],[500,200],[700,200],[700,100],[300,100],[300,600]],on:c=>c.relay,motor:1},
  {w:[[300,600],[300,700],[400,700],[400,100],[300,100],[300,600]],on:c=>c.btn,coil:1},
- {w:[[500,200],[500,400],[545,400],[600,360],[600,300],[900,300],[900,100],[700,100],[700,200],[500,200]],on:c=>c.sw&&!c.relay&&c.roll,brems:1,v:.5}],
+ {w:[[500,200],[500,400],[545,400],[600,360],[600,300],[900,300],[900,100],[700,100],[700,200],[500,200]],on:c=>c.sw&&!c.relay&&c.roll,brems:1,a:'bremse'}],
  steps:[
  {s:{power:1},h:'Anhalten!',t:'Die Seilwinde muss gut bremsen können. Sonst fährt die Wolke zu weit. Hier bremst der Motor sich selber.',b:'Los!'},
  {s:{power:1},h:'Zuerst ohne Bremse',t:'Der Schalter steht auf Aus. Drücke den Taster.',act:'press'},
@@ -592,7 +601,7 @@ const ST=[
  parts:[{t:'batt',x:300,y:200,l:1},{t:'lamp',x:400,y:400,l:1,id:'la'},{t:'summer',x:700,y:200,l:1,tip:'Das Plus zeigt nach unten.'},{w:[5,2,5,2],l:1},{w:[3,2,5,2],l:2},{w:[7,2,7,2],l:2},{w:[6,4,7,4],l:2},{w:[5,2,7,2],l:3},
  {kab:'rot',l:3,p:L16.zu,lage:c=>c.ab?L16.ab:L16.zu,wo:'Stecke ein Ende auf B3 und eines auf D6.',tip:'Die Schlaufe liegt am Boden.'},{w:[3,4,4,4],l:2,id:'last',tip:'Jetzt ist der Strom dran.'}],
  built:'Alle 10 Teile stecken. Das Lämpchen leuchtet und es ist still.',
- paths:[{w:[[300,400],...kurve(L16.zu).reverse(),[300,400]],on:c=>!c.ab&&!c.bruch,lamp:1,need:['la']},{w:[[300,400],[700,400],[700,200],[300,200],[300,400]],on:c=>c.ab||c.bruch,buzz:1,need:['la']}],
+ paths:[{w:[[300,400],...kurve(L16.zu).reverse(),[300,400]],on:c=>!c.ab&&!c.bruch,lamp:1,need:['la']},{w:[[300,400],[700,400],[700,200],[300,200],[300,400]],on:c=>c.ab||c.bruch,buzz:1,a:'summerLampe',need:['la']}],
  steps:[
  {s:{power:1},h:'Eine Stolperfalle',t:'Das rote Kabel liegt am Boden. Das Lämpchen leuchtet und es ist still.',b:'Los!'},
  {s:{power:1},h:'Der leichte Weg',t:'Der Strom könnte auch durch den Summer. Aber durch das rote Kabel geht es viel leichter.'},
@@ -651,7 +660,7 @@ const ST=[
  parts:[{t:'batt',x:300,y:400,l:1},{t:'lamp',x:400,y:400,rot:90,l:1,c:'l1',nm:'Linkes Lämpchen'},{t:'lamp',x:600,y:400,rot:90,l:1,c:'l2',nm:'Mittleres Lämpchen'},{t:'lamp',x:800,y:400,rot:90,l:1,c:'l3',nm:'Rechtes Lämpchen'},{w:[3,3,8,3],l:1},
  {w:[3,6,4,6],l:2},{w:[4,4,6,4],l:2},{w:[6,6,8,6],l:2},{w:[8,3,8,4],l:2},{t:'taster',x:600,y:400,l:3,c:'btn',nm:'Oberer Taster'},{t:'taster',x:400,y:600,l:3,c:'btn2',nm:'Unterer Taster'},{w:[3,3,3,4],l:2,id:'last',tip:'Jetzt ist der Strom dran.'}],
  built:'Alle 12 Teile stecken. Drei Lämpchen leuchten, aber nur schwach.',
- paths:[{w:[[300,600],[400,600],[400,400],[600,400],[600,600],[800,600],[800,300],[300,300],[300,600]],on:c=>!c.btn&&!c.btn2&&!c.raus,lamp:['l1','l2','l3'],schwach:1,v:.5},
+ paths:[{w:[[300,600],[400,600],[400,400],[600,400],[600,600],[800,600],[800,300],[300,300],[300,600]],on:c=>!c.btn&&!c.btn2&&!c.raus,lamp:['l1','l2','l3'],schwach:1,a:'lampen3'},
  {w:[[300,600],[400,600],[400,400],[800,400],[800,300],[300,300],[300,600]],on:c=>c.btn&&c.raus!=='l1',lamp:'l1'},
  {w:[[300,600],[600,600],[600,400],[800,400],[800,300],[300,300],[300,600]],on:c=>c.btn&&c.btn2&&c.raus!=='l2',lamp:'l2'},
  {w:[[300,600],[800,600],[800,300],[300,300],[300,600]],on:c=>c.btn2&&c.raus!=='l3',lamp:'l3'}],

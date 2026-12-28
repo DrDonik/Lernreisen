@@ -172,33 +172,40 @@ function physics(){/* Eigenes Relais: Zumachen braucht beide Magnete oder ganz n
  else if(relTimer){clearTimeout(relTimer);relTimer=0}
  const a=active(),key=a.join();
  if(key!==shape){shape=key;$('path').innerHTML=a.map(i=>cutAt(X.paths[i]).map(g=>`<polyline points="${g}" ${X.paths[i].f?`stroke="${X.paths[i].f}"`:''}/>`).join('')).join('');
-  const g=staerke(a.map(i=>{const p=X.paths[i];return{w:p.w,v:p.v??(p.buzz?1/3:1),q:p.lamp||p.motor?JSON.stringify([p.lamp,p.motor]):p.buzz?'b'+p.buzz:'c'+p.coil}}));
-  parts=strom(g,58).flatMap(z=>{const P=z.S.map(k=>X.paths[a[k]]),x=k=>P.map(p=>p[k]).find(Boolean);return Array.from({length:z.n},(_,j)=>({x:x('x'),x2:x('x2'),z,j,f:Object.fromEntries(z.S.map((k,i)=>[k,P[i].f||'#ffe14a']))}))});
-  $('flow').innerHTML=parts.map(p=>`<path d="M-9-12L12 0-9 12-4 0z" fill="${p.f[p.z.S[0]]}" stroke="#4a2a00" stroke-width="3" stroke-linejoin="round"/>`).join('')}
+  const g=staerke(a.map(i=>{const p=X.paths[i];return{w:p.w,v:tempo(amp(X,p)),q:p.lamp||p.motor?JSON.stringify([p.lamp,p.motor]):p.buzz?'b'+p.buzz:'c'+p.coil}}));
+  parts=strom(g,ABST).flatMap((z,k)=>{const p=X.paths[a[k]];return Array.from({length:z.n},(_,j)=>({f:p.f,x:p.x,x2:p.x2,z,j}))});
+  $('flow').innerHTML=parts.map(p=>`<path d="M-9-12L12 0-9 12-4 0z" fill="${p.f||'#ffe14a'}" stroke="#4a2a00" stroke-width="3" stroke-linejoin="round"/>`).join('')}
  paint();stats()}
-/* Pfeile: Der Abstand ist überall g, das Tempo zeigt den Strom. staerke() teilt den Strom, wenn mehrere Wege q denselben Verbraucher speisen.
-   strom() zerlegt die Wege in Stücke von Verzweigung zu Verzweigung. Jedes Stück ist ein eigener Zug von Pfeilen mit festem Abstand und Tempo v = Summe seiner Wege.
-   An einer Verzweigung verschwindet ein Pfeil, und auf den nächsten Stücken beginnen neue. ph ist so gewählt, dass sie dort möglichst nahtlos übernehmen.
-   L = Strecken [x,y,X,Y,Länge], S = beteiligte Wege, n = Zahl der Pfeile */
+/* Pfeile: Das Tempo zeigt den Strom, gleiches Tempo heisst in allen Stationen gleich viel Strom (AMPERE in stations.js).
+   staerke() teilt den Strom, wenn mehrere Wege q denselben Verbraucher speisen. Jeder Pfeil bleibt auf seinem Weg.
+   Wo mehrere Wege in gleicher Richtung liegen, fliesst ihre Summe: Alle Pfeile laufen dort genau gleich schnell, ihr Abstand ist g.
+   Biegt ein Pfeil ab, bleibt seine Lücke stehen. strom() rechnet mit der Zeit: ab = Zeit am Anfang jeder Strecke, d = Zeit zwischen zwei Pfeilen,
+   los = Verschiebung, so gewählt, dass sich die Pfeile nach einem Zusammenfluss möglichst wenig überdecken */
+const ABST=50;
 const staerke=P=>P.map(p=>({w:p.w,i:p.v/P.filter(o=>o.q===p.q).length}));
-function strom(P,g){const key=t=>t.slice(0,4).join();
+function strom(P,g){let R=strom1(P,g);
+ /* Kommen sich Pfeile nach einem Zusammenfluss zu nahe, passt ein etwas anderer Abstand (höchstens 15 %) meist besser */
+ for(let k=1;k<=5&&R.eng<g*.5;k++)for(const f of[1+k*.03,1-k*.03]){const Q=strom1(P,g*f);if(Q.eng>R.eng+.5)R=Q}
+ return R}
+function strom1(P,g){const key=t=>t.slice(0,4).join(),sum=a=>a.reduce((x,y)=>x+y,0);
  const T=P.map(({w})=>w.slice(1).flatMap((b,i)=>{const a=w[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!l)return[];const ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,S=[0,l];
   for(const o of P)for(const[x,y]of o.w){const s=(x-a[0])*ux+(y-a[1])*uy;if(s>1&&s<l-1&&Math.abs((x-a[0])*uy-(y-a[1])*ux)<1&&!S.some(q=>Math.abs(q-s)<1))S.push(s)}
   return S.sort((p,q)=>p-q).slice(1).map((e,k)=>[a[0]+ux*S[k],a[1]+uy*S[k],a[0]+ux*e,a[1]+uy*e].map(Math.round).concat(e-S[k]))}));
- const M=T.map(L=>new Set(L.map(key))),R=[],von=z=>z.L[0].slice(0,2).join(),bis=z=>z.L.at(-1).slice(2,4).join();
- T.forEach((L,k)=>{const Z=[];for(const t of L){const S=P.map((_,o)=>o).filter(o=>M[o].has(key(t))),z=Z.at(-1);if(z&&z.S.join()===S.join())z.L.push(t);else Z.push({S,L:[t]})}
-  /* Der Anfang eines Wegs ist nur ein Punkt im Kreis, keine Verzweigung */
-  if(Z.length>1&&Z[0].S.join()===Z.at(-1).S.join()&&von(Z[0])===bis(Z.at(-1)))Z[0].L.unshift(...Z.pop().L);
-  R.push(...Z.filter(z=>z.S[0]===k))});
- for(const z of R){z.len=z.L.reduce((a,t)=>a+t[4],0);z.v=z.S.reduce((a,o)=>a+P[o].i,0);z.g=g;z.ph=null;z.zu=0}
- /* Ein Kreis ohne Verzweigung muss aufgehen */
- for(const z of R)if(von(z)===bis(z)){z.rund=1;z.g=z.len/Math.max(1,Math.round(z.len/g))}
- for(const start of R){if(start.ph!==null)continue;start.ph=0;const F=[start];while(F.length){const o=F.shift();for(const z of R)if(z.ph===null&&von(z)===bis(o)){z.ph=-((o.len-o.ph)/o.v+o.zu++*g/o.v)*z.v;F.push(z)}}}
- for(const z of R)z.n=z.rund?Math.round(z.len/z.g):Math.ceil(z.len/z.g);
+ const M=T.map(L=>new Map(L.map((t,i)=>[key(t),i]))),I=Math.max(...P.map(p=>p.i));
+ const R=T.map((L,k)=>{const ab=[0];L.forEach((t,i)=>ab.push(ab[i]+t[4]/sum(P.map((p,o)=>M[o].has(key(t))?p.i:0))));
+  /* Ganze Vielfache, damit die Pfeile verschieden starker Wege auf dem gemeinsamen Stück immer gleich zueinander liegen */
+  return{L,ab,d:g/I*(P.length>1?Math.max(1,Math.round(I/P[k].i)):I/P[k].i),los:0}});
+ /* Ein einzelner Kreis geht genau auf */
+ if(R.length===1){const z=R[0],t=z.ab.at(-1);z.d=t/Math.max(1,Math.round(t/z.d))}
+ /* paar = [k, o, Zeitunterschied, Tempo] für jedes gemeinsame Stück */
+ const paar=[];R.forEach((z,k)=>z.L.forEach((t,i)=>{for(let o=0;o<k;o++){const j=M[o].get(key(t));if(j!==undefined){const u=z.ab[i]-R[o].ab[j],v=t[4]/(z.ab[i+1]-z.ab[i]);if(!paar.some(p=>p[0]===k&&p[1]===o&&Math.abs(p[2]-u)<.01))paar.push([k,o,u,v])}}}));
+ const eng=()=>Math.min(9e9,...paar.map(([k,o,u,v])=>{const m=Math.min(R[k].d,R[o].d),r=((u-R[k].los+R[o].los)%m+m)%m;return Math.min(r,m-r)*v}));
+ if(paar.length){let best=-1,wahl;const N=12,geh=k=>{if(k===R.length){const e=eng();if(e>best+.01){best=e;wahl=R.map(z=>z.los)}return}for(let n=0;n<N;n++){R[k].los=n*g/I/N;geh(k+1)}};if(R.length<5)geh(1);else R.forEach((z,k)=>z.los=k*g/I/R.length);if(wahl)R.forEach((z,k)=>z.los=wahl[k]);R.eng=eng()}
+ for(const z of R)z.n=Math.max(1,Math.ceil(z.ab.at(-1)/z.d-.001));
  return R}
-/* Pfeil j eines Stücks zur Zeit t: x, y, Winkel, Deckkraft (an Verzweigungen kurz ein- und ausgeblendet), Weg für die Farbe. null = nicht zu sehen */
-const pfeil=(z,j,t)=>{const u=t*z.v+z.ph,s=(u%z.g+z.g)%z.g+j*z.g;if(s>=z.len)return null;let i=0,a=0;while(a+z.L[i][4]<=s&&i<z.L.length-1)a+=z.L[i++][4];const[x,y,X,Y,l]=z.L[i],f=(s-a)/l,m=Math.floor(u/z.g)-j,c=z.S.length;
- return[x+(X-x)*f,y+(Y-y)*f,Math.atan2(Y-y,X-x)*57.3,z.rund?1:Math.min(1,s/10,(z.len-s)/10),z.S[(m%c+c)%c]]};
+/* Pfeil j eines Wegs zur Zeit t: x, y, Winkel, Deckkraft (bei der Batterie kurz ein- und ausgeblendet). null = nicht zu sehen */
+const pfeil=(z,j,t)=>{const p=z.n*z.d,e=z.ab.at(-1),u=((j*z.d+t+z.los)%p+p)%p;if(u>=e)return null;let i=0;while(z.ab[i+1]<=u)i++;const[x,y,X,Y]=z.L[i],f=(u-z.ab[i])/(z.ab[i+1]-z.ab[i]);
+ return[x+(X-x)*f,y+(Y-y)*f,Math.atan2(Y-y,X-x)*57.3,Math.min(1,u/8,(e-u)/8)]};
 function pos(p,s){for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=d){const f=s/d;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(b[1]-a[1],b[0]-a[0])*57.3]}s-=d}return[...p[0],0]}
 /* ---------- Bewegung ---------- */
 const A={sy:610,lever:0,sl:0,btn:0,btn2:0,u1:0,u2:0,u3:0,reed:0,gx:470,gy:872,rx:1300,cx:690,cy:350,cr:22,tu:0,ab:0};let tL='';
@@ -221,7 +228,7 @@ function frame(t){const dt=Math.min(50,t-last);last=t;if(!still.matches)T+=dt*(S
  if(X.szene){for(const p of vis){const e=document.querySelector(`#parts [data-g="${p.g}"]`),z=ziel(p);p.a=(p.a||z).map((v,i)=>still.matches||Math.abs(z[i]-v)<.3?z[i]:v+(z[i]-v)*Math.min(1,dt/(strich&&p.g==='magnet'?30:130)));set(e,{transform:`translate(${p.a[0]} ${p.a[1]}) rotate(${p.a[2]})`})}
   if(X.nr===43){const z=nadel();if(still.matches)nA=z;else{nV+=((z-nA)*.00006-nV*.0045)*dt;nA+=nV*dt}set(q('.nadel'),{transform:`rotate(${nA})`})}}
  const fl=$('flow').children;parts.forEach((p,i)=>{const o=pfeil(p.z,p.j,T),[x,y,r]=o||[0,0,0],under=p.x2&&y===p.x2[1]&&Math.abs(x-p.x2[0])<60||p.x&&(p.x[2]?x===p.x[0]&&Math.abs(y-p.x[1])<46&&Math.abs(r)>1:y===p.x[1]&&Math.abs(x-p.x[0])<34&&r%180<1);
-  fl[i].setAttribute('transform',`translate(${x} ${y}) rotate(${r})`);fl[i].setAttribute('opacity',under||!o?0:o[3]);if(o&&p.z.S.length>1)fl[i].setAttribute('fill',p.f[o[4]])});
+  fl[i].setAttribute('transform',`translate(${x} ${y}) rotate(${r})`);fl[i].setAttribute('opacity',under||!o?0:o[3])});
  for(const k of['ws1','ws2'])$(k).style.opacity=still.matches?1:.55+.45*Math.sin(t/70);$('waves').style.opacity=still.matches?1:.55+.45*Math.sin(t/70)}
  requestAnimationFrame(frame)}
 /* ---------- Bausteine der Anzeige ---------- */
