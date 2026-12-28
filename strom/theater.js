@@ -99,7 +99,7 @@ const STARTTEXT={still:'Bauplan ausrollen',halb:'Weiterbauen'};
 const male=()=>{if(!Z)return;Z.merk&&Z.merk(s);Z.rechne&&Z.rechne(s);const an=phase!=='still';
  sz.querySelectorAll('[data-an]').forEach(e=>{const k=e.dataset.an;e.classList.toggle('on',an&&!!s[k])});
  sz.querySelectorAll('#hz [data-k]').forEach(e=>{const k=e.dataset.k;if(e.getAttribute('aria-pressed')!==null)e.setAttribute('aria-pressed',!!s[k]);const z=Z.zieh&&Z.zieh[k];if(z)e.style.transform=`translate(${z[0][0]+(z[1][0]-z[0][0])*s[k]}px,${z[0][1]+(z[1][1]-z[0][1])*s[k]}px)`});
- sz.querySelectorAll('#fluss>g').forEach((g,i)=>{const v=an&&Z.wege[i].an(s);g.style.display=v?'':'none';g.dataset.v=v?1:''});
+ wegAn=an?(Z.wege||[]).map((W,i)=>W.an(s)?i:-1).filter(i=>i>=0):[];
  Z.zeig(s,o);
  for(const k in Z.dreh||{}){const v=an?Z.dreh[k](s):0;if(!drehA[k])drehA[k]=$('z_'+k).animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:600,iterations:Infinity});zielT[k]=v}
  for(const k in Z.schwirr||{}){const v=an&&Z.schwirr[k](s);if(v&&!drehA[k])drehA[k]=$('z_'+k).animate([{transform:'scaleX(1)'},{transform:'scaleX(.15)'},{transform:'scaleX(1)'}],{duration:130,iterations:Infinity});if(!v&&drehA[k]){drehA[k].cancel();delete drehA[k]}}
@@ -109,9 +109,11 @@ let zielT={},hatSummer=0,windT=0,windV=0,sumT=0;
 const laerm=v=>{if(v&&!sumT){beep();sumT=setInterval(beep,300)}else if(!v&&sumT){clearInterval(sumT);sumT=0}};
 /* Pfeile und Drehzahlen laufen hier */
 /* Gleiche Regel wie auf dem Bauplan: Abstand überall gleich, Tempo = Strom (staerke, strom, pfeil in app.js). wege: v = Strom, q = gleicher Verbraucher */
-let fT=0,lT=0,plan0='',wegP=[];
-const wegPlan=()=>{const a=[...sz.querySelectorAll('#fluss>g')].map((g,i)=>g.dataset.v?i:-1).filter(i=>i>=0),k=B+':'+a;if(k===plan0)return;plan0=k;wegP=[];STROM.strom(STROM.staerke(a.map(i=>{const W=Z.wege[i];return{w:W.p,v:W.v??1,q:W.q||i}})),115).forEach((z,n)=>wegP[a[n]]=z)};
-const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM.ruhig.matches)fT+=dt*.16;wegPlan();sz.querySelectorAll('#fluss>g').forEach((g,i)=>{const z=wegP[i];if(!g.dataset.v||!z)return;for(let j=0;j<g.children.length;j++){const e=g.children[j],o=j<z.n&&STROM.pfeil(z,j,fT);e.setAttribute('opacity',o?1:0);if(o)e.setAttribute('transform',`translate(${o[0]} ${o[1]}) rotate(${o[2]})`)}});
+let fT=0,lT=0,plan0='',wegAn=[],pf=[];
+const wegPlan=()=>{const k=B+':'+wegAn;if(k===plan0)return;plan0=k;const f=wegAn.map(i=>Z.wege[i].f||'#ffe14a');
+ pf=STROM.strom(STROM.staerke(wegAn.map(i=>{const W=Z.wege[i];return{w:W.p,v:W.v??1,q:W.q||i}})),115).flatMap(z=>Array.from({length:z.n},(_,j)=>({z,j,f})));
+ $('fluss').innerHTML=pf.map(p=>`<path d="M-13-15L16 0-13 15-6 0z" fill="${f[p.z.S[0]]}" stroke="#20140e" stroke-width="3.5" stroke-linejoin="round"/>`).join('')};
+const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM.ruhig.matches)fT+=dt*.16;wegPlan();const E=$('fluss').children;pf.forEach((p,i)=>{const o=STROM.pfeil(p.z,p.j,fT),e=E[i];e.setAttribute('opacity',o?o[3]:0);if(o){e.setAttribute('transform',`translate(${o[0]} ${o[1]}) rotate(${o[2]})`);if(p.z.S.length>1)e.setAttribute('fill',p.f[o[4]])}});
  for(const k in Z.dreh||{}){const a=drehA[k];if(a){a._v=(a._v||0)+((zielT[k]||0)-(a._v||0))*Math.min(1,dt/420);a.playbackRate=a._v<.004?0:a._v}}requestAnimationFrame(tick)};
 const schritt=()=>Z.schritte[s.n];
 /* Ring um das, was als Nächstes dran ist */
@@ -138,10 +140,10 @@ const bedien=(e,k,art)=>{let t1=0,down=0,drag=0,p0,v0;
 const WORT={taster:'Taster',schalter:'Ein-Aus-Schalter',um:'Hebel',zieh:'Ziehen',tipp:'Antippen'};
 const HOF=Object.entries({gelb:'#fff0a8',ro:'#ff5a48',ge:'#ffd92e',gr:'#3ddc5a'}).map(([k,f])=>`<radialGradient id="hof_${k}"><stop stop-color="${f}" stop-opacity=".95"/><stop offset=".45" stop-color="${f}" stop-opacity=".5"/><stop offset="1" stop-color="${f}" stop-opacity="0"/></radialGradient>`).join('');
 /* Bühne aufbauen: Kabel, Pfeile, Bild, Tippflächen */
-const bauen=nr=>{B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(const k in drehA)drehA[k].cancel();drehA={};zielT={};los=0;wartet=0;
+const bauen=nr=>{plan0='';wegAn=[];B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(const k in drehA)drehA[k].cancel();drehA={};zielT={};los=0;wartet=0;
  const K=[...(Z.wege||[]).filter(q=>!q.ohne).map(q=>({p:q.p})),...(Z.kabel||[]).map(p=>({p})),...(Z.farben||[])];
  hatSummer=/M752 374/.test(Z.bild);
- sz.innerHTML=`<defs>${HOF}</defs><g id="ks">${K.map(q=>linie(q.p,q.f?q.f[0]:'#20140e',20)).join('')}${K.map(q=>linie(q.p,q.f?q.f[1]:'#1d63bd',12)).join('')}</g><g id="fluss">${(Z.wege||[]).map(q=>`<g style="display:none">${`<path d="M-13-15L16 0-13 15-6 0z" fill="${q.f||'#ffe14a'}" stroke="#20140e" stroke-width="3.5" stroke-linejoin="round"/>`.repeat(Math.ceil(len(q.p)/115*1.5)+2)}</g>`).join('')}</g>${Z.bild}<g id="hz"></g>`;
+ sz.innerHTML=`<defs>${HOF}</defs><g id="ks">${K.map(q=>linie(q.p,q.f?q.f[0]:'#20140e',20)).join('')}${K.map(q=>linie(q.p,q.f?q.f[1]:'#1d63bd',12)).join('')}</g><g id="fluss"></g>${Z.bild}<g id="hz"></g>`;
  let h='';const da={};sz.querySelectorAll('[data-bed]').forEach(e=>{const k=e.dataset.bed,a=e.dataset.art,[x,y,W,H]=e.dataset.box.split(',').map(Number);const id=k+(da[k]?'_':'');da[k]=1;h+=`<g role="button" tabindex="0" data-k="${k}" data-a="${a}" aria-label="${WORT[a]}"${/taster|schalter|um/.test(a)?' aria-pressed="false"':''}><rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" fill="transparent"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#fff" stroke-width="13"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#e8622c" stroke-width="7"/></g>`});
  $('hz').innerHTML=h;sz.querySelectorAll('#hz [data-k]').forEach(e=>bedien(e,e.dataset.k,e.dataset.a));
  $('bg').src=`img/bg_${RAUM(nr)}.webp`;const m=Z;requestAnimationFrame(t=>{lT=t;if(Z===m)tick(t)})};
