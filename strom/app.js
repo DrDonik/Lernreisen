@@ -254,7 +254,7 @@ const leer=()=>{reihen='';tun=[];$('knoepfe').innerHTML='';warte()};
 const setze=h=>{$('knoepfe').innerHTML=reihen+=h};
 const taste=(t,f,cls='big',icon='')=>`<button class="${cls}" data-f="${tun.push(f)-1}">${icon}${t}</button>`;
 const btn=(...a)=>setze(taste(...a));
-$('panel').onclick=e=>{const b=e.target.closest('[data-f]');if(b){if(zuFrueh()||b.classList.contains('bad'))return;warte();tun[b.dataset.f](b)}else if(e.target.closest('#sagt'))vorlesen();else if(e.target.closest('#fb')&&LESEN[$('fb').textContent])THEATER.lies([$('fb').textContent])};
+$('panel').onclick=e=>{const b=e.target.closest('[data-f]');if(b){if(zuFrueh()||b.classList.contains('bad'))return;warte();dran++;THEATER.schweig();tun[b.dataset.f](b)}else if(e.target.closest('#sagt'))vorlesen();else if(e.target.closest('#fb')&&LESEN[$('fb').textContent])THEATER.lies([$('fb').textContent])};
 /* ---------- Vorlesen ---------- */
 /* text = was zum Bild gehört. Gelesen wird erst, wenn die Knöpfe stehen: Antworten folgen auf die Frage und leuchten dabei auf */
 let text=[],dran=0;
