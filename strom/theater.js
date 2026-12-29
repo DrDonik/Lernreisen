@@ -58,7 +58,7 @@ const fertigGeredet=()=>{redet=0;leise(0);const f=nachher;nachher=null;f&&f()};
 /* Schweigen bricht den Satz ab und verwirft, was darauf gewartet hat */
 const schweig=()=>{vorne?.(-1);vorne=null;redet=0;nachher=null;gesagt='';leise(0);RED.pause()};
 /* Fehlt der Ton (kein Netz, vom Browser gesperrt), geht die Szene trotzdem weiter */
-const spiele=pfad=>{RED.pause();if(!pfad)return fertigGeredet();const m=redet=Math.random(),aus=()=>{if(redet===m)fertigGeredet()};
+const spiele=pfad=>{RED.pause();if(!pfad)return fertigGeredet();const m=redet=Math.random(),aus=()=>{if(redet!==m)return;RED.pause();fertigGeredet()};
  leise(1);RED.onended=RED.onerror=aus;RED.src=pfad;const p=RED.play();p&&p.catch(aus);setTimeout(aus,20000)};
 const sag=t=>{gesagt=t;spiele(STIMME[t]&&`audio/${STIMME[t]}.mp3`)};
 /* Vorlesen in den Stationen: Sätze der Reihe nach. dran(i) meldet, welcher gerade gelesen wird, am Schluss und beim Abbruch -1. nach = zuerst den laufenden Satz fertig sprechen */
