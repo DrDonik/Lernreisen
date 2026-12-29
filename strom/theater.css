@@ -22,7 +22,7 @@
 #rc{width:120px;transition:left .8s,top .8s}
 .fx{position:absolute;pointer-events:none;opacity:0;border-radius:50%}
 #sg{position:absolute;display:none;transform:translateX(-50%);background:#fff;color:#241f3a;border-radius:34px;padding:22px 34px;font-size:52px;text-align:center;white-space:nowrap;box-shadow:0 9px 0 #0007}
-#sg button{display:block;width:100%;min-width:380px;margin-top:20px;height:112px;border:0;border-radius:56px;background:#1d56a5;color:#fff;font-weight:700;font-size:46px}
+#sg button{display:block;width:100%;min-width:380px;padding:0 48px;margin-top:20px;height:112px;border:0;border-radius:56px;background:#1d56a5;color:#fff;font-weight:700;font-size:46px}
 .rund{position:absolute;left:14px;top:14px;width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #0006;z-index:3}
 .rund svg{width:64px;height:64px;display:block}
 /* Raumschild: flach und oben neben dem Pfeil, damit es nicht wie ein Knopf aussieht und nichts verdeckt */
