@@ -455,7 +455,8 @@ function again(){halt();tool('tR');const m=me(),n=[X.tab||'Bauen','Testen','Rät
  btn('Nein, weiter wie bisher',()=>resume(),'lite')}
 /* ---------- Navigation ---------- */
 const views=[build,test,riddle,free],navEl=document.querySelector('nav');
-const show=v=>{$('app').hidden=!v;for(const i of['play','eltern'])$(i).hidden=i!==v;navEl.hidden=v!=='play'};
+/* Solange Bauplan oder Elternteil offen sind, ist das Theater dahinter auch für die Tastatur weg */
+const show=v=>{$('app').hidden=!v;$('theater').inert=!!v;for(const i of['play','eltern'])$(i).hidden=i!==v;navEl.hidden=v!=='play'};
 const tool=id=>{for(const i of['tL','tR'])$(i).setAttribute('aria-current',i===id);if(id)[0,1,2,3].forEach(i=>$('t'+i).setAttribute('aria-current',false))};
 function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i);b.setAttribute('aria-current',S.tab===i);b.classList.toggle('done',!!d[i])})}
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
