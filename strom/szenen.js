@@ -216,6 +216,9 @@ const Z={
  schritte:[{t:'Drück die Taste.',k:'a',ok:s=>s.b,w:1800}],ende:'Gong! Zwei Kreise, und sie treffen sich nie.'}
 };
 return Z})();
+/* Schilder in der Übersicht. Der Waschbär liest sie vor, dazu die Namen der Stationen aus stations.js */
+const SCHILD={hebel:n=>n===1?'Noch 1 Station bis zum Hebel':`Noch ${n} Stationen bis zum Hebel`,vorhang:'Zuerst brauchen alle Räume Licht',
+ tiere:['Eine Fledermaus!','Ein Igel!','Eine Eule!','Ein Eichhörnchen!','Eine Maus!','Eine Spinne!','Eine Katze!','Eine Haselmaus!','Ein Vogel!','Ein Hase!']};
 /* Intro vor der ersten Übersicht, Outro nach dem Finale: [Pose, Satz]. Weiter geht es immer per Tipp */
 const REDEN={
  intro:[['jump','Heute Abend ist Premiere! Wir spielen unser Stück zum ersten Mal.'],

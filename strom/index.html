@@ -34,7 +34,7 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 #board{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
 #panel{background:var(--paper);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 #dots{display:flex;gap:6px;flex-wrap:wrap}
-#dots i{width:13px;height:13px;border-radius:50%;background:var(--line)}#dots i.y{background:var(--ok)}#dots i.now{background:var(--acc)}
+#dots span{font-size:15px;color:var(--soft)}#dots .lite{margin:-10px 0 -10px auto}#dots i{width:13px;height:13px;border-radius:50%;background:var(--line)}#dots i.y{background:var(--ok)}#dots i.now{background:var(--acc)}
 #panel h2{font-size:27px}
 #txt{font-size:clamp(20px,2vw,25px);margin:0}
 #sagt{display:flex;align-items:flex-start;gap:10px;cursor:pointer}#sagt #txt{flex:1}#lT{flex:none;width:48px;height:48px;border-radius:50%;background:#1d56a5;color:#fff}#lT svg{width:30px;height:30px;display:block;margin:auto}
@@ -126,6 +126,7 @@ nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 <h3>So läuft die Reise</h3>
 <p>Die Stromreise begleitet zwanzig Versuche aus «Easy Elektro Start» und zwei aus «Easy Elektro Light» von KOSMOS in den fünf Räumen eines Theaters, dazu neun Stationen mit einem eigenen Aufbau. Die Räume sind dunkel, der Finger ist die Taschenlampe. Alle Stationen sind offen, die empfohlene nächste leuchtet sanft auf. Jede Station hat vier Teile: bauen, testen, rätseln, frei spielen. Danach bringt das Kind das Ding im Theater selber zum Laufen. Sind alle Stationen eines Raums geschafft, erscheint dort ein Hebel. Sind alle fünf Hebel umgelegt, geht der Vorhang auf.</p>
 <p>Im Theater spricht der Waschbär jeden Satz, ein Tipp auf den Text wiederholt ihn. In den Stationen liest eine zweite Stimme jeden Text und die Antworten vor. Jeder Tipp unterbricht sie, ein Tipp auf den Text oder den Lautsprecher daneben wiederholt ihn. Mit dem Lautsprecher in der oberen Leiste schaltet ihr das Vorlesen aus. Ein Tipp auf den Text liest ihn dann trotzdem vor. Beide Stimmen wurden mit KI erzeugt.</p>
+<p>Wer gleichzeitig am Kasten baut, tippt nach jedem Handgriff auf «Gemacht!». Beim Testen läuft auf dem iPad dann dasselbe ab wie am Kasten, ein Tipp direkt ins Bild geht auch. «Weiter» steht dort, wo es nur etwas zu lesen gibt. Orange umrandet heisst «hier tippen», blau umrandet ist beim Bauen das neue Teil. Schalter, Hebel und Taster lassen sich schon beim Bauen bewegen, Strom fliesst aber erst mit dem letzten Teil. Zu Beginn des Testens stehen sie auf dem iPad in der Ausgangslage. Am Kasten müsst ihr sie selber so stellen.</p>
 <p>Tippt auf eine Station, um ihre Hinweise zu sehen. Auf dem iPad führt auch der Knopf mit den zwei Figuren oben in jeder Station direkt dorthin.</p>
 <h3>Lichtregie (Schalter)</h3>
 <details id="e1"><summary>Licht an <small>Versuch 1</small></summary><p>Strom fliesst nur im geschlossenen Kreis.</p></details>
@@ -185,11 +186,11 @@ nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 </div>
 </section>
 </div>
-<script src="stations.js?v=12"></script>
-<script src="app.js?v=11"></script>
-<script src="szenen.js?v=5"></script>
-<script src="stimme.js?v=2"></script>
-<script src="lesen.js?v=2"></script>
-<script src="theater.js?v=6"></script>
+<script src="stations.js?v=13"></script>
+<script src="app.js?v=12"></script>
+<script src="szenen.js?v=6"></script>
+<script src="stimme.js?v=3"></script>
+<script src="lesen.js?v=3"></script>
+<script src="theater.js?v=7"></script>
 </body>
 </html>

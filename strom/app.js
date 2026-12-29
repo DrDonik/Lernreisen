@@ -238,8 +238,10 @@ function frame(t){const dt=Math.min(50,t-last);last=t;if(!still.matches)T+=dt*(S
 /* ---------- Bausteine der Anzeige ---------- */
 /* Oranger Ring mit weissem Rand, damit er auch auf roten und blauen Teilen zu sehen ist */
 const leucht=f=>`<g class="glow" fill="none" pointer-events="none">${f('stroke="#fff" stroke-width="18"')}${f('stroke="#d9531e" stroke-width="10"')}</g>`,ring=b=>leucht(s=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="45" ${s}/>`);
+/* Teile von unten nach oben */
+const stapel=L=>[...L].sort((a,b)=>a.l-b.l);
 let vis=[];
-function showParts(f){vis=X.parts.filter(f);$('parts').innerHTML=X.parts.map((p,i)=>[p,i]).filter(([p])=>vis.includes(p)).sort((a,b)=>a[0].l-b[0].l||a[1]-b[1]).map(([p])=>draw(p)).join('');paint()}
+function showParts(f){vis=X.parts.filter(f);$('parts').innerHTML=stapel(vis).map(draw).join('');paint()}
 const showState=()=>showParts(p=>p.g?!(c.leer&&p.g!=='kompass')&&(p.g==='magnet'||!p.z===!c.mehr):(c.power||p.id!=='last')&&!(p.id&&p.id===c.miss));
 const clear=()=>{$('marks').innerHTML='';$('over').innerHTML='';hits([])};
 /* Textfeld, Knöpfe und Tippflächen entstehen als fertiges HTML. createElement und append meiden:
@@ -300,17 +302,30 @@ const stop=()=>{for(const t of[relTimer,upT.btn,upT.btn2,job])clearTimeout(t);re
 const stroke=f=>{strich=performance.now();later(()=>{strich=0;f()},700)};
 const later=(f,ms)=>{clearTimeout(job);job=setTimeout(f,ms)};
 function set(o){stop();strich=0;busy=0;Object.assign(c,NUL,o);shape='-';physics()}
+/* Zufällige Reihenfolge, damit der Platz einer Antwort nichts verrät. Zahlen bleiben der Grösse nach geordnet */
+const mische=L=>{const A=L.map((o,k)=>[o,k]);if(L.every(o=>/^\d+$/.test(o)))return A;for(let i=A.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[A[i],A[j]]=[A[j],A[i]]}return A};
+/* Schalter, Hebel und Taster unter der Hand, wie am Kasten. nach = was nach jeder Bewegung folgt */
+const griffe=(nach=()=>{})=>vis.flatMap(p=>{const k=p.c||'btn';
+ return p.t==='taster'?[[p.h,(p.nm||'Taster')+' drücken',()=>{press(k);nach()},()=>release(k,nach)]]:p.t==='um'?[[p.h,p.nm+' umlegen',()=>{c[k]=c[k]?0:1;physics();nach()}]]:p.t==='schalter'?[[p.b,'Schalter umlegen',()=>{c.sw=c.sw?0:1;physics();nach()}]]:[]});
+/* Blau umrandet = dieses Teil ist neu. Orange heisst überall «hier tippen» */
+const neu=b=>`<g fill="none" pointer-events="none">${['#fff" stroke-width="20','#2f8fff" stroke-width="11'].map(s=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="45" stroke="${s}"/>`).join('')}</g>`;
+/* Das neue Teil gleitet von oben auf seinen Platz */
+const gleite=e=>{if(e&&!still.matches)e.animate([{translate:'0 -90px',opacity:0},{translate:'0 0',opacity:1}],{duration:450,easing:'ease-out'})};
 /* ---------- 1 Bauen ---------- */
+/* Name und Versuch stehen im Elternteil (Block e<Nummer>), hier klein für die Eltern zum Nachschlagen in der Anleitung */
+const ort=()=>{const[n,v]=$('e'+X.nr).firstElementChild.childNodes;$('dots').innerHTML=`<span>${n.textContent.trim()} · ${v.textContent.replace(', beide Kästen','')}</span>`};
 /* Station, deren Hinweis vor dem Bauen schon bestätigt ist. Bewusst nicht im Spielstand, open() löscht es */
 let vorOk=0;
-function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({power:i>=P.length});
- if(X.vor&&!i&&vorOk!==X.nr){showParts(()=>0);panel(X.vor.h,X.vor.t);btn(X.vor.b,()=>{vorOk=X.nr;build()});save();return}
- if(i>=P.length){showParts(p=>!p.z);m.done[0]=1;panel(X.fertig||'Gebaut!',X.built);btn('Weiter',()=>{delete m.von;go(1)});
+/* Stellung der Schalter und Hebel, solange das Kind baut. Mit dem letzten Teil gilt wieder die Ausgangslage, zu der die Texte passen */
+let lage={};
+function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set(i<P.length?lage:{power:1});
+ if(X.vor&&!i&&vorOk!==X.nr){showParts(()=>0);panel(X.vor.h,X.vor.t);ort();btn('Gemacht!',()=>{vorOk=X.nr;build()});save();return}
+ if(i>=P.length){lage={};showParts(p=>!p.z);hits(griffe());m.done[0]=1;panel(X.fertig||'Gebaut!',X.built);btn('Weiter',()=>{delete m.von;go(1)});
   /* von = Teil, bei dem das Kind «Alles zeigen» angetippt hat */
   const v=m.von;btn(v>=0?(X.szene?'Zurück zu Ding ':'Zurück zu Teil ')+(v+1):X.szene?'Zurück':'Ein Teil zurück',()=>{m.build=v>=0?v:m.build-1;delete m.von;build()},'lite');save();nav();return}
- const p=P[i];showParts((_,k)=>k<=i);$('over').innerHTML=ring(p.b);const[x,y,w,h]=p.b;
- panel(p.n,bauText(p),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,les:[p.n+'.',bauText(p)]});
- btn(X.ok||'Steckt!',()=>{m.build++;build()});
+ const p=P[i];showParts((_,k)=>k<=i);gleite($('parts').children[stapel(vis).indexOf(p)]);$('over').innerHTML=neu(p.b);hits(griffe(()=>lage={sw:c.sw,u1:c.u1,u2:c.u2,u3:c.u3}));const[x,y,w,h]=p.b;
+ panel(p.n,bauText(p),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,les:[p.n+'.',bauText(p)]});ort();
+ btn('Gemacht!',()=>{m.build++;build()});
  if(i)btn('Zurück',()=>{m.build--;build()},'lite');
  /* steht weit weg von «Zurück», weil es alle Teile auf einmal setzt */
  $('fb').innerHTML=`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`+taste('Alles zeigen',()=>{m.von=i;m.build=P.length;build()},'lite');save()}
@@ -321,15 +336,19 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
  panel(s.h,s.t,{n,i,pic:PIC[s.pic],fb:guess==='ok'?'Du hattest recht!':guess==='no'?'Überraschung!':'',cls:guess==='ok'?'ok':'',les:[...guess==='ok'?['Du hattest recht!']:guess==='no'?['Überraschung!']:[],s.t],nach:guess});guess='';
  if(end){m.done[1]=1;nav()}save();
  const next=()=>{m.step=i+1;test()};
- const once=f=>()=>{if(busy)return;busy=1;hits([]);f()};
+ const once=f=>()=>{if(busy)return;busy=1;hits([]);leer();f()};
  const run={pull(){c.miss=s.id;showState();physics();later(next,1000)},put(){c.miss='';showState();physics();later(next,1000)},
   gem(){c.gem=1;physics();later(next,1900)},steal(){c.rac=1;later(()=>{c.gem=0;physics();later(next,1700)},900)},back(){c.gem=1;physics();later(()=>{c.rac=0;later(next,1500)},900)},
   press(){press();later(next,1700)},kontakt(){c.nah=s.id;later(()=>{physics();later(next,2200)},500)},stolper(){c.rac=1;later(()=>{c.ab=1;physics();later(next,2300)},900)},flick(){c.ab=0;later(()=>{c.rac=0;physics();later(next,1700)},500)},tuer(){c.offen=1;c.rac=c.sw;later(()=>{physics();later(next,2000)},300)},zu(){c.offen=0;c.rac=0;later(()=>{physics();later(next,1300)},300)},ran(){c.pos=2;physics();later(next,1900)},fort(){c.pos=0;physics();later(next,2300)},leg(){c.pos=1;physics();later(next,1700)},nah(){c.nah=s.id;later(next,1900)},mag(){c.mag=1;physics();later(next,2300)},weg(){c.mag=0;physics();later(next,1700)},dreh(){c.dreh=1;c.pos=0;later(next,2600)},klamm(){c.cl=1;later(next,2300)},press2(){press('btn2');later(next,1700)},u1(){c.u1=c.u1?0:1;physics();later(next,s.w||1500)},u2(){c.u2=c.u2?0:1;physics();later(next,1500)},u3(){c.u3=c.u3?0:1;physics();later(next,1500)},beide(){press();press('btn2');later(next,1900)},raus(){c.raus=s.id;physics();later(next,1700)},rein(){c.raus='';physics();later(next,1500)},clip(){c.clip=1;later(()=>{c.clip=0;later(next,900)},1000)},pressclip(){press();c.clip=1;later(next,1700)},release(){c.btn=0;if(X.flug)c.flug=1;physics();later(next,s.w||1400)},sw(){c.sw=c.sw?0:1;physics();later(next,s.w||1300)}};
  /* Beide Hebel frei stellen, bis das Ziel stimmt */
- const goal=tip=>{const U=['u1','u2','u3'].filter(byC),ok=()=>U.every(k=>!(k in s.ziel)||c[k]===s.ziel[k]),L=()=>hits(U.map(k=>[byC(k).h,byC(k).nm+' umlegen',()=>{if(busy)return;c[k]=c[k]?0:1;physics();if(X.nr===34||X.nr===108)$('fb').textContent='Jetzt leuchtet: '+(active().map(i=>X.paths[i].nm).join(' und ')||'nichts')+'.';if(ok()){busy=1;hits([]);later(next,1500)}else L()},0,tip&&k in s.ziel&&c[k]!==s.ziel[k]]));L();if(!tip)btn('Tipp',b=>{b.remove();goal(1)},'lite')};
- const arm=()=>{const a=s.act;
+ const goal=tip=>{const U=['u1','u2','u3'].filter(byC),ok=()=>U.every(k=>!(k in s.ziel)||c[k]===s.ziel[k]),L=()=>hits(U.map(k=>[byC(k).h,byC(k).nm+' umlegen',()=>{if(busy)return;c[k]=c[k]?0:1;physics();if(X.nr===34||X.nr===108)$('fb').textContent='Jetzt leuchtet: '+(active().map(i=>X.paths[i].nm).join(' und ')||'nichts')+'.';if(ok()){busy=1;hits([]);leer();later(next,1500)}else L()},0,tip&&k in s.ziel&&c[k]!==s.ziel[k]]));L();if(!tip)btn('Tipp',b=>{b.remove();goal(1)},'lite')};
+ /* «Gemacht!» = Das Kind hat es am Kasten getan, das Bild macht es nach. Wo im Bild mehrere Bewegungen nötig sind, auf einmal */
+ const ganz={ziel(){Object.assign(c,s.ziel);physics();later(next,1500)},streich(){stroke(()=>{c.cm=1;later(next,900)})},btn(){press();release('btn',()=>later(next,700))}};
+ const arm=()=>{const a=s.act;btn('Gemacht!',once(ganz[a]||run[a]));
   if(a==='pull'||a==='put')hits([[byId(s.id).b,a==='pull'?'Teil wegnehmen':'Teil anstecken',once(run[a]),0,1]]);
-  if(a==='gem')hits([[gemBox(),'Diamant hinlegen',once(run.gem),0,1]]);
+  if(['gem','steal','back'].includes(a))hits([[gemBox(),a==='steal'?'Diamant wegnehmen':'Diamant hinlegen',once(run[a]),0,1]]);
+  if(a==='stolper'||a==='flick')hits([[[540,a==='flick'?600:340,200,120],a==='flick'?'Kabel anstecken':'Kabel abziehen',once(run[a]),0,1]]);
+  if(a==='beide')hits(X.parts.filter(p=>p.t==='taster').map(p=>[p.h,p.nm+' drücken',once(run.beide),0,1]));
   if(a==='clip')hits([[[600,290,190,130],'Büroklammer ans Eisen halten',once(run.clip),0,1]]);
   if(a==='press'||a==='pressclip')hits([[(byC('btn')||byT('taster')).h,((byC('btn')||byT('taster')).nm||'Taster')+' drücken',once(run[a]),0,1]]);
   if(['press2','u1','u2','u3'].includes(a)){const p=byC(a==='press2'?'btn2':a);hits([[p.h,p.nm+(a==='press2'?' drücken':' umlegen'),once(run[a]),0,1]])}
@@ -337,18 +356,18 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
   if(a==='tuer'||a==='zu')hits([[TUER,a==='zu'?'Türe schliessen':'Türe öffnen',once(run[a]),0,1]]);
   if(a==='ziel')goal(0);
   if(['ran','fort','leg'].includes(a))hits([[querBox(),'Magnet schieben',once(run[a]),0,1]]);
-  if(a==='release')hits([[byT('taster').h,'Taster loslassen',once(run.release),0,1]]);
+  if(a==='release')hits([[(byC('btn')||byT('taster')).h,((byC('btn')||byT('taster')).nm||'Taster')+' loslassen',once(run.release),0,1]]);
   if(a==='nah')hits([[gBox(byG(s.id)),byG(s.id).n,once(run.nah),0,1]]);
   if(a==='kontakt')hits([[dingBox(s.id),s.id==='kabel'?'Enden zusammenhalten':X.dinge.find(d=>d.g===s.id).n+' prüfen',once(run.kontakt),0,1]]);
-  if(a==='mag'||a==='dreh')hits([[X.schub?querBox():X.stab?stabBox():gBox(byG('magnet')),a==='mag'?'Magnet hinschieben':'Magnet umdrehen',once(run[a]),0,1]]);
+  if(['mag','weg','dreh'].includes(a))hits([[X.schub?querBox():X.stab?stabBox():gBox(byG('magnet')),a==='mag'?'Magnet hinschieben':a==='weg'?'Magnet wegziehen':'Magnet umdrehen',once(run[a]),0,1]]);
   if(a==='klamm')hits([[gBox(byG('klammer')),'Büroklammer hinschieben',once(run.klamm),0,1]]);
-  if(a==='streich'){let n=5;hits([[gBox(byG('klammer')),'Büroklammer streichen',()=>{if(busy)return;busy=1;stroke(()=>{busy=0;if(--n)$('fb').textContent='Noch '+n+'-mal.';else{busy=1;c.cm=1;hits([]);later(next,900)}})},0,1]])}
+  if(a==='streich'){let n=5;hits([[gBox(byG('klammer')),'Büroklammer streichen',()=>{if(busy)return;busy=1;stroke(()=>{busy=0;if(--n)$('fb').textContent='Noch '+n+'-mal.';else{busy=1;c.cm=1;hits([]);leer();later(next,900)}})},0,1]])}
   if(a==='sw')hits([[byT('schalter').b,'Schalter umlegen',once(run.sw),0,1]]);
   if(a==='btn'){const tap=g=>[byT('taster').b,'Taster drücken',()=>press(),()=>release('btn',()=>later(next,700)),g];
    const r=X.nr===59&&byT('reed'),no=r?[[r.b[0],r.b[1],r.b[2],300],'Magnetschalter',()=>{sage($('fb').textContent='Der Magnet ist schon da. Das reicht nicht.');$('fb').className='no'}]:0;
    hits([tap(s.hint!==2),...(no?[no]:[])]);if(s.hint===2)btn('Tipp',b=>{b.remove();hits([tap(1)])},'lite')}};
  const back=()=>{if(i)btn('Zurück',()=>{m.step=i-1;test()},'lite')};
- if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';leer();$('fb').textContent='Du glaubst: '+o+(o.endsWith('!')?'':'.');zeige(s.do||'Schau genau hin!');if(s.do){arm();back()}else run[s.act]()},'opt',s.ic?I[s.ic[k]]:''))}
+ if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';leer();$('fb').textContent='Du glaubst: '+o+(o.endsWith('!')?'':'.');zeige(s.do);arm();back()},'opt',s.ic?I[s.ic[k]]:''))}
  else if(s.act)arm();
  else btn(end?'Zum Rätsel':s.b||'Weiter',end?()=>go(2):next);
  back()}
@@ -361,7 +380,7 @@ function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
  const right=()=>{if(!q.demo){good();return}
    clear();leer();$('fb').textContent='';zeige('Schau genau hin!');
    const D=[...q.demo],play=()=>{const d=D.shift();if(!d){good();return}Object.assign(c,d);showState();physics();later(play,1900)};later(play,500)};
- if(q.o)q.o.forEach((o,k)=>btn(o,b=>{if(k!==q.r){b.classList.add('bad');b.setAttribute('aria-disabled','true');bad(k);return}right()},'opt'));
+ if(q.o)mische(q.o).forEach(([o,k])=>btn(o,b=>{if(k!==q.r){b.classList.add('bad');b.setAttribute('aria-disabled','true');bad(k);return}right()},'opt'));
  else{$('marks').innerHTML=q.spots.map(([x,y])=>leucht(s=>`<circle cx="${x}" cy="${y}" r="48" ${s}/>`)).join('');
   hits(q.spots.map(([x,y,l],k)=>[[x-50,y-50,100,100],l,()=>k===q.r?right():bad(k)]))}
  if(i)btn('Zurück',()=>{m.quiz--;riddle()},'lite')}
@@ -372,9 +391,9 @@ function stats(){const d=$('live');if(!d)return;const a=active(),has=k=>a.some(i
  if(X.dinge)L.push(['Dazwischen',c.nah?c.nah==='kabel'?'nichts':X.dinge.find(d=>d.g===c.nah).n.split(' ')[0]:'Luft']);if(X.rac)L.push(['Rotes Kabel',c.ab?'abgerissen':'steckt']);
  d.innerHTML=L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 function free(){clear();set({power:1});showState();save();panel('Frei spielen',X.free);
- setze('<dl id="live" class="st"></dl>');
+ setze('<dl id="live" class="st"></dl>');btn('Zurück ins Theater',home);
  if(X.szene){table();stats();return}
- const lab=()=>S.slow?'Zeitlupe aus':'Zeitlupe an';btn(lab(),b=>{S.slow=S.slow?0:1;b.textContent=lab();save()});
+ const lab=()=>S.slow?'Zeitlupe aus':'Zeitlupe an';$('dots').innerHTML=taste(lab(),b=>{S.slow=S.slow?0:1;b.textContent=lab();save()},'lite');
  const arm=()=>{const h=[];
   for(const p of X.parts){const k=p.c||'btn';if(p.t==='taster')h.push([p.h,(p.nm||'Taster')+' drücken',()=>{c.flug=0;press(k);if(X.nr===46)c.clip=1;stats()},()=>release(k,X.flug?()=>{c.flug=1;later(()=>{c.flug=0;mW=0},2600)}:0)]);
    if(p.t==='um')h.push([p.h,p.nm+' umlegen',()=>{c[k]=c[k]?0:1;physics()}])}
@@ -392,8 +411,8 @@ function free(){clear();set({power:1});showState();save();panel('Frei spielen',X
 function table(){const tip=t=>{$('fb').textContent=t;$('fb').className=''},arm=()=>{showState();
   if(X.nr===42)hits(vis.filter(p=>p.g!=='magnet').map(p=>[gBox(p),p.n,()=>{c.nah=c.nah===p.g?'':p.g;tip(c.nah?p.n+(p.fe?': klebt!':': klebt nicht.'):'');arm()}]));
   else hits([['magnet','Magnet','mag','cl'],['klammer','Büroklammer','cl','mag']].map(([g,n,k,o])=>[gBox(byG(g)),n+(c[k]?' wegziehen':' hinschieben'),()=>{if(strich)return;c[k]=c[k]?0:1;c[o]=0;arm()}]))};
- if(X.nr===42){btn('Andere Dinge',()=>{c.mehr=c.mehr?0:1;c.nah='';tip('');arm()});btn('Papier dazwischen',b=>{c.papier=c.papier?0:1;b.textContent=c.papier?'Papier weg':'Papier dazwischen';paint()},'lite')}
- else{btn('Magnet umdrehen',()=>{c.dreh=c.dreh?0:1});btn('Klammer streichen',()=>{if(strich)return;c.mag=c.cl=0;arm();stroke(()=>{c.cm=1;tip('Jetzt ist die Klammer ein schwacher Magnet.');sage($('fb').textContent)})})}
+ if(X.nr===42){btn('Andere Dinge',()=>{c.mehr=c.mehr?0:1;c.nah='';tip('');arm()},'big alt');btn('Papier dazwischen',b=>{c.papier=c.papier?0:1;b.textContent=c.papier?'Papier weg':'Papier dazwischen';paint()},'lite')}
+ else{btn('Magnet umdrehen',()=>{c.dreh=c.dreh?0:1},'big alt');btn('Klammer streichen',()=>{if(strich)return;c.mag=c.cl=0;arm();stroke(()=>{c.cm=1;tip('Jetzt ist die Klammer ein schwacher Magnet.');sage($('fb').textContent)})},'big alt')}
  arm()}
 /* Clips der Station nacheinander vorladen, damit die Stimme ohne Pause einsetzt */
 const hole=async s=>{try{for(const t of texte(s)){if(X!==s)return;if(LESEN[t])await(await fetch(`vorlesen/${LESEN[t]}.mp3`)).arrayBuffer()}}catch(e){}};
@@ -478,9 +497,13 @@ function look(i,done,kind='relais'){halt();tool('tL');const V=BLICK[kind],LK=V.L
 /* ---------- Von vorn ---------- */
 function again(){halt();tool('tR');const m=me(),n=[X.tab||'Bauen','Testen','Rätsel','Frei spielen'][S.tab],K=['build','step','quiz'][S.tab];
  panel('Von vorn?','Was möchtest du nochmals machen?');
- btn('Nur «'+n+'»',()=>{if(K){if(finished(X))m.fest=1;m[K]=0;m.done[S.tab]=0;if(!S.tab){vorOk=0;delete m.von}}go(S.tab)});
+ btn('Nur «'+n+'»',()=>{if(K){if(finished(X))m.fest=1;m[K]=0;m.done[S.tab]=0;if(!S.tab){vorOk=0;lage={};delete m.von}}go(S.tab)});
  btn('Die ganze Station',()=>{const f=finished(X);delete S.p[X.nr];open(S.st);if(f){me().fest=1;save()}});
  btn('Nein, weiter wie bisher',()=>resume(),'lite')}
+/* Beim Testen und Rätseln wirkt nur, was gefragt ist. Wer ein anderes Teil antippt, sieht es kurz wackeln */
+$('board').addEventListener('pointerdown',e=>{if(S.tab!==1&&S.tab!==2||busy||still.matches||e.target.closest('[role=button]'))return;const q=$('board').createSVGPoint();q.x=e.clientX;q.y=e.clientY;const{x,y}=q.matrixTransform($('board').getScreenCTM().inverse()),L=stapel(vis),
+ i=L.findLastIndex(p=>{const b=p.h&&/taster|um/.test(p.t)?p.h:p.b;return b&&x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3]});
+ $('parts').children[i]?.animate([0,-9,9,-6,6,0].map(d=>({translate:d+'px 0'})),{duration:350})});
 /* ---------- Navigation ---------- */
 const views=[build,test,riddle,free],navEl=document.querySelector('nav');
 /* Wer mit der Tastatur bedient, soll nach einem Wechsel nicht im Leeren stehen: Ist der Fokus verloren, geht er auf das erste sichtbare Bedienteil in e */
@@ -493,11 +516,14 @@ const tool=id=>{for(const i of['tL','tR'])$(i).setAttribute('aria-current',i===i
 function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i);b.setAttribute('aria-current',S.tab===i);b.classList.toggle('done',!!d[i])})}
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
 const resume=()=>go(S.tab);
-function open(nr,tab){vorOk=0;S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':X.tuer?'0 0 1420 780':X.platten?.length>1?'0 0 1090 1170':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
+/* Welcher «Blick ins …» vor der Station kommt. Das Relais zeigt sich einmal, und zwar bei der ersten Station mit Relais, die das Kind öffnet */
+const mitRelais=s=>s.parts.some(p=>p.t==='relais'),blick=(s,m)=>!mitRelais(s)?!m.look&&s.look:!m.done[2]&&!ST.some(q=>mitRelais(q)&&S.p[q.nr]?.look)&&'relais';
+function open(nr,tab){vorOk=0;lage={};S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':X.tuer?'0 0 1420 780':X.platten?.length>1?'0 0 1090 1170':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
  for(const i of['gem','rac'])$(i).style.display=X.gem||(X.rac||X.tuer||X.nr===108)&&i==='rac'?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x+turn(u.rot,0,100)[0]-700} ${u.y+turn(u.rot,0,100)[1]-400}) rotate(${u.rot||0} 700 400)`)}$('stab').style.display=X.stab?'':'none';$('tuer').style.display=X.tuer?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;{$('brett').innerHTML=(X.platten||[{x:0,y:0,c:10,r:7}]).map(platte).join('');if(X.szene)document.querySelector('.loch').style.display='none';$('dinge').innerHTML=(X.dinge||[]).map(d=>`<g data-d="${d.g}">${G[d.g][2]}</g>`).join('');dA={};kA={}}$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('wolke').style.display=X.wolke?'':'none';$('dreh').innerHTML='';show('play');hole(X);const neu=!S.p[nr],m=me();
  /* gleicher Aufbau wie an der Station davor: nicht nochmals bauen */
  if(neu&&X.wie&&S.p[X.wie]?.done[0]){m.build=X.parts.length;m.done[0]=1}
- go(tab??(m.done[0]?m.done[1]?m.done[2]?3:2:1:0));if(X.look&&!m.look)look(0,()=>{m.look=1;resume()},X.look)}
+ go(tab??(m.done[0]?m.done[1]?m.done[2]?3:2:1:0));
+ const B=blick(X,m);if(B)look(0,()=>{m.look=1;resume()},B)}
 function home(){const nr=S.st;halt();dran++;THEATER.schweig();set({});S.st=0;save();if(nr)THEATER.zurueck(nr,finished(X));else{show('');THEATER.da()}}
 [0,1,2,3].forEach(i=>$('t'+i).onclick=()=>go(i));
 $('tL').onclick=pick;$('tS').onclick=()=>{S.stumm=S.stumm?0:1;stumm();save();if(!S.stumm)vorlesen()};stumm();$('tR').onclick=again;$('tH').onclick=home;

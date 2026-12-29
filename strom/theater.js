@@ -19,7 +19,7 @@ buehne:{n:'Bühne',poly:'472 472,1020 472,1020 1948,472 1948',z:[300,470,890,148
 motor:{n:'Bühnenmaschinen',poly:'768 48,1442 48,1442 972,1060 972,1060 430,768 430',z:[751,20,720,966],l:[1072,470],k:[1060,330,1],d:[[103,1290,890,95],[38,1310,300,155],[41,1222,555,75],[40,1190,745,105],[55,1355,700,100],[39,970,250,145]]},
 ton:{n:'Tonraum',poly:'1060 1018,1442 1018,1442 1948,1060 1948',z:[771,1000,720,966],l:[1186,1455],k:[1228,1770,1],d:[[208,1395,1800,110],[216,1150,1855,95],[104,1112,1465,90],[109,1262,1890,65],[105,1155,1655,90]]}};
 const IDS=Object.keys(R),RAUM=nr=>IDS.find(i=>R[i].d.some(d=>d[0]===nr)),DING=nr=>R[RAUM(nr)].d.find(d=>d[0]===nr),NAME=nr=>ST.find(s=>s.nr===nr).name;
-const T=[['Eine Fledermaus!',512,205,48],['Ein Igel!',240,880,62],['Eine Eule!',820,375,52],['Ein Eichhörnchen!',1385,430,58],['Eine Maus!',1370,925,52],['Eine Spinne!',362,1160,62],['Eine Katze!',400,1600,62],['Eine Haselmaus!',1222,1100,46],['Ein Vogel!',1312,1092,42],['Ein Hase!',930,1800,85]];
+const T=[[SCHILD.tiere[0],512,205,48],[SCHILD.tiere[1],240,880,62],[SCHILD.tiere[2],820,375,52],[SCHILD.tiere[3],1385,430,58],[SCHILD.tiere[4],1370,925,52],[SCHILD.tiere[5],362,1160,62],[SCHILD.tiere[6],400,1600,62],[SCHILD.tiere[7],1222,1100,46],[SCHILD.tiere[8],1312,1092,42],[SCHILD.tiere[9],930,1800,85]];
 const lev=(id,x,y,W,H)=>`<div class="lv" id="${id}" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px"><i></i><img class="a" src="img/lever.webp" alt=""><img class="b" src="img/lever.webp" alt=""></div>`;
 const spot=(x,y,r,c,id)=>`<div class="s ${c}" id="${id}" style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px"><img src="img/hell.webp" alt="" style="left:${r-x}px;top:${r-y}px"></div>`;
 const fx=(id,x,y,r,c)=>`<div class="fx" id="${id}" style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;background:radial-gradient(closest-side,${c},transparent)"></div>`;
@@ -91,15 +91,15 @@ let vx=0,vy=0,vs=1,wx=0;
 /* Ausschnitt so gross wie möglich, im Querformat darf er über den Rahmen hinausragen */
 const go=i=>{room=i;hide();$('kb').style.display='';if(i){const[x,y,W,H]=R[i].z;vs=Math.min((1491+2*wx)/W,2000/H);const a=1491+wx-1491*vs,b=-wx;vx=Math.max(a,Math.min(b,-(x+W/2)*vs+745));if(a>b)vx=(1491-1491*vs)/2;vy=Math.max(2000-2000*vs,Math.min(0,-(y+H/2)*vs+1000))}else vs=1,vx=vy=0;
  w.style.transform=`translate(${vx}px,${vy}px) scale(${vs})`;$('bk').style.display=$('bn').style.display=i?'block':'none';$('toE').style.display=i?'none':'';paint();STROM.fokus($('kb'))};
-const sign=(t,x,y,b,f)=>{const s=$('sg');s.innerHTML=`<span></span>${b?'<button></button>':''}`;s.firstChild.textContent=t;if(b){s.lastChild.textContent=b;s.lastChild.onclick=f}s.style.display='block';const W=s.offsetWidth/2+16,X=x*vs+vx,Y=y*vs+vy;s.style.left=Math.max(W-wx,Math.min(1491+wx-W,X))+'px';s.style.top=Math.max(20,Math.min(1980-s.offsetHeight,Y+50))+'px'};
+const sign=(t,x,y,b,f)=>{const s=$('sg');s.innerHTML=`<span></span>${b?'<button></button>':''}`;s.firstChild.textContent=t;if(b){s.lastChild.textContent=b;s.lastChild.onclick=f}s.style.display='block';schweig();sag(t);const W=s.offsetWidth/2+16,X=x*vs+vx,Y=y*vs+vy;s.style.left=Math.max(W-wx,Math.min(1491+wx-W,X))+'px';s.style.top=Math.max(20,Math.min(1980-s.offsetHeight,Y+50))+'px'};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fl=(id,n=4,d=260)=>$(id).animate([{opacity:0},{opacity:.95},{opacity:0}],{duration:d,iterations:n});
 const EFF={licht(){[523,659,784].forEach((f,i)=>tone(f,.25,'triangle',.12,f,i*.12));fl('fa',3,500)},motor(){wind(2.2);if(!p38)fl('fw',9);fl('fh',9)},magnet(){[0,.09,.2,.28,.42].forEach(t=>tone(1700+Math.random()*900,.12,'triangle',.12,1200,t))},ton(){gong();bew($('fg'),[{opacity:.9,transform:'scale(.6)'},{opacity:0,transform:'scale(1.7)'}],{duration:1400,iterations:1})},buehne(){beep();setTimeout(beep,330);fl('fs',3,420)}};
 const wob=e=>bew(e,[0,9,-9,6,-6,0].map(d=>({transform:`rotate(${d}deg)`})),{duration:450});
-const pull=i=>{if(!full(i)){tone(150,.18,'triangle',.2,90);wob($('l_'+i));const n=R[i].d.filter(d=>!fertig(d[0])).length;return sign(n==1?'Noch 1 Station bis zum Hebel':`Noch ${n} Stationen bis zum Hebel`,R[i].l[0]+37,R[i].l[1]+146)}
+const pull=i=>{if(!full(i)){tone(150,.18,'triangle',.2,90);wob($('l_'+i));const n=R[i].d.filter(d=>!fertig(d[0])).length;return sign(SCHILD.hebel(n),R[i].l[0]+37,R[i].l[1]+146)}
  hide();klack();TH().on[i]=TH().on[i]?0:1;paint();if(TH().on[i])EFF[i]();if(allOn()&&room)setTimeout(()=>allOn()&&$('br').style.display!=='block'&&go(null),1700)};
 const inP=(p,x,y)=>{const a=p.split(',').map(q=>q.split(' ').map(Number));let c=false;for(let i=0,j=a.length-1;i<a.length;j=i++)if(a[i][1]>y!=a[j][1]>y&&x<(a[j][0]-a[i][0])*(y-a[i][1])/(a[j][1]-a[i][1])+a[i][0])c=!c;return c};
-const vorhang=()=>{hide();if(allOn())return show();klack();wob($('l_v'));sign('Zuerst brauchen alle Räume Licht',772,1560)};
+const vorhang=()=>{hide();if(allOn())return show();klack();wob($('l_v'));sign(SCHILD.vorhang,772,1560)};
 const ding=d=>{hide();if(!fertig(d[0])||!TH().w[d[0]])return rein(d[0]);
  if(d[0]===38){wind(1.4);if(p38){p38.playbackRate=4;setTimeout(()=>p38&&(p38.playbackRate=1),1300)}}else tone(660,.12,'triangle',.12,880);
  sign(NAME(d[0]),d[1],d[2],'Nochmals ansehen',()=>rein(d[0]))};
@@ -193,9 +193,15 @@ const bauen=nr=>{plan0='';wegAn=[];B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(con
  let h='';const da={},ORT=[...sz.querySelectorAll('[data-bed]')].map(e=>[e.dataset.art,...e.dataset.box.split(',').map(Number)]);
  /* Gibt es mehrere gleiche Bedienteile, gehört die Lage zum Namen: «Taster unten» */
  const lage=(a,x,y)=>{const G=ORT.filter(q=>q[0]===a),sp=i=>Math.max(...G.map(q=>q[i]))-Math.min(...G.map(q=>q[i]));if(G.length<2)return'';const i=sp(1)>=sp(2)?1:2,n=[...new Set(G.map(q=>q[i]))].sort((p,q)=>p-q),j=n.indexOf(i===1?x:y);return' '+(j===0?i===1?'links':'oben':j===n.length-1?i===1?'rechts':'unten':n.length===3?'in der Mitte':'Nummer '+(j+1))};
- sz.querySelectorAll('[data-bed]').forEach(e=>{const k=e.dataset.bed,a=e.dataset.art,[x,y,W,H]=e.dataset.box.split(',').map(Number);const id=k+(da[k]?'_':'');da[k]=1;h+=`<g role="button" tabindex="0" data-k="${k}" data-a="${a}" aria-label="${WORT[a]+lage(a,x,y)}"${/taster|schalter|um/.test(a)?' aria-pressed="false"':''}><rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" fill="transparent"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#fff" stroke-width="13"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#e8622c" stroke-width="7"/></g>`});
+ sz.querySelectorAll('[data-bed]').forEach(e=>{const k=e.dataset.bed,a=e.dataset.art,[x,y,W,H]=e.dataset.box.split(',').map(Number);const id=k+(da[k]?'_':'');da[k]=1;h+=`<g role="button" tabindex="0" data-k="${k}" data-b="${[x,y,W,H]}" data-a="${a}" aria-label="${WORT[a]+lage(a,x,y)}"${/taster|schalter|um/.test(a)?' aria-pressed="false"':''}><rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" fill="transparent"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#fff" stroke-width="13"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#e8622c" stroke-width="7"/></g>`});
  $('hz').innerHTML=h;sz.querySelectorAll('#hz [data-k]').forEach(e=>bedien(e,e.dataset.k,e.dataset.a));
  $('bg').src=`img/bg_${RAUM(nr)}.webp`;cancelAnimationFrame(bild);bild=requestAnimationFrame(t=>{lT=t;tick(t)})};
+/* Tippflächen der Schaltung: das ganze gezeichnete Teil, mindestens 56 px (m = px pro Einheit), bis höchstens zur Mitte zwischen zwei Teilen */
+const flaechen=m=>{const min=56/m,E=[...sz.querySelectorAll('#hz [data-b]')],Q=E.map(e=>{const[x,y,W,H]=e.dataset.b.split(',').map(Number),f=/taster|schalter/.test(e.dataset.a)?[1.8,1.25]:[1.15,1.15];if(W<H)f.reverse();
+  const box=(w,h)=>[x-w/2,y-h/2,x+w/2,y+h/2];return{o:box(W,H),b:box(Math.max(min,W*f[0]),Math.max(min,H*f[1]))}});
+ Q.forEach((p,i)=>Q.slice(i+1).forEach(q=>{if(p.b[0]>=q.b[2]||q.b[0]>=p.b[2]||p.b[1]>=q.b[3]||q.b[1]>=p.b[3])return;
+  const luecke=a=>Math.max(q.o[a]-p.o[a+2],p.o[a]-q.o[a+2]),a=luecke(0)>luecke(1)?0:1,[v,n]=p.o[a]<q.o[a]?[p,q]:[q,p],mitte=(v.o[a+2]+n.o[a])/2;v.b[a+2]=Math.min(v.b[a+2],mitte);n.b[a]=Math.max(n.b[a],mitte)}));
+ E.forEach((e,i)=>{const[x,y,X,Y]=Q[i].b,r=e.firstElementChild;for(const[k,v]of Object.entries({x,y,width:X-x,height:Y-y}))r.setAttribute(k,v)})};
 /* Anordnung: hochkant Text oben, Bild in der Mitte, Knöpfe unten. Quer: links Text, Waschbär und Knöpfe, rechts das Bild */
 const anordnen=()=>{if(!Z)return;const W=innerWidth,H=innerHeight,quer=W>H,vor=phase==='still'||phase==='halb',V=vor||Z.flach?700:1140,t=$('bT').style,k=$('bK').style,r=$('bR').style;
  sz.setAttribute('viewBox',`0 0 1400 ${V}`);sz.classList.toggle('vor',vor);$('ks').style.display=vor?'none':'';
@@ -204,7 +210,7 @@ const anordnen=()=>{if(!Z)return;const W=innerWidth,H=innerHeight,quer=W>H,vor=p
  let x,y,w,h;if(quer){const L=Math.max(250,W*.27);x=L+20;w=W-x-14;h=H-24;y=12;t.left='16px';t.top='92px';t.width=L-10+'px';t.right='auto';k.left='16px';k.width=L-10+'px';k.right='auto';k.bottom='18px';r.left=L*.1+'px';r.height=Math.min(H*.42,L*1.05)+'px';r.bottom=k.bottom='18px';if(vor)k.bottom=`calc(18px + ${r.height})`}
  else{t.left='92px';t.right='14px';t.width='auto';t.top='14px';const o=Math.max(110,H*.115);x=8;w=W-16;y=o+10;h=H-y-(vor?H*.3:H*.12);k.right='18px';k.left=vor?'42%':'18px';k.width='auto';k.bottom=vor?H*.1+'px':'16px';r.left='18px';r.bottom='10px';r.height=H*.29+'px'}
  $('bK').style.flexDirection=!quer&&!vor?'row-reverse':'column';$('bG').style.flex=$('bP').style.flex=!quer&&!vor?'1':'';
- const m=Math.min(w/1400,h/V);sz.style.width=1400*m+'px';sz.style.height=V*m+'px';sz.style.left=x+(w-1400*m)/2+'px';sz.style.top=y+(h-V*m)/2+'px';if(br.style.display==='block')STROM.fokus(br)};
+ const m=Math.min(w/1400,h/V);flaechen(m);sz.style.width=1400*m+'px';sz.style.height=V*m+'px';sz.style.left=x+(w-1400*m)/2+'px';sz.style.top=y+(h-V*m)/2+'px';if(br.style.display==='block')STROM.fokus(br)};
 const szene=p=>{phase=p;$('sz').querySelectorAll('.aus').forEach(e=>e.classList.remove('aus'));
  if(p==='still'||p==='halb'){$('bT').firstChild.textContent=p==='still'?Z.satz:'Der Bauplan wartet auf dich.';o.wb('');male0()}
  anordnen();if(p==='schluss'){s.n=-1;weiter()}};
