@@ -3,8 +3,9 @@
 const THEATER=(()=>{
 const $=i=>document.getElementById(i),{S,save,fertig}=STROM,TH=()=>S.th;
 const PFEIL='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M60 24 34 50l26 26" fill="none" stroke="#241f3a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LAUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 $('theater').innerHTML=`<div id="fit"><div id="st"><div id="w"></div><div id="sg" role="status"></div></div></div><button class="rund" id="bk" aria-label="Zurück zur Übersicht">${PFEIL}</button><div id="bn"></div><button id="toE">Für Eltern</button>
-<div id="br"><img id="bg" src="img/bg_licht.webp" alt=""><svg id="sz" role="group"></svg><img id="bR" src="img/plan1.webp" alt=""><div id="bT" role="status"></div><div id="bK"><button id="bG" class="auf"></button><button id="bP" class="leise">Bauplan</button></div><button class="rund" id="bB" aria-label="Zurück in den Raum">${PFEIL}</button></div>
+<div id="br"><img id="bg" src="img/bg_licht.webp" alt=""><svg id="sz" role="group"></svg><img id="bR" src="img/plan1.webp" alt=""><div id="bT"><span role="status"></span><button aria-label="Nochmals hören">${LAUT}</button></div><div id="bK"><button id="bG" class="auf"></button><button id="bP" class="leise">Bauplan</button></div><button class="rund" id="bB" aria-label="Zurück in den Raum">${PFEIL}</button></div>
 <div id="fit2"><div id="fin"></div></div><button class="rund" id="finx" aria-label="Finale verlassen">${PFEIL}</button>`;
 const st=$('st'),w=$('w'),fin=$('fin');
 /* Einmalige Bewegungen laufen über bew(): Ist «Bewegung reduzieren» eingeschaltet, erscheint sofort das Endbild und bleibt stehen */
@@ -35,14 +36,33 @@ fin.innerHTML=`<img class="f" id="saal" src="img/saal.webp" alt=""><div class="h
 <div id="rope"></div>${['seil','greif','hat','achsel','ohren','renn','bow'].map(p=>`<img class="rk" id="p_${p}" src="img/${p}.webp" alt="">`).join('')}
 <div id="red"></div><button id="cue">${lev('cl',0,0,86,170)}<span id="ct"></span></button><div id="end"><div>Fortsetzung folgt …</div><button id="nm">Nochmals spielen</button><button id="zr">Hinter die Bühne</button></div>`;
 /* ---- Geräusche ---- */
-let ac;const AC=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();return ac};
-const tone=(f,d,ty='sine',v=.15,f2=f,at=0)=>{try{const a=AC(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}};
+/* bus: gemeinsamer Ausgang aller Geräusche. Er wird leiser, solange der Waschbär spricht */
+let ac,bus;const leise=v=>{if(bus)bus.gain.setTargetAtTime(v?.22:1,ac.currentTime,.06)};
+const AC=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.connect(ac.destination)}if(ac.state!='running')ac.resume();return ac};
+const tone=(f,d,ty='sine',v=.15,f2=f,at=0)=>{try{const a=AC(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d)}catch(e){}};
 /* Laufendes Rauschen (Wind, Applaus), damit es sich beim Verlassen abstellen lässt */
 const rausch=new Set(),stumm=()=>{rausch.forEach(q=>{try{q.stop()}catch(e){}});rausch.clear()};
-const noise=(d,f,v,shape)=>{try{const a=AC(),n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*shape(i/n);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(a.destination);rausch.add(s);s.onended=()=>rausch.delete(s);s.start()}catch(e){}};
+const noise=(d,f,v,shape)=>{try{const a=AC(),n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*shape(i/n);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(bus);rausch.add(s);s.onended=()=>rausch.delete(s);s.start()}catch(e){}};
 const gong=(at=0)=>[98,147,233,311].forEach((f,i)=>tone(f,2.6-i*.4,'sine',.16/(i+1),f*.985,at)),klack=()=>{tone(190,.07,'square',.12,80);tone(900,.04,'triangle',.1)},wind=d=>noise(d,480,.55,k=>Math.sin(Math.PI*k)*(.7+.3*Math.sin(k*19))),beep=()=>tone(740,.2,'square',.05,740),
  clap=d=>noise(d,1500,.6,k=>Math.sin(Math.PI*Math.min(1,k*1.15))**.6*(Math.random()<.06?1.6:.35));
 const boen=(e,n,W,ri)=>{if(STROM.ruhig.matches)return;for(let i=0;i<n;i++){e.insertAdjacentHTML('beforeend',`<div class="wd" style="${ri>0?'left':'right'}:-300px;top:${12+Math.random()*50}%;width:${120+Math.random()*200}px;opacity:0"></div>`);const d=e.lastElementChild;d.animate([{transform:'none',opacity:0},{opacity:.9,offset:.3},{transform:`translateX(${ri*(W+500)}px)`,opacity:0}],{duration:1100,delay:i*150,fill:'both'}).onfinish=()=>d.remove()}};
+/* ---- Stimme des Waschbären ---- */
+/* Ein einziges Audio-Element: Safari erlaubt das Abspielen ohne Antippen erst, wenn es einmal bei einer Berührung gelaufen ist */
+const RED=new Audio(),STILL='data:audio/wav;base64,'+btoa('RIFF\xb4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x90\x01\0\0'+'\x80'.repeat(400));
+let redet=0,nachher=null,gesagt='';
+const wecken=()=>{if(redet)return;RED.src=STILL;const p=RED.play(),aus=()=>{for(const t of['pointerup','click'])document.removeEventListener(t,wecken,true)};p&&p.then(aus,()=>{})};
+for(const t of['pointerup','click'])document.addEventListener(t,wecken,true);
+const satz=()=>$('bT').firstChild.textContent;
+const fertigGeredet=()=>{redet=0;leise(0);const f=nachher;nachher=null;f&&f()};
+/* Schweigen bricht den Satz ab und verwirft, was darauf gewartet hat */
+const schweig=()=>{redet=0;nachher=null;gesagt='';leise(0);RED.pause()};
+/* Fehlt der Ton (kein Netz, vom Browser gesperrt), geht die Szene trotzdem weiter */
+const sag=t=>{const id=STIMME[t];gesagt=t;RED.pause();if(!id)return fertigGeredet();const m=redet=Math.random(),aus=()=>{if(redet===m)fertigGeredet()};
+ leise(1);RED.onended=RED.onerror=aus;RED.src=`audio/${id}.mp3`;const p=RED.play();p&&p.catch(aus);setTimeout(aus,12000)};
+/* f erst ausführen, wenn der Waschbär fertig gesprochen hat, frühestens nach ms. sofort = nicht warten: Hat das Kind gehandelt, folgt die Reaktion gleich, solange der Taster noch gedrückt ist */
+const danach=(f,ms,sofort)=>{const z=s;setTimeout(()=>{if(!noch(z))return;if(redet&&!sofort)nachher=()=>noch(z)&&f();else f()},ms)};
+$('bT').onclick=()=>{if(Z&&!busy)sag(satz())};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&redet){RED.pause();fertigGeredet()}});
 /* ---- Zustand ---- */
 let p38=null;const RUHIG=()=>STROM.ruhig.matches,lauf=()=>{const an=fertig(38)&&TH().w[38];$('r38').style.display=an?'':'none';if(an&&!p38&&!RUHIG())p38=$('p38').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1500,iterations:Infinity});if((!an||RUHIG())&&p38){p38.cancel();p38=null}};
 const full=i=>R[i].d.every(d=>fertig(d[0])),auf=i=>full(i)&&TH().on[i],allOn=()=>IDS.every(auf);
@@ -136,11 +156,11 @@ let bild=0;const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM
  for(const k in Z.dreh||{}){const a=drehA[k];if(a){a._v=(a._v||0)+((zielT[k]||0)-(a._v||0))*Math.min(1,dt/420);a.playbackRate=a._v<.004?0:a._v}}bild=requestAnimationFrame(tick)};
 const schritt=()=>Z.schritte[s.n];
 /* Ring um das, was als Nächstes dran ist */
-const zeigSchritt=()=>{const q=phase==='schluss'&&schritt(),K=q&&q.k&&!wartet?[].concat(q.k):[];sz.querySelectorAll('#hz [data-k]').forEach(e=>e.classList.toggle('soll',K.includes(e.dataset.k)));$('bT').textContent=phase==='ende'?Z.ende:q?q.t:$('bT').textContent};
-const weiter=()=>{const z=s;s.n++;wartet=0;const q=schritt();
- if(!q){phase='ende';TH().w[B]=1;save();male();zeigSchritt();anordnen();tone(523,.14,'triangle',.15);tone(784,.25,'triangle',.15,784,.13);return}
- q.vor&&q.vor(s);if(q.nach)Z.zurueck(s,o);male();if(!q.tu&&q.ok(s)&&s.n)return weiter();zeigSchritt();if(q.tu){wartet=1;setTimeout(()=>{if(!noch(z))return;q.tu(s);klack();male();setTimeout(()=>noch(z)&&weiter(),q.w||900)},700)}};
-const pruef=()=>{if(phase!=='schluss'||wartet)return;const q=schritt();if(q.ok&&q.ok(s)){wartet=1;zeigSchritt();const z=s;setTimeout(()=>noch(z)&&weiter(),q.w||700)}};
+const zeigSchritt=()=>{const q=phase==='schluss'&&schritt(),K=q&&q.k&&!wartet?[].concat(q.k):[];sz.querySelectorAll('#hz [data-k]').forEach(e=>e.classList.toggle('soll',K.includes(e.dataset.k)));const t=phase==='ende'?Z.ende:q?q.t:satz();$('bT').firstChild.textContent=t;if(t!==gesagt)sag(t)};
+const weiter=()=>{s.n++;wartet=0;const q=schritt();
+ if(!q){phase='ende';TH().w[B]=1;save();male();gesagt=Z.ende;zeigSchritt();anordnen();tone(523,.14,'triangle',.15);tone(784,.25,'triangle',.15,784,.13);danach(()=>sag(Z.ende),420,1);return}
+ q.vor&&q.vor(s);if(q.nach)Z.zurueck(s,o);male();if(!q.tu&&q.ok(s)&&s.n)return weiter();zeigSchritt();if(q.tu){wartet=1;danach(()=>{q.tu(s);klack();male();danach(weiter,q.w||900)},700)}};
+const pruef=()=>{if(phase!=='schluss'||wartet)return;const q=schritt();if(q.ok&&q.ok(s)){wartet=1;zeigSchritt();danach(weiter,q.w||700,1)}};
 const folge=()=>{const m=s;Z.folge&&Z.folge(s,()=>{if(noch(m))neu()})};
 const neu=()=>{male();folge();pruef();
  if(Z.faellt&&!los&&Z.faellt(s))for(const k in Z.zieh)if(s[k]>0)gleite(k,0,500)};
@@ -160,7 +180,7 @@ const bedien=(e,k,art)=>{let t1=0,down=0,drag=0,p0,v0;
 const WORT={taster:'Taster',schalter:'Ein-Aus-Schalter',um:'Hebel',zieh:'Ziehen',tipp:'Antippen'};
 const HOF=Object.entries({gelb:'#fff0a8',ro:'#ff5a48',ge:'#ffd92e',gr:'#3ddc5a'}).map(([k,f])=>`<radialGradient id="hof_${k}"><stop stop-color="${f}" stop-opacity=".95"/><stop offset=".45" stop-color="${f}" stop-opacity=".5"/><stop offset="1" stop-color="${f}" stop-opacity="0"/></radialGradient>`).join('');
 /* Bühne aufbauen: Kabel, Pfeile, Bild, Tippflächen */
-const bauen=nr=>{plan0='';wegAn=[];B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(const k in drehA)drehA[k].cancel();drehA={};zielT={};los=0;wartet=0;
+const bauen=nr=>{plan0='';wegAn=[];B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(const t of[Z.satz,...Z.schritte.map(q=>q.t),Z.ende])if(STIMME[t])fetch(`audio/${STIMME[t]}.mp3`).catch(()=>{});for(const k in drehA)drehA[k].cancel();drehA={};zielT={};los=0;wartet=0;
  const K=[...(Z.wege||[]).filter(q=>!q.ohne).map(q=>({p:q.p})),...(Z.kabel||[]).map(p=>({p})),...(Z.farben||[])];
  hatSummer=/M752 374/.test(Z.bild);
  sz.innerHTML=`<defs>${HOF}</defs><g id="ks">${K.map(q=>linie(q.p,q.f?q.f[0]:'#20140e',20)).join('')}${K.map(q=>linie(q.p,q.f?q.f[1]:'#1d63bd',12)).join('')}</g><g id="fluss"></g>${Z.bild}<g id="hz"></g>`;
@@ -180,13 +200,13 @@ const anordnen=()=>{if(!Z)return;const W=innerWidth,H=innerHeight,quer=W>H,vor=p
  $('bK').style.flexDirection=!quer&&!vor?'row-reverse':'column';$('bG').style.flex=$('bP').style.flex=!quer&&!vor?'1':'';
  const m=Math.min(w/1400,h/V);sz.style.width=1400*m+'px';sz.style.height=V*m+'px';sz.style.left=x+(w-1400*m)/2+'px';sz.style.top=y+(h-V*m)/2+'px';if(br.style.display==='block')STROM.fokus(br)};
 const szene=p=>{phase=p;$('sz').querySelectorAll('.aus').forEach(e=>e.classList.remove('aus'));
- if(p==='still'||p==='halb'){$('bT').textContent=p==='still'?Z.satz:'Der Bauplan wartet auf dich.';o.wb('');male0()}
+ if(p==='still'||p==='halb'){$('bT').firstChild.textContent=p==='still'?Z.satz:'Der Bauplan wartet auf dich.';o.wb('');male0()}
  anordnen();if(p==='schluss'){s.n=-1;weiter()}};
 /* Vor dem Bauen: nur das Ding, ohne Teile und ohne Waschbär auf der Bühne */
 const male0=()=>{const p=phase;phase='still';male();phase=p;o.wb('')};
 const rein=async nr=>{if(busy)return;busy=true;hide();$('kb').style.display='none';S.k=KR.findIndex(k=>k.nr.includes(nr));const[,mx,my]=DING(nr),k=3.1;for(const i of['bk','bn','toE'])$(i).style.display='none';w.style.transform=`translate(${745-mx*k}px,${1000-my*k}px) scale(${k})`;tone(300,.35,'triangle',.08,520);
- await sleep(480);try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});bew($('bR'),[{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});await sleep(400)}finally{busy=false}};
-const ruhe=()=>{plan0='';laerm(0);stumm();clearInterval(windT);windT=0;cancelAnimationFrame(bild);for(const k in drehA)drehA[k].cancel();drehA={};Z=null;B=0;phase=''};
+ await sleep(480);try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});bew($('bR'),[{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});if(phase!=='schluss')sag(satz());await sleep(400)}finally{busy=false}};
+const ruhe=()=>{schweig();plan0='';laerm(0);stumm();clearInterval(windT);windT=0;cancelAnimationFrame(bild);for(const k in drehA)drehA[k].cancel();drehA={};Z=null;B=0;phase=''};
 /* Beim Ausblenden nimmt die Brücke keine Berührung mehr an, sonst startet ein zweites Antippen einen Bauplan ohne Station */
 const raus=()=>{const nr=B;if(!nr)return;ruhe();sperre=performance.now()+450;br.style.pointerEvents='none';br.animate([{opacity:1},{opacity:0}],{duration:380}).onfinish=()=>{if(!Z){br.style.display='none';STROM.fokus($('kb'))}};go(RAUM(nr));if(full(room)&&!auf(room))setTimeout(klack,500)};
 $('bB').onclick=()=>{if(!busy)raus()};
@@ -239,5 +259,5 @@ addEventListener('resize',()=>{const r=w.style.transition;w.style.transition='no
 return{da(){if(busy&&B)return;run++;alarm(false);stumm();fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null)},
  /* Beim Neuladen mitten in einer Station: Brücke hinter dem Bauplan bereitlegen */
  hinter(nr){room=RAUM(nr);bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');go(room);$('kb').style.display='none';for(const i of['bk','bn'])$(i).style.display='none'},
- async zurueck(nr,f){busy=true;try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');await rolle(0)}finally{busy=false}if(f&&B===nr)szene('schluss')}}})();
+ async zurueck(nr,f){busy=true;try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');await rolle(0)}finally{busy=false}if(B!==nr)return;if(f)szene('schluss');else sag(satz())}}})();
 STROM.start();
