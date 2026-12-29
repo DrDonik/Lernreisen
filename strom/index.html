@@ -8,13 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stromreise">
-<meta name="description" content="Interaktive Lernreise über Strom für Kinder der 2. Klasse, mit einunddreissig Stationen in fünf Stromkreisen: Schalter mit Ampel und Treppenhauslicht, Magnete mit Kompass, Alarmanlage mit Relais, Motor mit Luftschraube, Kabel zwischen zwei Platten. Das Kind baut jede Schaltung Teil für Teil nach, sieht den Strom als gelbe Pfeile fliessen, sagt voraus, was passiert, und löst Rätsel. Violette Seite mit gezeichneter Steckplatte, Diamant und Waschbär. Schaltkreis-Simulation, Elektrobaukasten.">
+<meta name="description" content="Interaktive Lernreise über Strom für Kinder der 2. Klasse, mit einunddreissig Stationen in den fünf Räumen eines Theaters: Schalter mit Ampel und Treppenhauslicht, Magnete mit Kompass, Alarmanlage mit Relais, Motor mit Luftschraube, Kabel zwischen zwei Platten. Das Kind baut jede Schaltung Teil für Teil nach, sieht den Strom als gelbe Pfeile fliessen, sagt voraus, was passiert, und löst Rätsel. Gemaltes Theater hinter der Bühne mit Taschenlampe, Hebeln, Waschbär und Diamantraub, dazu die gezeichnete Steckplatte als Bauplan. Schaltkreis-Simulation, Elektrobaukasten.">
 <style>
 /* Schriften lokal eingebettet (SIL Open Font License), kein Abruf bei Google */
 @font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(fonts/andika-400.woff2) format('woff2')}
 @font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(fonts/andika-700.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-weight:500 600;font-display:swap;src:url(fonts/fredoka.woff2) format('woff2')}
-:root{color-scheme:light;--bg:#3f2670;--bg2:#573a90;--paper:#fbf8f2;--ink:#2a2140;--soft:#655c7a;--acc:#e8622c;--ok:#2f9a45;--bad:#c4472f;--line:#ded6ea}
+:root{color-scheme:light;--bg:#120e22;--bg2:#8a5a2c;--paper:#fffaf0;--ink:#2a2140;--soft:#655c7a;--acc:#b8501c;--ok:#2f9a45;--bad:#c4472f;--line:#dccba6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.4 Andika,"Comic Sans MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden}
@@ -39,8 +39,8 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 #pic{align-self:center;width:100%;height:170px;flex:0 0 170px}
 #pic:empty{display:none}#pic svg{width:100%;height:100%;display:block}
 #knoepfe{margin-top:auto;display:flex;flex-direction:column;gap:12px}
-.big{background:var(--acc);color:#fff;font:600 24px/1.1 Fredoka,sans-serif;padding:12px 20px;border-radius:99px;box-shadow:0 5px 0 #a33f15;min-height:58px;margin-bottom:5px}
-.big:active{transform:translateY(3px);box-shadow:0 2px 0 #a33f15}
+.big{background:var(--acc);color:#fff;font:600 24px/1.1 Fredoka,sans-serif;padding:12px 20px;border-radius:99px;box-shadow:0 5px 0 #7c3410;min-height:58px;margin-bottom:5px}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #7c3410}
 .opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border-radius:16px;padding:10px 14px;min-height:66px;font-weight:700;font-size:20px;line-height:1.2;box-shadow:0 0 0 3px var(--line),0 5px 0 var(--line)}
 .opt svg{width:46px;height:46px;flex:none}
 .opt.bad{display:none}
@@ -56,13 +56,11 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){#play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(350px,38%)}}
 @media(max-width:600px){nav button{font-size:14px}nav{gap:4px}nav .tool{flex-basis:44px}nav button{padding:4px 2px}#txt{font-size:18px}#panel h2{font-size:21px}#panel{padding:12px;gap:8px}.opt{font-size:17px;min-height:48px;padding:6px 12px}#dots i{width:10px;height:10px}#play{grid-template-rows:minmax(0,1fr) minmax(300px,52%)}}
-@media(prefers-reduced-motion:reduce){.glow,.on .zplate,.on .zrot,.on .zprop{animation:none}#hebel,#zoom *{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.glow,.on .zplate,.on .zrot,.on .zprop{animation:none}#zoom *{transition:none!important}}
 nav .tool{flex:0 0 56px;display:grid;place-items:center}
 nav .tool svg{width:28px;height:28px}
-#home,#play,#eltern{grid-row:2}
-#home{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;color:#fff;text-align:center;padding:6px 0}
+#play,#eltern{grid-row:2}
 #zoom{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;overflow:hidden}
-#hebel{transition:transform .35s}
 #board{touch-action:none}
 #zoom .cap,#zoom .ul,#zoom .sl,#zoom .lever,#zoom .ra,#zoom .rb,.zarm,.zspring,.zcap,.zmag,.zclip,.zlid,.wind,.zhalo{transition:transform .35s,fill .3s,opacity .3s}
 .on .cap{transform:translateY(19px)}.ul{transform-origin:255px 300px}.on .ul{transform:rotate(80.2deg)}.sl{transform-origin:262px 300px}.on .sl{transform:rotate(27.9deg)}.lever{transform-origin:545px 400px}.on .lever{transform:rotate(69.2deg)}
@@ -82,18 +80,21 @@ nav .tool svg{width:28px;height:28px}
 #zoom.auf .zlid{transform:translateY(-760px);transition-duration:.8s}
 .big.alt{background:var(--ok);box-shadow:0 5px 0 #1d6a2d}
 #allE,#noA{min-height:46px;padding:0 20px;border-radius:14px;background:#fff;box-shadow:0 0 0 3px var(--line);font-weight:700;margin:4px 8px 4px 0}
-#home h1{font-size:clamp(34px,5vw,52px)}#home p{margin:4px 0 0;font-size:21px}
-#map{width:100%;height:100%;display:block}
-#map text{font:600 25px Fredoka,sans-serif;fill:#fff;paint-order:stroke;stroke:#3f2670;stroke-width:10px;stroke-linejoin:round}
-#toE,#noE{justify-self:center;min-height:46px;padding:0 20px;text-decoration:underline;text-underline-offset:4px;font-size:17px}
+#noE{justify-self:center;min-height:46px;padding:0 20px;text-decoration:underline;text-underline-offset:4px;font-size:17px}
+/* Die Station liegt als Bauplan auf dem Tisch */
+#app{background:repeating-linear-gradient(0deg,#b98f5522 0 2px,transparent 2px 46px),repeating-linear-gradient(90deg,#b98f5522 0 2px,transparent 2px 46px),#ead9b4}
+nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
+#panel{box-shadow:0 0 0 3px #cdb78a}
 </style>
+<link rel="stylesheet" href="theater.css?v=2">
 </head>
 <body>
-<div id="app">
+<main id="theater" aria-label="Hinter der Bühne"></main>
+<div class="ro" id="r1"></div><div class="ro" id="r2"></div>
+<div id="app" hidden>
 <nav aria-label="Teile der Station">
-<button id="tH" class="tool" aria-label="Zur Karte"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 14L14 4l11 10M7 12v12h14V12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="t0">Bauen</button><button id="t1">Testen</button><button id="t2">Rätsel</button><button id="t3">Frei spielen</button><button id="tL" class="tool" aria-label="Lupe: ein Teil erklären"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 18l7 7" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button><button id="tR" class="tool" aria-label="Von vorn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 9a10 10 0 1 1-2 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M5 2v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="tH" class="tool" aria-label="Zurück ins Theater"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M17 5L8 14l9 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="t0">Bauen</button><button id="t1">Testen</button><button id="t2">Rätsel</button><button id="t3">Frei spielen</button><button id="tL" class="tool" aria-label="Lupe: ein Teil erklären"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 18l7 7" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button><button id="tR" class="tool" aria-label="Von vorn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 9a10 10 0 1 1-2 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M5 2v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
-<section id="home"><div><h1>Stromreise</h1><p id="hint">Schliesse den Kreis! Dann fliesst der Strom.</p></div><svg id="map" role="group" aria-label="Fünf Stromkreise mit Stationen"></svg><button id="toE">Für Eltern</button></section>
 <div id="play">
 <svg id="board" role="group" aria-label="Steckplatte"></svg>
 <svg id="zoom" viewBox="0 0 1000 700" role="group" aria-label="Teil ganz gross" hidden></svg>
@@ -102,21 +103,21 @@ nav .tool svg{width:28px;height:28px}
 </section>
 </div>
 <section id="eltern" hidden>
-<button id="noE">Zurück zur Reise</button>
+<button id="noE">Zurück ins Theater</button>
 <h2>Für Eltern</h2>
-<p>Die Stromreise begleitet zwanzig Versuche aus «Easy Elektro Start» und zwei aus «Easy Elektro Light» von KOSMOS in fünf Stromkreisen, dazu neun Stationen mit einem eigenen Aufbau. Auf der Übersicht wählt der Hebel an der Batterie den Kreis. Alle Stationen sind offen, die empfohlene nächste blinkt. Jede Station hat vier Teile: bauen, testen, rätseln, frei spielen. Noch ohne Ton.</p>
-<h3>Kreis «Schalter»</h3>
+<p>Die Stromreise begleitet zwanzig Versuche aus «Easy Elektro Start» und zwei aus «Easy Elektro Light» von KOSMOS in den fünf Räumen eines Theaters, dazu neun Stationen mit einem eigenen Aufbau. Die Räume sind dunkel, der Finger ist die Taschenlampe. Alle Stationen sind offen, die empfohlene nächste leuchtet sanft auf. Der Waschbär rollt den Bauplan aus. Jede Station hat vier Teile: bauen, testen, rätseln, frei spielen. Danach bringt das Kind das Ding im Theater selber zum Laufen. Sind alle Stationen eines Raums geschafft, erscheint dort ein Hebel. Sind alle fünf Hebel umgelegt, geht der Vorhang auf. Noch ohne Vorlesestimme.</p>
+<h3>Lichtregie (Schalter)</h3>
 <ul>
 <li><b>Licht an (Versuch 1):</b> Strom fliesst nur im geschlossenen Kreis.</li>
 <li><b>Nur zusammen (36):</b> Zwei Taster hintereinander. Es leuchtet nur, wenn beide gedrückt sind.</li>
 <li><b>Du oder ich (37):</b> Zwei Taster auf eigenen Wegen. Einer genügt.</li>
-<li><b>Die Lichterkette (eigener Aufbau):</b> Drei Lämpchen hintereinander teilen sich die Batterie und leuchten schwach. Mit beiden Tastern bekommt jedes seinen eigenen Weg. Dann leuchten sie hell, und ein herausgedrehtes stört die anderen nicht. In echt braucht es dafür zwei Personen.</li>
+<li><b>Die Lichterkette (eigener Aufbau):</b> Drei Lämpchen hintereinander leisten zusammen mehr Widerstand und leuchten schwach. Falls das Kind nachfragt: Hintereinander teilen sich die Lämpchen die Spannung, nebeneinander bekommt jedes die volle. Mit beiden Tastern bekommt jedes seinen eigenen Weg. Dann leuchten sie hell, und ein herausgedrehtes stört die anderen nicht. In echt braucht es dafür zwei Personen.</li>
 <li><b>Hin und her (30):</b> Der Umschalter schickt den Strom auf den einen oder den anderen Weg.</li>
 <li><b>Licht im Treppenhaus (33):</b> Zwei Umschalter bedienen dasselbe Licht.</li>
 <li><b>Die Ampel (34):</b> Zwei Umschalter steuern drei Lämpchen in der richtigen Folge.</li>
 <li><b>Vier Scheinwerfer (eigener Aufbau, beide Kästen):</b> Drei Umschalter wählen eines von vier Lämpchen. Zwei Entscheidungen genügen: links oder rechts, oben oder unten. Der obere Umschalter liegt eine Lage höher als die zwei anderen.</li>
 </ul>
-<h3>Kreis «Magnete»</h3>
+<h3>Kulissenwerkstatt (Magnete)</h3>
 <ul>
 <li><b>Was klebt am Magnet? (42):</b> Magnete ziehen Eisen an, aber nicht jedes Metall. Sie wirken auch durch Papier.</li>
 <li><b>Der Kompass (43):</b> Die Nadel ist ein Magnet. Durch Streichen wird auch eine Büroklammer zum Magnet.</li>
@@ -125,7 +126,7 @@ nav .tool svg{width:28px;height:28px}
 <li><b>Der Magnet, der festhält (eigener Aufbau):</b> Die Spule kann den Magnetschalter nicht schliessen, aber geschlossen halten.</li>
 <li><b>Unser eigenes Relais (eigener Aufbau):</b> Hilft ein Magnet in der Nähe mit, schaltet die Spule das Licht an und aus.</li>
 </ul>
-<h3>Kreis «Alarm»</h3>
+<h3>Bühne (Alarm)</h3>
 <ul>
 <li><b>Der Türalarm (eigener Aufbau):</b> Solange der Magnet an der Türe nah ist, leuchtet das Lämpchen und es ist still. Geht die Türe auf, muss der Strom durch den Summer. Der Aufbau ist am Kasten noch nicht erprobt. Der Magnet muss sehr nah am Magnetschalter sein, längs daneben. Reicht es an der Türe nicht, geht auch eine Schublade. Die Platte so hinlegen, dass die Türe sie nicht trifft. Das Lämpchen braucht dauernd Strom, darum nach dem Spielen auf Aus stellen. Das Lämpchen nie durch eine Leiste ersetzen, das wäre ein Kurzschluss.</li>
 <li><b>Klick, das Relais (53):</b> Ein Relais ist ein Schalter, den der Strom bedient.</li>
@@ -134,16 +135,16 @@ nav .tool svg{width:28px;height:28px}
 <li><b>Der schlaue Alarm (59):</b> Beides zusammen. Der Alarm verstummt erst, wenn jemand den Taster drückt.</li>
 <li><b>Der Tresor (60):</b> Zwei Umschalter sind der Geheimcode. Bei falschem Code oder falschem Taster lärmt es, bis der Schalter auf Aus steht. Offen ist der Tresor, wenn das Lämpchen leuchtet und es still ist. Mit einem Trick leuchtet es auch bei falschem Code: linker Hebel nach oben, rechter Hebel nach links und beide Taster zugleich. Dann lärmt es aber weiter. Verriegelt wird nichts.</li>
 </ul>
-<h3>Kreis «Motor»</h3>
+<h3>Bühnenmaschinen (Motor)</h3>
 <ul>
 <li><b>Ziehen und stossen (eigener Aufbau):</b> N und S ziehen sich an, gleiche Enden stossen sich ab. Das braucht es, um den Motor zu verstehen.</li>
 <li><b>Der Ventilator (38):</b> Ein Motor macht aus Strom eine Bewegung, mit Magneten und einer Spule.</li>
-<li><b>Langsam oder schnell (41):</b> Die Spule lässt weniger Strom durch. Der Schalter führt daran vorbei.</li>
+<li><b>Langsam oder schnell (41):</b> Die Spule leistet Widerstand, darum fliesst weniger Strom. Der Schalter führt daran vorbei.</li>
 <li><b>Vorwärts und rückwärts (40):</b> Die Stromrichtung bestimmt die Drehrichtung.</li>
-<li><b>Die Motor-Bremse (55):</b> Ein auslaufender Motor bremst sich selber, wenn sein Kreis geschlossen ist. Braucht das Relais aus dem Kreis «Alarm».</li>
+<li><b>Die Motor-Bremse (55):</b> Ein auslaufender Motor bremst sich selber, wenn sein Kreis geschlossen ist. Braucht das Relais von der Bühne.</li>
 <li><b>Abheben! (39):</b> Umgekehrt eingebaut lässt der Motor die Luftschraube fliegen.</li>
 </ul>
-<h3>Kreis «Kabel» (braucht den Kasten «Easy Elektro Light»)</h3>
+<h3>Tonraum: Kabel (braucht den Kasten «Easy Elektro Light»)</h3>
 <ul>
 <li><b>Was leitet? (Light 8):</b> Metalle leiten den Strom, Holz, Glas und Kunststoff nicht.</li>
 <li><b>Der Stolperdraht (Light 16):</b> Der Strom nimmt vor allem den leichten Weg durch das Kabel. Reisst es ab, muss er durch den Summer.</li>
@@ -201,7 +202,7 @@ nav .tool svg{width:28px;height:28px}
 <li>Ein kurz angetippter Taster bleibt hier etwas länger unten als in echt.</li>
 <li>Im Motor muss der Strom in der Spule im richtigen Moment die Richtung wechseln. Dafür sorgen Schleifkontakte. Das Bild zeigt sie, der Text erwähnt sie nicht.</li>
 <li>Wie herum der echte Motor dreht, kann vom Bild abweichen. Wichtig ist nur, dass die Richtung wechselt.</li>
-<li>Ausser bei «Langsam oder schnell» sagen Tempo und Abstand der Pfeile nichts darüber, wie stark der Strom ist.</li>
+<li>Die Anzahl der Pfeile zeigt, wie viel Strom fliesst: Liegen sie dicht hintereinander, fliesst viel Strom. Das gilt in allen Stationen gleich. Kommen zwei Ströme zusammen, sind die Abstände ungleich. Die Werte für Lämpchen, Spule und Motor stammen aus der Anleitung zum Kasten, die übrigen (zum Beispiel für den Summer) sind geschätzt. Ist am Gerät «Bewegung reduzieren» eingeschaltet, stehen die Pfeile still.</li>
 </ul>
 <h3>Lupe und «Von vorn»</h3>
 <p>Mit der Lupe oben rechts erklärt die Reise jedes Teil auf der Platte. Der runde Pfeil daneben setzt einen Teil der Station oder die ganze Station zurück. Die ganze Reise setzt ihr hier zurück:</p>
@@ -210,7 +211,9 @@ nav .tool svg{width:28px;height:28px}
 <p>Stromreise von DrDonik, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a>. Schriften Andika und Fredoka: SIL Open Font License. Privates Projekt, nicht von KOSMOS. Zum Bauen braucht ihr den Kasten und seine Anleitung.</p>
 </section>
 </div>
-<script src="stations.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="stations.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="szenen.js?v=2"></script>
+<script src="theater.js?v=3"></script>
 </body>
 </html>
