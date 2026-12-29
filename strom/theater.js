@@ -56,14 +56,19 @@ for(const t of['pointerup','click'])document.addEventListener(t,wecken,true);
 const satz=()=>$('bT').firstChild.textContent;
 const fertigGeredet=()=>{redet=0;leise(0);const f=nachher;nachher=null;f&&f()};
 /* Schweigen bricht den Satz ab und verwirft, was darauf gewartet hat */
-const schweig=()=>{redet=0;nachher=null;gesagt='';leise(0);RED.pause()};
+const schweig=()=>{vorne?.(-1);vorne=null;redet=0;nachher=null;gesagt='';leise(0);RED.pause()};
 /* Fehlt der Ton (kein Netz, vom Browser gesperrt), geht die Szene trotzdem weiter */
-const sag=t=>{const id=STIMME[t];gesagt=t;RED.pause();if(!id)return fertigGeredet();const m=redet=Math.random(),aus=()=>{if(redet===m)fertigGeredet()};
- leise(1);RED.onended=RED.onerror=aus;RED.src=`audio/${id}.mp3`;const p=RED.play();p&&p.catch(aus);setTimeout(aus,12000)};
+const spiele=pfad=>{RED.pause();if(!pfad)return fertigGeredet();const m=redet=Math.random(),aus=()=>{if(redet===m)fertigGeredet()};
+ leise(1);RED.onended=RED.onerror=aus;RED.src=pfad;const p=RED.play();p&&p.catch(aus);setTimeout(aus,20000)};
+const sag=t=>{gesagt=t;spiele(STIMME[t]&&`audio/${STIMME[t]}.mp3`)};
+/* Vorlesen in den Stationen: Sätze der Reihe nach. dran(i) meldet, welcher gerade gelesen wird, am Schluss und beim Abbruch -1. nach = zuerst den laufenden Satz fertig sprechen */
+let vorne=null;const lies=(L,dran=()=>{},nach)=>{
+ const los=()=>{schweig();vorne=dran;let i=0;const weiter=()=>{if(i>=L.length){vorne=null;return dran(-1)}dran(i);const id=LESEN[L[i++]];nachher=weiter;spiele(id&&`vorlesen/${id}.mp3`)};weiter()};
+ if(nach&&redet){vorne?.(-1);vorne=null;nachher=los}else los()};
 /* f erst ausführen, wenn der Waschbär fertig gesprochen hat, frühestens nach ms. sofort = nicht warten: Hat das Kind gehandelt, folgt die Reaktion gleich, solange der Taster noch gedrückt ist */
 const danach=(f,ms,sofort)=>{const z=s;setTimeout(()=>{if(!noch(z))return;if(redet&&!sofort)nachher=()=>noch(z)&&f();else f()},ms)};
 $('bT').onclick=()=>{if(Z&&!busy)sag(satz())};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&redet){RED.pause();fertigGeredet()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||!redet)return;if(vorne)return schweig();RED.pause();fertigGeredet()});
 /* ---- Zustand ---- */
 let p38=null;const RUHIG=()=>STROM.ruhig.matches,lauf=()=>{const an=fertig(38)&&TH().w[38];$('r38').style.display=an?'':'none';if(an&&!p38&&!RUHIG())p38=$('p38').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1500,iterations:Infinity});if((!an||RUHIG())&&p38){p38.cancel();p38=null}};
 const full=i=>R[i].d.every(d=>fertig(d[0])),auf=i=>full(i)&&TH().on[i],allOn=()=>IDS.every(auf);
@@ -273,7 +278,7 @@ const leave=()=>{redeZu();run++;alarm(false);stumm();fin.style.display='none';$(
 $('finx').onclick=leave;$('bk').onclick=()=>{if(!busy&&performance.now()>sperre)go(null)};$('toE').onclick=()=>STROM.eltern();
 const fit=()=>{const W=innerWidth,H=innerHeight,k=Math.min(W/1491,H/2000);wx=(W/k-1491)/2;for(const i of['fit','fit2']){const e=$(i).style;e.width=1491*k+'px';e.height=2000*k+'px';e.left=(W-1491*k)/2+'px';e.top=(H-2000*k)/2+'px'}st.style.transform=fin.style.transform=`scale(${k})`;anordnen()};
 addEventListener('resize',()=>{const r=w.style.transition;w.style.transition='none';fit();if(!B&&!busy&&!R1&&fin.style.display!=='block')go(room);w.style.transition=r});fit();
-return{da(){if(busy&&B)return;redeZu();run++;alarm(false);stumm();fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null);if(!TH().i)rede('intro')},
+return{lies,schweig,da(){if(busy&&B)return;redeZu();run++;alarm(false);stumm();fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null);if(!TH().i)rede('intro')},
  /* Beim Neuladen mitten in einer Station: Brücke hinter dem Bauplan bereitlegen */
  hinter(nr){room=RAUM(nr);bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');go(room);$('kb').style.display='none';for(const i of['bk','bn'])$(i).style.display='none'},
  async zurueck(nr,f){busy=true;try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');await rolle(0)}finally{busy=false}if(B!==nr)return;if(f)szene('schluss');else sag(satz())}}})();
