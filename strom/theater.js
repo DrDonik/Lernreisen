@@ -144,8 +144,8 @@ const bedien=(e,k,art)=>{let t1=0,down=0,drag=0,p0,v0;
  const kipp=()=>{klack();s[k]=s[k]?0:1;neu()};
  const tippe=()=>{if(art==='zieh'){if(Z.einzeln)for(const j of Z.einzeln)if(j!==k&&s[j])gleite(j,0,400);gleite(k,s[k]>.5?0:1)}else kipp()};
  e.onpointerdown=ev=>{if(phase!=='schluss'&&phase!=='ende')return;if(wartet)return;AC();down=1;try{e.setPointerCapture(ev.pointerId)}catch(_){}if(art==='taster')druck();else if(art==='zieh'){p0=xy(ev);v0=s[k];drag=0;los=1;cancelAnimationFrame(glT[k])}};
- e.onpointermove=ev=>{if(!down||art!=='zieh')return;const[a,b]=Z.zieh[k],d=[b[0]-a[0],b[1]-a[1]],p=xy(ev),q=((p[0]-p0[0])*d[0]+(p[1]-p0[1])*d[1])/(d[0]**2+d[1]**2);if(Math.hypot(p[0]-p0[0],p[1]-p0[1])>14)drag=1;if(drag){if(Z.einzeln)for(const j of Z.einzeln)if(j!==k&&s[j])gleite(j,0,400);s[k]=Math.max(0,Math.min(1,v0+q));male()}};
- e.onpointerup=e.onpointercancel=ev=>{if(!down)return;down=0;if(art==='zieh')los=0;if(art==='taster')return lass();if(ev.type==='pointercancel'&&art!=='zieh')return;if(drag)gleite(k,B===42?s[k]>.9?1:s[k]:s[k]>.5?1:0,250);else tippe()};
+ e.onpointermove=ev=>{if(!down||!Z||art!=='zieh')return;const[a,b]=Z.zieh[k],d=[b[0]-a[0],b[1]-a[1]],p=xy(ev),q=((p[0]-p0[0])*d[0]+(p[1]-p0[1])*d[1])/(d[0]**2+d[1]**2);if(Math.hypot(p[0]-p0[0],p[1]-p0[1])>14)drag=1;if(drag){if(Z.einzeln)for(const j of Z.einzeln)if(j!==k&&s[j])gleite(j,0,400);s[k]=Math.max(0,Math.min(1,v0+q));male()}};
+ e.onpointerup=e.onpointercancel=ev=>{if(!down)return;down=0;if(!Z)return;if(art==='zieh')los=0;if(art==='taster')return lass();if(ev.type==='pointercancel'&&art!=='zieh')return;if(drag)gleite(k,B===42?s[k]>.9?1:s[k]:s[k]>.5?1:0,250);else tippe()};
  e.onkeydown=ev=>{if((ev.key==='Enter'||ev.key===' ')&&!ev.repeat&&(phase==='schluss'||phase==='ende')&&!wartet){ev.preventDefault();if(art==='taster'){druck();lass()}else tippe()}}};
 const WORT={taster:'Taster',schalter:'Ein-Aus-Schalter',um:'Hebel',zieh:'Ziehen',tipp:'Antippen'};
 const HOF=Object.entries({gelb:'#fff0a8',ro:'#ff5a48',ge:'#ffd92e',gr:'#3ddc5a'}).map(([k,f])=>`<radialGradient id="hof_${k}"><stop stop-color="${f}" stop-opacity=".95"/><stop offset=".45" stop-color="${f}" stop-opacity=".5"/><stop offset="1" stop-color="${f}" stop-opacity="0"/></radialGradient>`).join('');
@@ -181,7 +181,8 @@ $('bB').onclick=()=>{if(!busy)raus()};
 const rolle=async auf=>{const H=innerHeight,a=$('app');noise(1,2400,.16,k=>Math.sin(Math.PI*k)*(.4+.6*Math.random()));$('r1').style.cssText='display:block;top:-8px';$('r2').style.display='block';
  const q={duration:900,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'},K=auf?[0,H]:[H,0],x=a.animate(K.map(h=>({clipPath:`inset(0 0 ${H-h}px 0)`})),q),y=$('r2').animate(K.map(h=>({top:Math.max(0,h-28)+'px'})),q);
  await Promise.race([y.finished,sleep(1300)]);if(!auf)STROM.zu();x.cancel();y.cancel();$('r1').style.display=$('r2').style.display='none'};
-const plan=async()=>{if(busy||!B)return;busy=true;try{AC();klack();laerm(0);clearInterval(windT);windT=0;TH().h[B]=1;STROM.vor(B);await rolle(1);cancelAnimationFrame(bild)}finally{busy=false}};
+/* ruhe() beendet die Szene, damit keine verspäteten Rückrufe Wind oder Summer hinter dem Bauplan neu starten. B bleibt für den Rückweg */
+const plan=async()=>{if(busy||!B)return;busy=true;try{AC();klack();TH().h[B]=1;const nr=B;ruhe();B=nr;STROM.vor(B);await rolle(1)}finally{busy=false}};
 $('bP').onclick=plan;$('bG').onclick=()=>{if(busy)return;if(phase==='ende')return raus();plan()};
 /* ---- Finale ---- */
 let run=0;const P=['seil','greif','hat','achsel','ohren','renn','bow'];
