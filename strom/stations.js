@@ -15,7 +15,8 @@ const kurve=P=>P.slice(1).flatMap((q,i)=>{const a=P[i-1]||P[i],b=P[i],d=P[i+2]||
 const S8=[[600,200],[700,110],[810,130]],R8=[[600,400],[720,500],[900,500]],
  L8={s:{los:[...S8,[850,205]],ding:[...S8,[852,300]],zu:[...S8,[905,300]]},r:{los:[...R8,[1015,395]],ding:[...R8,[1002,300]],zu:[...R8,[945,300]]}},
  L16={zu:[[300,200],[400,95],[620,60],[800,120],[885,300],[860,500],[720,520],[600,400]],ab:[[300,200],[400,95],[620,60],[800,120],[880,300],[850,500],[760,630],[640,660]]},
- L104={r:[[300,700],[250,620],[320,540],[400,500]],s:[[600,500],[680,550],[690,640],[600,700]]},
+ L104={r:[[600,700],[690,640],[680,550],[600,500]],s:[[400,500],[320,540],[250,620],[300,700]]},
+ L109={r:[[600,700],[540,640],[540,560],[600,500]],s:[[900,700],[940,620],[880,540],[800,500]]},
  L105={s:[[800,500],[880,560],[880,640],[800,700]],r:[[700,500],[720,590],[660,650],[600,700]]};
 /* Wie viel Strom fliesst, in Ampere. Einzige Stelle für diese Werte: Daraus folgt in allen Stationen und Brücken die Anzahl der Pfeile, ein einzelnes Lämpchen ist der Massstab. */
 const AMPERE={
@@ -624,10 +625,10 @@ const ST=[
  free:'Tippe auf das rote Kabel. Reisse es ab und stecke es wieder an.'},
 
 {nr:104,name:'Die Klingel nebenan',ic:'klingel',platten:[OBEN,UNTEN],hold:250,
- parts:[{t:'taster',x:400,y:500,l:1},{t:'batt',x:300,y:900,rot:180,l:1,tip:'Drehe es um. Das Plus ist jetzt oben.'},{t:'summer',x:600,y:900,rot:180,l:1,tip:'Das Plus zeigt nach oben.'},{w:[3,9,6,9],l:2},
- {kab:'rot',l:2,p:L104.r,wo:'Es geht von Platte zu Platte: von E2 oben zu A3 unten.'},{kab:'schwarz',l:2,p:L104.s,id:'last',wo:'Es geht von E4 oben zu A6 unten.',tip:'Jetzt ist der Strom dran.'}],
+ parts:[{t:'taster',x:400,y:500,l:1},{t:'batt',x:600,y:900,rot:180,l:1,tip:'Drehe es um. Das Plus ist jetzt oben.'},{t:'summer',x:300,y:900,rot:180,l:1,tip:'Das Plus zeigt nach oben.'},{w:[3,9,6,9],l:2},
+ {kab:'rot',l:2,p:L104.r,wo:'Es geht von Platte zu Platte: von E4 oben zu A6 unten.'},{kab:'schwarz',l:2,p:L104.s,id:'last',wo:'Es geht von E2 oben zu A3 unten.',tip:'Jetzt ist der Strom dran.'}],
  built:'Alle 6 Teile stecken. Zwei Platten, aber nur ein Kreis!',
- paths:[{w:[...kurve(L104.r),...kurve(L104.s),[600,900],[300,900],[300,700]],on:c=>c.btn,buzz:1,need:['last']}],
+ paths:[{w:[...kurve(L104.r),...kurve(L104.s),[300,900],[600,900],[600,700]],on:c=>c.btn,buzz:1,need:['last']}],
  steps:[
  {s:{power:1},h:'Zwei Platten',t:'Oben ist deine kleine Platte mit dem Taster. Unten ist die grosse mit dem Summer. Zwei Kabel verbinden sie.',b:'Los!'},
  {s:{power:1},h:Q,t:'Du drückst den Taster. Wo lärmt es?',o:['Bei deiner Platte','Bei der grossen Platte'],r:1,act:'press',do:'Probiere es aus. Drücke den Taster.'},
@@ -637,7 +638,7 @@ const ST=[
  {s:{power:1},h:'Hilfe!',t:'Dreimal kurz, dreimal lang, dreimal kurz: Das heisst SOS. So riefen Schiffe um Hilfe.',pic:'sos'}],
  quiz:[
  {s:{power:1,miss:'last'},h:'Ein Kabel fehlt',t:'Das schwarze Kabel ist weg. Du drückst den Taster. Was passiert?',o:['Es lärmt leiser','Es lärmt wie vorher','Gar nichts'],r:2,demo:[{btn:1},{btn:0}],ok:'Genau! Der Strom muss hin und auch wieder zurück. Mit einem Kabel gibt es keinen Kreis.',no:['Ein halber Kreis gibt nicht halben Strom. Kommt der Strom wieder zurück?','Fahre dem Kreis mit dem Finger nach. Kommst du ganz herum?']},
- {s:{power:1},h:'Finde die Lücke',t:'Es ist still. Wo hat der Kreis eine Lücke?',spots:[[500,500,'Taster'],[600,800,'Summer'],[300,700,'Rotes Kabel']],r:0,ok:'Genau! Eine Lücke auf deiner Platte macht es drüben still.',no:['','Der Summer ist ganz. Er bekommt nur keinen Strom.','Das rote Kabel steckt auf beiden Seiten.']},
+ {s:{power:1},h:'Finde die Lücke',t:'Es ist still. Wo hat der Kreis eine Lücke?',spots:[[500,500,'Taster'],[300,800,'Summer'],[600,700,'Rotes Kabel']],r:0,ok:'Genau! Eine Lücke auf deiner Platte macht es drüben still.',no:['','Der Summer ist ganz. Er bekommt nur keinen Strom.','Das rote Kabel steckt auf beiden Seiten.']},
  {s:{power:1},h:'Viel längere Kabel',t:'Du nimmst Kabel bis ins andere Zimmer und drückst. Wann lärmt es?',o:['Erst nach ein paar Sekunden','Sofort','Erst beim Loslassen'],r:1,ok:'Genau! Der Strom beginnt im ganzen Kreis fast zur gleichen Zeit zu fliessen.',no:['Denke an den Lichtschalter. Wie lange wartest du auf das Licht?','','Beim Loslassen geht der Kreis auf. Dann ist es still.']}],
  end:'Baue die Klingel in echt. Stelle die Platten weit auseinander. Macht Zeichen ab: Was heisst kurz? Was heisst lang?',
  free:'Halte den Taster kurz oder lange. Schickst du SOS?'},
@@ -710,12 +711,12 @@ const ST=[
  free:'Lege die Hebel um. Findest du alle vier Scheinwerfer?'},
 
 {nr:109,name:'Ruf und Antwort',ic:'ruf',platten:[OBEN,UNTEN],hold:250,
- parts:[{t:'taster',x:800,y:300,rot:90,l:1,c:'btn2',nm:'Oberer Taster'},{t:'summer',x:400,y:300,l:1,c:'s2',nm:'Oberer Summer',tip:'Das Plus zeigt nach unten.'},{w:[4,3,8,3],l:2},
- {t:'batt',x:600,y:900,l:1},{t:'taster',x:300,y:700,rot:90,l:1,c:'btn',nm:'Unterer Taster'},{t:'summer',x:800,y:700,l:1,c:'s1',nm:'Unterer Summer',tip:'Das Plus zeigt nach unten.'},{w:[3,11,3,11],l:1},{w:[8,11,8,11],l:1},{w:[6,9,6,9],l:2},{w:[8,9,8,9],l:2},{w:[3,9,3,11],l:2},{w:[6,11,8,11],l:2},{w:[8,9,8,11],l:3},{w:[3,11,6,11],l:3},
- {kab:'rot',l:2,p:[[300,700],[250,610],[330,540],[400,500]],id:'rot',wo:'Es geht von A3 unten zu E2 oben.'},{kab:'schwarz',l:2,p:[[800,700],[880,640],[870,560],[800,500]],id:'schwarz',wo:'Es geht von A8 unten zu E6 oben.'},{w:[6,3,6,9],l:3,id:'last',wo:'Er geht von Platte zu Platte: von C4 oben zu C6 unten.',tip:'Schiebe die Platten zurecht, bis er passt. Jetzt ist der Strom dran.'}],
+ parts:[{w:[4,3,8,3],l:1},{w:[6,5,6,5],l:1,tip:'Darauf kommt gleich der Summer.'},{w:[8,5,8,5],l:1,tip:'Darauf kommt gleich der Taster.'},{t:'summer',x:600,y:300,l:2,c:'s2',nm:'Oberer Summer',tip:'Das Plus zeigt nach unten.'},{t:'taster',x:800,y:300,rot:90,l:2,c:'btn2',nm:'Oberer Taster'},
+ {t:'batt',x:400,y:900,l:1},{t:'taster',x:600,y:700,rot:90,l:1,c:'btn',nm:'Unterer Taster'},{t:'summer',x:900,y:700,l:1,c:'s1',nm:'Unterer Summer',tip:'Das Plus zeigt nach unten.'},{w:[9,11,9,11],l:1},{w:[4,11,9,11],l:2},{w:[6,9,6,9],l:2},{w:[9,9,9,9],l:2},{w:[6,9,6,11],l:3},{w:[9,9,9,11],l:3},
+ {kab:'rot',l:3,p:L109.r,id:'rot',wo:'Es geht von A6 unten zu E4 oben.'},{kab:'schwarz',l:3,p:L109.s,id:'schwarz',wo:'Es geht von A9 unten zu E6 oben.'},{w:[4,3,4,9],l:2,id:'last',wo:'Er geht von Platte zu Platte: von C2 oben zu C4 unten.',tip:'Schiebe die Platten zurecht, bis er passt. Jetzt ist der Strom dran.'}],
  built:'Alle 17 Teile stecken. Zwei Platten, zwei Taster, zwei Summer, aber nur eine Batterie.',
- paths:[{w:[[600,1100],[300,1100],...kurve([[300,700],[250,610],[330,540],[400,500]]),[400,300],[600,300],[600,1100]],on:c=>c.btn,buzz:'s2',need:['rot']},
- {w:[[600,1100],[800,1100],...kurve([[800,700],[880,640],[870,560],[800,500]]),[800,300],[600,300],[600,1100]],on:c=>c.btn2,buzz:'s1',need:['schwarz'],f:'#7fdcff'}],
+ paths:[{w:[[400,1100],[600,1100],...kurve(L109.r),[600,300],[400,300],[400,1100]],on:c=>c.btn,buzz:'s2',need:['rot']},
+ {w:[[400,1100],[900,1100],...kurve(L109.s),[800,300],[400,300],[400,1100]],on:c=>c.btn2,buzz:'s1',need:['schwarz'],f:'#7fdcff'}],
  steps:[
  {s:{power:1},h:'Zwei Plätze',t:'Unten sitzt du. Oben sitzt der Waschbär. Jeder hat einen Taster und einen Summer.',b:'Los!'},
  {s:{power:1},h:Q,t:'Du drückst deinen Taster. Wo lärmt es?',o:['Bei dir unten','Oben beim Waschbär'],r:1,act:'press',do:'Probiere es aus. Drücke den unteren Taster.'},
