@@ -35,7 +35,9 @@ fin.innerHTML=`<img class="f" id="saal" src="img/saal.webp" alt=""><div class="h
 /* ---- Geräusche ---- */
 let ac;const AC=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();return ac};
 const tone=(f,d,ty='sine',v=.15,f2=f,at=0)=>{try{const a=AC(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}};
-const noise=(d,f,v,shape)=>{try{const a=AC(),n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*shape(i/n);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(a.destination);s.start()}catch(e){}};
+/* Laufendes Rauschen (Wind, Applaus), damit es sich beim Verlassen abstellen lässt */
+const rausch=new Set(),stumm=()=>{rausch.forEach(q=>{try{q.stop()}catch(e){}});rausch.clear()};
+const noise=(d,f,v,shape)=>{try{const a=AC(),n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*shape(i/n);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(a.destination);rausch.add(s);s.onended=()=>rausch.delete(s);s.start()}catch(e){}};
 const gong=(at=0)=>[98,147,233,311].forEach((f,i)=>tone(f,2.6-i*.4,'sine',.16/(i+1),f*.985,at)),klack=()=>{tone(190,.07,'square',.12,80);tone(900,.04,'triangle',.1)},wind=d=>noise(d,480,.55,k=>Math.sin(Math.PI*k)*(.7+.3*Math.sin(k*19))),beep=()=>tone(740,.2,'square',.05,740),
  clap=d=>noise(d,1500,.6,k=>Math.sin(Math.PI*Math.min(1,k*1.15))**.6*(Math.random()<.06?1.6:.35));
 const boen=(e,n,W,ri)=>{if(STROM.ruhig.matches)return;for(let i=0;i<n;i++){e.insertAdjacentHTML('beforeend',`<div class="wd" style="${ri>0?'left':'right'}:-300px;top:${12+Math.random()*50}%;width:${120+Math.random()*200}px;opacity:0"></div>`);const d=e.lastElementChild;d.animate([{transform:'none',opacity:0},{opacity:.9,offset:.3},{transform:`translateX(${ri*(W+500)}px)`,opacity:0}],{duration:1100,delay:i*150,fill:'both'}).onfinish=()=>d.remove()}};
@@ -91,7 +93,7 @@ w.onpointerup=e=>{if(!mv)tap(...pt(e))};
 const t0=performance.now(),auto=t=>{if(man||RUHIG())return;const k=(t-t0)/1000;beam(745+470*Math.sin(k*.8),900+700*Math.sin(k*.47));requestAnimationFrame(auto)};if(RUHIG())beam(745,900);else requestAnimationFrame(auto);
 /* «Bewegung reduzieren» wirkt auch, wenn es während des Spielens umgestellt wird. Eigene Abfrage, weil das Ereignis ausbleibt, wenn matches vorher gelesen wurde */
 const wechsel=matchMedia(STROM.ruhig.media);
-wechsel.addEventListener('change',()=>{lauf();if(!RUHIG())requestAnimationFrame(auto);if(Z&&phase!=='still'&&phase!=='halb')male();if($('red').getAnimations().length)alarm(true)});
+wechsel.addEventListener('change',()=>{lauf();if(RUHIG()){document.querySelectorAll('.wd').forEach(e=>e.remove());steh()}else requestAnimationFrame(auto);if(Z&&phase!=='still'&&phase!=='halb')male();if($('red').getAnimations().length)alarm(true)});
 /* ---- Brücke: gemaltes Ding und Stromkreis ---- */
 const br=$('br'),sz=$('sz');
 let B=0,Z=null,s={},phase='',wartet=0,drehA={},los=0;
@@ -106,6 +108,10 @@ const o={t(id,x=0,y=0,r=0){const e=$('z_'+id);if(e)e.style.transform=`translate(
  mit(k,x,y){const e=sz.querySelector(`#hz [data-k="${k}"]`);if(e)e.style.transform=`translate(${x}px,${y}px)`},
  weg(id,x,ms,ea){const e=$('z_'+id);e.style.transition=`transform ${ms}ms ${ea}`;e.style.transform=`translate(${x}px,0)`}};
 const STARTTEXT={still:'Bauplan ausrollen',halb:'Weiterbauen'};
+/* Räder und Rotoren sofort anhalten */
+const steh=()=>{for(const k in drehA){drehA[k]._v=0;drehA[k].playbackRate=0}};
+/* noch(z): Läuft die Szene mit dem Zustand z noch? Verspätete Rückrufe eines früheren Besuchs zählen nicht mehr, auch wenn dieselbe Szene wieder offen ist */
+const noch=z=>Z&&s===z;
 /* Zustand anzeigen. Ruft nichts auf, was selber wieder zeichnet */
 const male=()=>{if(!Z)return;Z.merk&&Z.merk(s);Z.rechne&&Z.rechne(s);const an=phase!=='still';
  sz.querySelectorAll('[data-an]').forEach(e=>{const k=e.dataset.an;e.classList.toggle('on',an&&!!s[k])});
@@ -129,21 +135,20 @@ let bild=0;const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM
 const schritt=()=>Z.schritte[s.n];
 /* Ring um das, was als Nächstes dran ist */
 const zeigSchritt=()=>{const q=phase==='schluss'&&schritt(),K=q&&q.k&&!wartet?[].concat(q.k):[];sz.querySelectorAll('#hz [data-k]').forEach(e=>e.classList.toggle('soll',K.includes(e.dataset.k)));$('bT').textContent=phase==='ende'?Z.ende:q?q.t:$('bT').textContent};
-const weiter=()=>{const m=B,z=Z;s.n++;wartet=0;const q=schritt();
+const weiter=()=>{const z=s;s.n++;wartet=0;const q=schritt();
  if(!q){phase='ende';TH().w[B]=1;save();male();zeigSchritt();anordnen();tone(523,.14,'triangle',.15);tone(784,.25,'triangle',.15,784,.13);return}
- q.vor&&q.vor(s);if(q.nach)Z.zurueck(s,o);male();if(!q.tu&&q.ok(s)&&s.n)return weiter();zeigSchritt();if(q.tu){wartet=1;setTimeout(()=>{if(B!==m||Z!==z)return;q.tu(s);klack();male();setTimeout(()=>B===m&&Z===z&&weiter(),q.w||900)},700)}};
-const pruef=()=>{if(phase!=='schluss'||wartet)return;const q=schritt();if(q.ok&&q.ok(s)){wartet=1;zeigSchritt();const m=B,z=Z;setTimeout(()=>B===m&&Z===z&&weiter(),q.w||700)}};
-/* Verspätete Rückrufe einer verlassenen Szene zählen nicht mehr */
-const folge=()=>{const m=s;Z.folge&&Z.folge(s,()=>{if(Z&&s===m)neu()})};
+ q.vor&&q.vor(s);if(q.nach)Z.zurueck(s,o);male();if(!q.tu&&q.ok(s)&&s.n)return weiter();zeigSchritt();if(q.tu){wartet=1;setTimeout(()=>{if(!noch(z))return;q.tu(s);klack();male();setTimeout(()=>noch(z)&&weiter(),q.w||900)},700)}};
+const pruef=()=>{if(phase!=='schluss'||wartet)return;const q=schritt();if(q.ok&&q.ok(s)){wartet=1;zeigSchritt();const z=s;setTimeout(()=>noch(z)&&weiter(),q.w||700)}};
+const folge=()=>{const m=s;Z.folge&&Z.folge(s,()=>{if(noch(m))neu()})};
 const neu=()=>{male();folge();pruef();
  if(Z.faellt&&!los&&Z.faellt(s))for(const k in Z.zieh)if(s[k]>0)gleite(k,0,500)};
-let glT={};const gleite=(k,ziel,ms=600)=>{cancelAnimationFrame(glT[k]);const von=s[k],t0=performance.now(),m=Z,f=t=>{if(Z!==m)return;const q=Math.min(1,(t-t0)/ms),e=q*q*(3-2*q);s[k]=von+(ziel-von)*e;if(q<1){male();glT[k]=requestAnimationFrame(f)}else{s[k]=ziel;glT[k]=0;neu()}};glT[k]=requestAnimationFrame(f)};
+let glT={};const gleite=(k,ziel,ms=600)=>{cancelAnimationFrame(glT[k]);const von=s[k],t0=performance.now(),m=s,f=t=>{if(!noch(m))return;const q=Math.min(1,(t-t0)/ms),e=q*q*(3-2*q);s[k]=von+(ziel-von)*e;if(q<1){male();glT[k]=requestAnimationFrame(f)}else{s[k]=ziel;glT[k]=0;neu()}};glT[k]=requestAnimationFrame(f)};
 /* Bedienung: Taster (halten oder tippen), Hebel, Dinge ziehen */
 const bedien=(e,k,art)=>{let t1=0,down=0,drag=0,p0,v0;
  const xy=ev=>{const r=sz.createSVGPoint();r.x=ev.clientX;r.y=ev.clientY;const q=r.matrixTransform(sz.getScreenCTM().inverse());return[q.x,q.y]};
- const druck=()=>{if(s[k]&&!Z.halten)return;if(Z.puls){if(los)return;los=1;if(Z.zurueck&&s.x)Z.zurueck(s,o);const m=Z;setTimeout(()=>{if(Z!==m)return;s[k]=1;Z.lauf(s,o,'an');klack();neu();setTimeout(()=>{if(Z!==m)return;s[k]=0;Z.lauf(s,o,'aus');neu();los=0},Z.puls)},s.x===0&&Z.zurueck&&s._z?950:0);s._z=1;return}
+ const druck=()=>{if(s[k]&&!Z.halten)return;if(Z.puls){if(los)return;los=1;if(Z.zurueck&&s.x)Z.zurueck(s,o);const m=s;setTimeout(()=>{if(!noch(m))return;s[k]=1;Z.lauf(s,o,'an');klack();neu();setTimeout(()=>{if(!noch(m))return;s[k]=0;Z.lauf(s,o,'aus');neu();los=0},Z.puls)},s.x===0&&Z.zurueck&&s._z?950:0);s._z=1;return}
   klack();if(Z.halten){s[k]=s[k]?0:1;return neu()}s[k]=1;t1=performance.now();neu()};
- const lass=()=>{if(Z.halten||Z.puls||!s[k])return;const m=Z;setTimeout(()=>{if(Z===m&&!down){s[k]=0;neu()}},Math.max(0,1200-(performance.now()-t1)))};
+ const lass=()=>{if(Z.halten||Z.puls||!s[k])return;const m=s;setTimeout(()=>{if(noch(m)&&!down){s[k]=0;neu()}},Math.max(0,1200-(performance.now()-t1)))};
  const kipp=()=>{klack();s[k]=s[k]?0:1;neu()};
  const tippe=()=>{if(art==='zieh'){if(Z.einzeln)for(const j of Z.einzeln)if(j!==k&&s[j])gleite(j,0,400);gleite(k,s[k]>.5?0:1)}else kipp()};
  e.onpointerdown=ev=>{if(phase!=='schluss'&&phase!=='ende')return;if(wartet)return;AC();down=1;try{e.setPointerCapture(ev.pointerId)}catch(_){}if(art==='taster')druck();else if(art==='zieh'){p0=xy(ev);v0=s[k];drag=0;los=1;cancelAnimationFrame(glT[k])}};
@@ -176,7 +181,7 @@ const szene=p=>{phase=p;$('sz').querySelectorAll('.aus').forEach(e=>e.classList.
 const male0=()=>{const p=phase;phase='still';male();phase=p;o.wb('')};
 const rein=async nr=>{if(busy)return;busy=true;hide();$('kb').style.display='none';S.k=KR.findIndex(k=>k.nr.includes(nr));const[,mx,my]=DING(nr),k=3.1;for(const i of['bk','bn','toE'])$(i).style.display='none';w.style.transform=`translate(${745-mx*k}px,${1000-my*k}px) scale(${k})`;tone(300,.35,'triangle',.08,520);
  await sleep(480);try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});$('bR').animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});await sleep(400)}finally{busy=false}};
-const ruhe=()=>{plan0='';laerm(0);clearInterval(windT);windT=0;Z=null;B=0;phase=''};
+const ruhe=()=>{plan0='';laerm(0);clearInterval(windT);windT=0;cancelAnimationFrame(bild);for(const k in drehA)drehA[k].cancel();drehA={};Z=null;B=0;phase=''};
 /* Beim Ausblenden nimmt die Brücke keine Berührung mehr an, sonst startet ein zweites Antippen einen Bauplan ohne Station */
 const raus=()=>{const nr=B;if(!nr)return;ruhe();sperre=performance.now()+450;br.style.pointerEvents='none';br.animate([{opacity:1},{opacity:0}],{duration:380}).onfinish=()=>{if(!Z)br.style.display='none'};go(RAUM(nr));if(full(room)&&!auf(room))setTimeout(klack,500)};
 $('bB').onclick=()=>{if(!busy)raus()};
@@ -221,11 +226,11 @@ const show=async()=>{const me=++run,ok=()=>me===run;const W=async p=>{await p;if
  await W(sleep(900));pose('bow',500,1330);await W(an('p_bow',[{transform:'translateX(-1000px)'},{transform:'none'}],900,{fill:'none'}));
  for(let i=0;i<2;i++){await W(an('p_bow',[{transform:'none'},{transform:'rotate(13deg)'},{transform:'none'}],1100,{fill:'none'}))}
  await W(sleep(900));$('cone').style.opacity=0;an('mond',[{transform:'translateY(590px)'},{transform:'none'}],1500);fin.classList.remove('auf');await W(sleep(2500));$('end').style.display='flex';busy=false}catch(e){if(e!==0)throw e}};
-const leave=()=>{run++;alarm(false);fin.style.display='none';$('finx').style.display='none';busy=false;go(null)};
+const leave=()=>{run++;alarm(false);stumm();fin.style.display='none';$('finx').style.display='none';busy=false;go(null)};
 $('nm').onclick=show;$('zr').onclick=$('finx').onclick=leave;$('bk').onclick=()=>{if(!busy&&performance.now()>sperre)go(null)};$('toE').onclick=()=>STROM.eltern();
 const fit=()=>{const W=innerWidth,H=innerHeight,k=Math.min(W/1491,H/2000);wx=(W/k-1491)/2;for(const i of['fit','fit2']){const e=$(i).style;e.width=1491*k+'px';e.height=2000*k+'px';e.left=(W-1491*k)/2+'px';e.top=(H-2000*k)/2+'px'}st.style.transform=fin.style.transform=`scale(${k})`;anordnen()};
 addEventListener('resize',()=>{const r=w.style.transition;w.style.transition='none';fit();if(!B)go(room);w.style.transition=r});fit();
-return{da(){if(busy&&B)return;run++;fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null)},
+return{da(){if(busy&&B)return;run++;alarm(false);stumm();fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null)},
  /* Beim Neuladen mitten in einer Station: Brücke hinter dem Bauplan bereitlegen */
  hinter(nr){room=RAUM(nr);bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');go(room);$('kb').style.display='none';for(const i of['bk','bn'])$(i).style.display='none'},
  async zurueck(nr,f){busy=true;try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');await rolle(0)}finally{busy=false}if(f&&B===nr)szene('schluss')}}})();
