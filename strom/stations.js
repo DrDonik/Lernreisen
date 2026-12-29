@@ -634,7 +634,7 @@ const ST=[
  {s:{power:1,miss:'last'},h:'Ein Kabel fehlt',t:'Das schwarze Kabel ist weg. Du drückst den Taster. Was passiert?',o:['Es lärmt leiser','Es lärmt wie vorher','Gar nichts'],r:2,demo:[{btn:1},{btn:0}],ok:'Genau! Der Strom muss hin und auch wieder zurück. Mit einem Kabel gibt es keinen Kreis.',no:['Ein halber Kreis gibt nicht halben Strom. Kommt der Strom wieder zurück?','Fahre dem Kreis mit dem Finger nach. Kommst du ganz herum?']},
  {s:{power:1},h:'Finde die Lücke',t:'Es ist still. Wo hat der Kreis eine Lücke?',spots:[[500,500,'Taster'],[600,800,'Summer'],[300,700,'Rotes Kabel']],r:0,ok:'Genau! Eine Lücke auf deiner Platte macht es drüben still.',no:['','Der Summer ist ganz. Er bekommt nur keinen Strom.','Das rote Kabel steckt auf beiden Seiten.']},
  {s:{power:1},h:'Viel längere Kabel',t:'Du nimmst Kabel bis ins andere Zimmer und drückst. Wann lärmt es?',o:['Erst nach ein paar Sekunden','Sofort','Erst beim Loslassen'],r:1,ok:'Genau! Der Strom beginnt im ganzen Kreis fast zur gleichen Zeit zu fliessen.',no:['Denke an den Lichtschalter. Wie lange wartest du auf das Licht?','','Beim Loslassen geht der Kreis auf. Dann ist es still.']}],
- end:'Baue die Klingel in echt. Macht Zeichen ab: Was heisst kurz? Was heisst lang?',
+ end:'Baue die Klingel in echt. Stelle die Platten weit auseinander. Macht Zeichen ab: Was heisst kurz? Was heisst lang?',
  free:'Halte den Taster kurz oder lange. Schickst du SOS?'},
 
 {nr:105,name:'Das Relais hilft weiter',ic:'telegraf',platten:[OBEN,UNTEN],
@@ -654,7 +654,7 @@ const ST=[
  {s:{power:1,btn:1,relay:1},h:'Zwei Kreise',t:'Wo berührt der gelbe Kreis das Relais?',spots:[[700,700,'Spule'],[662,900,'Kontakt unten'],[700,800,'Hebel']],r:0,ok:'Genau! Der gelbe Strom macht nur die Spule zum Magnet.',no:['','Dort läuft der blaue Strom für den Summer durch.','Den Hebel zieht die Spule. Der Strom darin ist blau.']},
  {s:{power:1,miss:'b2'},h:'Unten fehlt die Batterie',t:'Die untere Batterie ist weg. Du drückst den Taster oben. Was passiert?',o:['Das Relais klickt, aber es bleibt still','Alles geht wie vorher','Gar nichts'],r:0,demo:[{btn:1},{btn:0}],ok:'Genau! Die Spule hat noch Strom von oben. Der Summer hat keinen mehr.',no:['','Woher bekommt der Summer seinen Strom?','Die obere Batterie ist noch da. Welches Teil weckt sie?']},
  {s:{power:1},h:'Noch viel weiter',t:'Deine Nachricht soll in eine noch fernere Stadt. Was hilft?',o:['Ein lauterer Summer','Fester auf den Taster drücken','Noch ein Relais mit einer Batterie'],r:2,ok:'Genau! Jedes Relais schickt die Nachricht mit frischem Strom weiter.',no:['Der Summer braucht Strom. Kommt noch genug an?','Ein Taster ist nur zu oder offen. Mehr Strom gibt festes Drücken nicht.']}],
- end:'Baue es in echt. Einer schickt Zeichen, einer schreibt sie auf.',
+ end:'Baue es in echt. Stelle die Platten weit auseinander. Einer schickt Zeichen, einer schreibt sie auf.',
  free:'Schicke Zeichen mit dem Taster. Schau auf die zwei Kreise.'},
 
 {nr:107,name:'Die Lichterkette',ic:'kette',
