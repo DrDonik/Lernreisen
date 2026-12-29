@@ -216,3 +216,11 @@ const Z={
  schritte:[{t:'Drück die Taste.',k:'a',ok:s=>s.b,w:1800}],ende:'Gong! Zwei Kreise, und sie treffen sich nie.'}
 };
 return Z})();
+/* Intro vor der ersten Übersicht, Outro nach dem Finale: [Pose, Satz]. Weiter geht es immer per Tipp */
+const REDEN={
+ intro:[['jump','Heute Abend ist Premiere! Wir spielen unser Stück zum ersten Mal.'],
+  ['achsel','Aber wir müssen noch alles vorbereiten. Alle Geräte brauchen Strom!'],
+  ['plan1','Hilfst du mir? Nimm die Taschenlampe mit!']],
+ outro:[['jump','Alles hat super geklappt! Das Publikum war begeistert.'],
+  ['bow','Vielen Dank für deine Hilfe!'],
+  ['plan2','Du darfst gerne an allen Geräten weiterspielen.']]};

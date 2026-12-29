@@ -122,4 +122,10 @@ const STIMME={
 "Zuerst drücke ich den oberen Taster.":'30ddc801',
 "Zuerst ein leiser Wind, dann ein Sturm. Geht das?":'9abba0e6',
 "Zweimal heisst Ja. Jetzt reden wir ohne Worte!":'e5581b07',
+'Heute Abend ist Premiere! Wir spielen unser Stück zum ersten Mal.':'57690bc4',
+'Aber wir müssen noch alles vorbereiten. Alle Geräte brauchen Strom!':'1aa6fd03',
+'Hilfst du mir? Nimm die Taschenlampe mit!':'8d3b1a25',
+'Alles hat super geklappt! Das Publikum war begeistert.':'557a1b2a',
+'Vielen Dank für deine Hilfe!':'24eb1285',
+'Du darfst gerne an allen Geräten weiterspielen.':'878a126c'
 };
