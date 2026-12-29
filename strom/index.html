@@ -29,6 +29,8 @@ nav button[aria-current=true]{background:var(--paper);color:var(--ink)}
 nav button.done::after{content:"";display:inline-block;width:9px;height:15px;border:solid currentColor;border-width:0 4px 4px 0;transform:rotate(42deg);margin-left:10px}
 #play{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,31%);gap:12px}
 #play>*{min-height:0}
+/* Eigener Rahmen: Safari bis iOS 26 rechnet height:100% eines SVG direkt im Raster auf das ganze Raster statt auf die Zeile */
+#tafel{position:relative}#board,#zoom{position:absolute;inset:0}
 #board{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
 #panel{background:var(--paper);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 #dots{display:flex;gap:6px;flex-wrap:wrap}
@@ -88,7 +90,7 @@ nav .tool svg{width:28px;height:28px}
 nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 #panel{box-shadow:0 0 0 3px #cdb78a}
 </style>
-<link rel="stylesheet" href="theater.css?v=3">
+<link rel="stylesheet" href="theater.css?v=4">
 </head>
 <body>
 <main id="theater" aria-label="Hinter der Bühne"></main>
@@ -98,8 +100,8 @@ nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 <button id="tH" class="tool" aria-label="Zurück ins Theater"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M17 5L8 14l9 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="t0">Bauen</button><button id="t1">Testen</button><button id="t2">Rätsel</button><button id="t3">Frei spielen</button><button id="tS" class="tool" aria-label="Stimme aus" aria-pressed="false"></button><button id="tL" class="tool" aria-label="Lupe: ein Teil erklären"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 18l7 7" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button><button id="tR" class="tool" aria-label="Von vorn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 9a10 10 0 1 1-2 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M5 2v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
 <div id="play">
-<svg id="board" role="group" aria-label="Steckplatte"></svg>
-<svg id="zoom" viewBox="0 0 1000 700" role="group" aria-label="Teil ganz gross" hidden></svg>
+<div id="tafel"><svg id="board" role="group" aria-label="Steckplatte"></svg>
+<svg id="zoom" viewBox="0 0 1000 700" role="group" aria-label="Teil ganz gross" hidden></svg></div>
 <section id="panel" aria-live="polite">
 <div id="dots"></div><h2 id="ttl"></h2><div id="pic"></div><div id="sagt"><p id="txt"></p></div><p id="fb"></p><div id="knoepfe"></div>
 </section>
@@ -218,6 +220,6 @@ nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 <script src="szenen.js?v=4"></script>
 <script src="stimme.js?v=1"></script>
 <script src="lesen.js?v=1"></script>
-<script src="theater.js?v=5"></script>
+<script src="theater.js?v=6"></script>
 </body>
 </html>
