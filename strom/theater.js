@@ -64,7 +64,7 @@ const sag=t=>{gesagt=t;spiele(STIMME[t]&&`audio/${STIMME[t]}.mp3`)};
 /* Vorlesen in den Stationen: Sätze der Reihe nach. dran(i) meldet, welcher gerade gelesen wird, am Schluss und beim Abbruch -1. nach = zuerst den laufenden Satz fertig sprechen */
 let vorne=null;const lies=(L,dran=()=>{},nach)=>{
  const los=()=>{schweig();vorne=dran;let i=0;const weiter=()=>{if(i>=L.length){vorne=null;return dran(-1)}dran(i);const id=LESEN[L[i++]];nachher=weiter;spiele(id&&`vorlesen/${id}.mp3`)};weiter()};
- if(nach&&redet){vorne?.(-1);vorne=null;nachher=los}else los()};
+ if(nach&&redet){vorne?.(-1);vorne=dran;nachher=los}else los()};
 /* f erst ausführen, wenn der Waschbär fertig gesprochen hat, frühestens nach ms. sofort = nicht warten: Hat das Kind gehandelt, folgt die Reaktion gleich, solange der Taster noch gedrückt ist */
 const danach=(f,ms,sofort)=>{const z=s;setTimeout(()=>{if(!noch(z))return;if(redet&&!sofort)nachher=()=>noch(z)&&f();else f()},ms)};
 $('bT').onclick=()=>{if(Z&&!busy)sag(satz())};
