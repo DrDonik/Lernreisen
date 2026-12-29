@@ -35,6 +35,8 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 #dots i{width:13px;height:13px;border-radius:50%;background:var(--line)}#dots i.y{background:var(--ok)}#dots i.now{background:var(--acc)}
 #panel h2{font-size:27px}
 #txt{font-size:clamp(20px,2vw,25px);margin:0}
+#sagt{display:flex;align-items:flex-start;gap:10px;cursor:pointer}#sagt #txt{flex:1}#lT{flex:none;width:48px;height:48px;border-radius:50%;background:#1d56a5;color:#fff}#lT svg{width:30px;height:30px;display:block;margin:auto}
+.opt.liest{background:#fff3b0;box-shadow:0 0 0 4px var(--acc),0 5px 0 var(--acc)}
 #fb{margin:0;font-weight:700}#fb:empty{display:none}#fb.ok{color:var(--ok)}#fb.no{color:var(--bad)}
 #pic{align-self:center;width:100%;height:170px;flex:0 0 170px}
 #pic:empty{display:none}#pic svg{width:100%;height:100%;display:block}
@@ -55,7 +57,7 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 #eltern>*{max-width:68ch}#eltern h2{font-size:30px}#eltern h3{font-size:21px;margin-top:26px}#eltern p,#eltern ul{margin:8px 0}#eltern li{margin:5px 0}
 [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){#play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(350px,38%)}}
-@media(max-width:600px){nav button{font-size:14px}nav{gap:4px}nav .tool{flex-basis:44px}nav button{padding:4px 2px}#txt{font-size:18px}#panel h2{font-size:21px}#panel{padding:12px;gap:8px}.opt{font-size:17px;min-height:48px;padding:6px 12px}#dots i{width:10px;height:10px}#play{grid-template-rows:minmax(0,1fr) minmax(300px,52%)}}
+@media(max-width:600px){#lT{width:36px;height:36px}#sagt{gap:6px}nav button{font-size:14px}nav{gap:4px}nav .tool{flex-basis:44px}nav button{padding:4px 2px}#txt{font-size:18px}#panel h2{font-size:21px}#panel{padding:12px;gap:8px}.opt{font-size:17px;min-height:48px;padding:6px 12px}#dots i{width:10px;height:10px}#play{grid-template-rows:minmax(0,1fr) minmax(300px,52%)}}
 @media(prefers-reduced-motion:reduce){.glow,.on .zplate,.on .zrot,.on .zprop{animation:none}#zoom *{transition:none!important}}
 nav .tool{flex:0 0 56px;display:grid;place-items:center}
 nav .tool svg{width:28px;height:28px}
@@ -93,19 +95,19 @@ nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 <div class="ro" id="r1"></div><div class="ro" id="r2"></div>
 <div id="app" hidden>
 <nav aria-label="Teile der Station">
-<button id="tH" class="tool" aria-label="Zurück ins Theater"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M17 5L8 14l9 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="t0">Bauen</button><button id="t1">Testen</button><button id="t2">Rätsel</button><button id="t3">Frei spielen</button><button id="tL" class="tool" aria-label="Lupe: ein Teil erklären"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 18l7 7" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button><button id="tR" class="tool" aria-label="Von vorn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 9a10 10 0 1 1-2 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M5 2v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="tH" class="tool" aria-label="Zurück ins Theater"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M17 5L8 14l9 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="t0">Bauen</button><button id="t1">Testen</button><button id="t2">Rätsel</button><button id="t3">Frei spielen</button><button id="tS" class="tool" aria-label="Stimme aus" aria-pressed="false"></button><button id="tL" class="tool" aria-label="Lupe: ein Teil erklären"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 18l7 7" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button><button id="tR" class="tool" aria-label="Von vorn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 9a10 10 0 1 1-2 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M5 2v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
 <div id="play">
 <svg id="board" role="group" aria-label="Steckplatte"></svg>
 <svg id="zoom" viewBox="0 0 1000 700" role="group" aria-label="Teil ganz gross" hidden></svg>
 <section id="panel" aria-live="polite">
-<div id="dots"></div><h2 id="ttl"></h2><div id="pic"></div><p id="txt"></p><p id="fb"></p><div id="knoepfe"></div>
+<div id="dots"></div><h2 id="ttl"></h2><div id="pic"></div><div id="sagt"><p id="txt"></p></div><p id="fb"></p><div id="knoepfe"></div>
 </section>
 </div>
 <section id="eltern" hidden>
 <button id="noE">Zurück ins Theater</button>
 <h2>Für Eltern</h2>
-<p>Die Stromreise begleitet zwanzig Versuche aus «Easy Elektro Start» und zwei aus «Easy Elektro Light» von KOSMOS in den fünf Räumen eines Theaters, dazu neun Stationen mit einem eigenen Aufbau. Die Räume sind dunkel, der Finger ist die Taschenlampe. Alle Stationen sind offen, die empfohlene nächste leuchtet sanft auf. Der Waschbär rollt den Bauplan aus. Jede Station hat vier Teile: bauen, testen, rätseln, frei spielen. Danach bringt das Kind das Ding im Theater selber zum Laufen. Sind alle Stationen eines Raums geschafft, erscheint dort ein Hebel. Sind alle fünf Hebel umgelegt, geht der Vorhang auf. Im Theater spricht der Waschbär jeden Satz, ein Tipp auf den Text wiederholt ihn. Seine Stimme wurde mit KI erzeugt. Die Texte beim Bauen, Testen und Rätseln werden noch nicht vorgelesen.</p>
+<p>Die Stromreise begleitet zwanzig Versuche aus «Easy Elektro Start» und zwei aus «Easy Elektro Light» von KOSMOS in den fünf Räumen eines Theaters, dazu neun Stationen mit einem eigenen Aufbau. Die Räume sind dunkel, der Finger ist die Taschenlampe. Alle Stationen sind offen, die empfohlene nächste leuchtet sanft auf. Der Waschbär rollt den Bauplan aus. Jede Station hat vier Teile: bauen, testen, rätseln, frei spielen. Danach bringt das Kind das Ding im Theater selber zum Laufen. Sind alle Stationen eines Raums geschafft, erscheint dort ein Hebel. Sind alle fünf Hebel umgelegt, geht der Vorhang auf. Im Theater spricht der Waschbär jeden Satz, ein Tipp auf den Text wiederholt ihn. In den Stationen liest eine zweite Stimme jeden Text und die Antworten vor. Jeder Tipp unterbricht sie, ein Tipp auf den Text oder den Lautsprecher daneben wiederholt ihn. Mit dem Lautsprecher in der oberen Leiste schaltet ihr das Vorlesen aus. Ein Tipp auf den Text liest ihn dann trotzdem vor. Beide Stimmen wurden mit KI erzeugt.</p>
 <h3>Lichtregie (Schalter)</h3>
 <ul>
 <li><b>Licht an (Versuch 1):</b> Strom fliesst nur im geschlossenen Kreis.</li>
@@ -212,9 +214,10 @@ nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 </section>
 </div>
 <script src="stations.js?v=11"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 <script src="szenen.js?v=4"></script>
 <script src="stimme.js?v=1"></script>
-<script src="theater.js?v=4"></script>
+<script src="lesen.js?v=1"></script>
+<script src="theater.js?v=5"></script>
 </body>
 </html>

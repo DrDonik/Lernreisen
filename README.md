@@ -1,6 +1,6 @@
 # Lernreisen
 
-Interaktive Lernreisen für Kinder der 2. Klasse. Optimiert für das iPad. Die Waldreise wird vorgelesen. In der Stromreise spricht der Waschbär im Theater, die Texte der Stationen sind noch ohne Ton.
+Interaktive Lernreisen für Kinder der 2. Klasse. Optimiert für das iPad. Die Waldreise wird vorgelesen. In der Stromreise spricht der Waschbär im Theater, eine zweite Stimme liest die Texte der Stationen vor.
 
 - [Übersicht](https://drdonik.github.io/Lernreisen/)
 - [Waldreise](https://drdonik.github.io/Lernreisen/wald/)

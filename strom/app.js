@@ -80,6 +80,9 @@ for(const st of ST)for(const p of st.parts){
   /* h = Tippfläche, falls sie kleiner ist als das Teil */
   p.h=p.t==='um'?place(p,[0,-85,150,170]):p.t==='taster'&&p.c?place(p,[-50,-49,300,98]):p.b}}
 const draw=p=>{if(p.kab)return`<g data-k="${p.kab}">${kabel(p)}</g>`;if(p.g)return`<g data-g="${p.g}" transform="translate(${p.x} ${p.y})">${G[p.g][2]}</g>`;if(p.w)return wire(p);const[bx,by]=B[p.t];return`<g transform="translate(${p.x-bx} ${p.y-by}) rotate(${p.rot||0} ${bx} ${by})" data-t="${p.t}" data-c="${p.c||''}">${COL[p.c]?D.lamp().replace('fill="#fff" stroke="#d8232a"',`fill="${COL[p.c][0]}" stroke="#d8232a"`):D[p.t]()}</g>`};
+const bauText=p=>(p.wo||(p.pl?p.pl+': ':'')+`Stecke es auf ${p.at}.`)+(p.tip?' '+p.tip:'');
+/* Alles, was an einer Station vorgelesen wird, in der Reihenfolge der Bildschirme. check.py prüft damit, ob jeder Text einen Clip hat */
+const texte=s=>[s.vor?.t,...s.parts.filter(p=>!p.z).flatMap(p=>[p.n+'.',bauText(p)]),s.built,...s.steps.flatMap(q=>[q.t,...q.o||[],q.do]),...s.quiz.flatMap(q=>[q.t,...q.o||[],q.ok,...q.no||[]]),s.end,s.free].filter(Boolean);
 /* ---------- Grundbild ---------- */
 const platte=({x,y,c,r})=>{let h='',l='';const X=x*100,Y=y*100,w=c*100+66,k=r*100+50;
  for(let j=1;j<=r;j++)for(let i=1;i<=c;i++){h+=`<circle cx="${X+i*100}" cy="${Y+j*100}" r="8" fill="#c9c5d2"/>`;if(j<r&&i<c)h+=`<path d="M${X+i*100+18} ${Y+j*100+50}l16-28h32l16 28-16 28h-32z" fill="#3f2670" opacity=".16"/>`}
@@ -100,8 +103,8 @@ $('board').innerHTML=`<g id="brett"></g><g id="dinge"></g>
 <g id="finger" pointer-events="none"></g><g id="hits"></g><g id="marks"></g>`;
 
 /* ---------- Spielstand ---------- */
-/* st = Nummer des Versuchs (0 = Theater), k = Raum. th = Theater: w = Schlussmoment gespielt, h = schon einmal gebaut, on = Hebel im Raum umgelegt */
-const S={v:8,st:0,k:0,tab:0,slow:0,p:{},th:{w:{},h:{},on:{}}};
+/* stumm = Vorlesen ausgeschaltet. st = Nummer des Versuchs (0 = Theater), k = Raum. th = Theater: w = Schlussmoment gespielt, h = schon einmal gebaut, on = Hebel im Raum umgelegt */
+const S={v:8,st:0,k:0,tab:0,slow:0,stumm:0,p:{},th:{w:{},h:{},on:{}}};
 try{const o=JSON.parse(localStorage.getItem('stromreise')||'null'),alt=JSON.parse(localStorage.getItem('stromreise59')||'null');
  if(o){const v=o.v||2;if(v<3&&o.st>0)o.st++;if(v<4)for(const k in o.p)if(o.p[k].step>1)o.p[k].step--;if(v<5)o.st=[1,46,53,56,58,59][o.st]||0;
   /* Geänderte Baupläne: 105 seit v7, 104 und 109 seit v8 (keine Leiste über den Batterien). Nur ganz geschaffte Stationen bleiben, wie sie sind. Alle anderen beginnen wieder beim Bauen */
@@ -241,21 +244,37 @@ const clear=()=>{$('marks').innerHTML='';$('over').innerHTML='';hits([])};
 /* Textfeld, Knöpfe und Tippflächen entstehen als fertiges HTML. createElement und append meiden:
    Mit der Safari-Erweiterung «Wipr Extra» brach das Programm beim Anlegen des ersten Knopfs ab. */
 function panel(h,t,o={}){const n=o.n?Array.from({length:o.n},(_,i)=>`<i class="${i<o.i?'y':i===o.i?'now':''}"></i>`).join(''):'';
- $('panel').innerHTML=`<div id="dots">${n}</div><h2 id="ttl">${h}</h2><div id="pic">${o.pic||''}</div><p id="txt">${t}</p><p id="fb" class="${o.cls||''}">${o.fb||''}</p><div id="knoepfe"></div>`;leer();$('panel').scrollTop=0}
+ $('panel').innerHTML=`<div id="dots">${n}</div><h2 id="ttl">${h}</h2><div id="pic">${o.pic||''}</div><div id="sagt"><p id="txt">${t}</p><button id="lT" aria-label="Vorlesen">${I.laut}</button></div><p id="fb" class="${o.cls||''}">${o.fb||''}</p><div id="knoepfe"></div>`;leer();$('panel').scrollTop=0;lesen(o.les||[t],o.nach)}
 /* reihen = HTML der Knöpfe, tun = was sie auslösen (Nummer in data-f) */
 let reihen='',tun=[];
 const leer=()=>{reihen='';tun=[];$('knoepfe').innerHTML=''};
 const setze=h=>{$('knoepfe').innerHTML=reihen+=h};
 const taste=(t,f,cls='big',icon='')=>`<button class="${cls}" data-f="${tun.push(f)-1}">${icon}${t}</button>`;
 const btn=(...a)=>setze(taste(...a));
-$('panel').onclick=e=>{const b=e.target.closest('[data-f]');if(b)tun[b.dataset.f](b)};
+$('panel').onclick=e=>{const b=e.target.closest('[data-f]');if(b)tun[b.dataset.f](b);else if(e.target.closest('#sagt'))vorlesen();else if(e.target.closest('#fb')&&LESEN[$('fb').textContent])THEATER.lies([$('fb').textContent])};
+/* ---------- Vorlesen ---------- */
+/* text = was zum Bild gehört. Gelesen wird erst, wenn die Knöpfe stehen: Antworten folgen auf die Frage und leuchten dabei auf */
+let text=[],dran=0;
+const vorlesen=nach=>{const O=[...$('knoepfe').querySelectorAll('.opt:not(.bad)')],n=text.length;
+ THEATER.lies([...text,...O.map(b=>b.textContent)],i=>O.forEach((b,k)=>b.classList.toggle('liest',k===i-n)),nach)};
+/* nach = zuerst den laufenden Satz fertig sprechen */
+const lesen=(L,nach)=>{text=L;const m=++dran;queueMicrotask(()=>{if(m===dran&&!S.stumm)vorlesen(nach)})};
+/* Einzelner Satz zwischendurch, der Lautsprecher bleibt beim Text */
+const sage=t=>{dran++;if(!S.stumm)THEATER.lies([t])};
+/* Wer etwas antippt, muss nicht zu Ende hören */
+const stopp=e=>{if(e.target.closest('button:not(#lT),[role=button]')){dran++;THEATER.schweig()}};
+$('app').addEventListener('pointerdown',stopp,true);$('app').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')stopp(e)},true);
+/* Neuer Text im selben Bild */
+const zeige=(t,nach)=>{$('txt').textContent=t;lesen([t],nach)};
+const stumm=()=>{$('tS').setAttribute('aria-pressed',!!S.stumm);$('tS').innerHTML=S.stumm?I.aus:I.laut};
 function hits(list){$('hits').innerHTML=list.map(([b,label,,,glow])=>`<g role="button" tabindex="0" aria-label="${label}"><rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="45" fill="transparent"/>${glow?ring(b):''}</g>`).join('');
  [...$('hits').children].forEach((r,i)=>{const[,,down,up]=list[i];
   r.onpointerdown=e=>{e.preventDefault();down()};if(up)r.onpointerup=r.onpointercancel=r.onpointerleave=up;
   r.onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();down();if(up)setTimeout(up,900)}}})}
 const spk='<path d="M5 18h9l11-10v32L14 30H5z" fill="F"/>',bulb='<path d="M24 5a13 13 0 0 0-7 24v5h14v-5a13 13 0 0 0-7-24z" fill="F" stroke="#655c7a" stroke-width="3"/><path d="M18 39h12M20 44h8" stroke="#655c7a" stroke-width="3.5" stroke-linecap="round"/>';
 const ico=s=>`<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`;
-const I={loud:ico(spk.replace('F','#e8622c')+'<path d="M31 16q7 8 0 16M37 10q13 14 0 28" fill="none" stroke="#e8622c" stroke-width="4" stroke-linecap="round"/>'),
+const LT=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="${k}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const I={laut:LT('M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13'),aus:LT('M16 9l6 6M22 9l-6 6'),loud:ico(spk.replace('F','#e8622c')+'<path d="M31 16q7 8 0 16M37 10q13 14 0 28" fill="none" stroke="#e8622c" stroke-width="4" stroke-linecap="round"/>'),
  quiet:ico(spk.replace('F','#655c7a')+'<path d="M32 18l12 12M44 18L32 30" stroke="#655c7a" stroke-width="4" stroke-linecap="round"/>'),stick:ico('<rect x="3" y="18" width="20" height="12" rx="2" fill="#8d90a0"/><path d="M42 20H29a4 4 0 0 0 0 8h13a6 6 0 0 0 0-12H32" fill="none" stroke="#2a2140" stroke-width="3" stroke-linecap="round"/>'),fall:ico('<rect x="3" y="4" width="20" height="12" rx="2" fill="#8d90a0"/><path d="M42 34H29a4 4 0 0 0 0 8h13a6 6 0 0 0 0-12H32" fill="none" stroke="#2a2140" stroke-width="3" stroke-linecap="round"/><path d="M36 6v13m-6-6l6 6 6-6" fill="none" stroke="#e8622c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),light:ico(bulb.replace('F','#ffd92e')),dark:ico(bulb.replace('F','#fff'))};
 const PIC={dose:'<svg viewBox="0 0 150 110" aria-hidden="true"><rect x="28" y="8" width="94" height="94" rx="14" fill="#fff" stroke="#8d90a0" stroke-width="5"/><path d="M75 26l30 17v24L75 84 45 67V43z" fill="#e3e2e6" stroke="#8d90a0" stroke-width="4"/><circle cx="60" cy="52" r="5" fill="#2a2140"/><circle cx="90" cy="52" r="5" fill="#2a2140"/><circle cx="75" cy="62" r="5" fill="#2a2140"/><circle cx="75" cy="55" r="50" fill="none" stroke="#d8232a" stroke-width="10"/><path d="M40 20l70 70" stroke="#d8232a" stroke-width="10"/></svg>',
  sos:'<svg viewBox="0 0 300 60" aria-hidden="true"><g fill="#e8622c"><circle cx="20" cy="30" r="9"/><circle cx="46" cy="30" r="9"/><circle cx="72" cy="30" r="9"/><rect x="98" y="21" width="28" height="18" rx="9"/><rect x="136" y="21" width="28" height="18" rx="9"/><rect x="174" y="21" width="28" height="18" rx="9"/><circle cx="228" cy="30" r="9"/><circle cx="254" cy="30" r="9"/><circle cx="280" cy="30" r="9"/></g></svg>'};
@@ -285,14 +304,14 @@ function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({p
  if(X.vor&&!i&&vorOk!==X.nr){showParts(()=>0);panel(X.vor.h,X.vor.t);btn(X.vor.b,()=>{vorOk=X.nr;build()});save();return}
  if(i>=P.length){showParts(p=>!p.z);m.done[0]=1;panel(X.fertig||'Gebaut!',X.built);btn('Weiter',()=>go(1));btn(X.szene?'Zurück':'Ein Teil zurück',()=>{m.build--;build()},'lite');save();nav();return}
  const p=P[i];showParts((_,k)=>k<=i);$('over').innerHTML=ring(p.b);const[x,y,w,h]=p.b;
- panel(p.n,(p.wo||(p.pl?p.pl+': ':'')+`Stecke es auf ${p.at}.`)+(p.tip?' '+p.tip:''),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,fb:`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`});
+ panel(p.n,bauText(p),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,fb:`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`,les:[p.n+'.',bauText(p)]});
  btn(X.ok||'Steckt!',()=>{m.build++;build()});
  setze(`<div class="two">${i?taste('Zurück',()=>{m.build--;build()},'lite'):''}${taste('Alles zeigen',()=>{m.build=P.length;build()},'lite')}</div>`);save()}
 /* ---------- 2 Testen ---------- */
 function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),s=L[i],end=i===n-1;busy=0;clear();
  const want={...NUL,...s.s};if(Object.keys(NUL).some(k=>c[k]!==want[k])||shape==='-')set(s.s);
  showState();
- panel(s.h,s.t,{n,i,pic:PIC[s.pic],fb:guess==='ok'?'Du hattest recht!':guess==='no'?'Überraschung!':'',cls:guess==='ok'?'ok':''});guess='';
+ panel(s.h,s.t,{n,i,pic:PIC[s.pic],fb:guess==='ok'?'Du hattest recht!':guess==='no'?'Überraschung!':'',cls:guess==='ok'?'ok':'',les:[...guess==='ok'?['Du hattest recht!']:guess==='no'?['Überraschung!']:[],s.t],nach:guess});guess='';
  if(end){m.done[1]=1;nav()}save();
  const next=()=>{m.step=i+1;test()};
  const once=f=>()=>{if(busy)return;busy=1;hits([]);f()};
@@ -319,10 +338,10 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
   if(a==='streich'){let n=5;hits([[gBox(byG('klammer')),'Büroklammer streichen',()=>{if(busy)return;busy=1;stroke(()=>{busy=0;if(--n)$('fb').textContent='Noch '+n+'-mal.';else{busy=1;c.cm=1;hits([]);later(next,900)}})},0,1]])}
   if(a==='sw')hits([[byT('schalter').b,'Schalter umlegen',once(run.sw),0,1]]);
   if(a==='btn'){const tap=g=>[byT('taster').b,'Taster drücken',()=>press(),()=>release('btn',()=>later(next,700)),g];
-   const r=X.nr===59&&byT('reed'),no=r?[[r.b[0],r.b[1],r.b[2],300],'Magnetschalter',()=>{$('fb').textContent='Der Magnet ist schon da. Das reicht nicht.';$('fb').className='no'}]:0;
+   const r=X.nr===59&&byT('reed'),no=r?[[r.b[0],r.b[1],r.b[2],300],'Magnetschalter',()=>{sage($('fb').textContent='Der Magnet ist schon da. Das reicht nicht.');$('fb').className='no'}]:0;
    hits([tap(s.hint!==2),...(no?[no]:[])]);if(s.hint===2)btn('Tipp',b=>{b.remove();hits([tap(1)])},'lite')}};
  const back=()=>{if(i)btn('Zurück',()=>{m.step=i-1;test()},'lite')};
- if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';leer();$('fb').textContent='Du glaubst: '+o+(o.endsWith('!')?'':'.');$('txt').textContent=s.do||'Schau genau hin!';if(s.do){arm();back()}else run[s.act]()},'opt',s.ic?I[s.ic[k]]:''))}
+ if(s.o){s.o.forEach((o,k)=>btn(o,()=>{guess=k===s.r?'ok':'no';leer();$('fb').textContent='Du glaubst: '+o+(o.endsWith('!')?'':'.');zeige(s.do||'Schau genau hin!');if(s.do){arm();back()}else run[s.act]()},'opt',s.ic?I[s.ic[k]]:''))}
  else if(s.act)arm();
  else btn(end?'Zum Rätsel':s.b||'Weiter',end?()=>go(2):next);
  back()}
@@ -330,10 +349,10 @@ function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),
 function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
  if(i>=n){set(X.steps.at(-1).s);showState();m.done[2]=1;save();nav();panel('Geschafft!',X.end,{n,i});btn('Zurück ins Theater',home,'big');btn('Frei spielen',()=>go(3),'lite');btn('Rätsel nochmals',()=>{m.quiz=0;riddle()},'lite');return}
  const q=L[i];set(q.s);showState();panel(q.h,q.t,{n,i});save();
- const good=()=>{clear();leer();$('txt').textContent=q.ok;$('fb').textContent='';btn('Weiter',()=>{m.quiz=i+1;riddle()})};
- const bad=k=>{$('fb').textContent=q.no[k];$('fb').className='no'};
+ const good=()=>{clear();leer();zeige(q.ok,1);$('fb').textContent='';btn('Weiter',()=>{m.quiz=i+1;riddle()})};
+ const bad=k=>{$('fb').textContent=q.no[k];$('fb').className='no';sage(q.no[k])};
  const right=()=>{if(!q.demo){good();return}
-   clear();leer();$('fb').textContent='';$('txt').textContent='Schau genau hin!';
+   clear();leer();$('fb').textContent='';zeige('Schau genau hin!');
    const D=[...q.demo],play=()=>{const d=D.shift();if(!d){good();return}Object.assign(c,d);showState();physics();later(play,1900)};later(play,500)};
  if(q.o)q.o.forEach((o,k)=>btn(o,b=>{if(k!==q.r){b.classList.add('bad');bad(k);return}right()},'opt'));
  else{$('marks').innerHTML=q.spots.map(([x,y])=>leucht(s=>`<circle cx="${x}" cy="${y}" r="48" ${s}/>`)).join('');
@@ -367,8 +386,10 @@ function table(){const tip=t=>{$('fb').textContent=t;$('fb').className=''},arm=(
   if(X.nr===42)hits(vis.filter(p=>p.g!=='magnet').map(p=>[gBox(p),p.n,()=>{c.nah=c.nah===p.g?'':p.g;tip(c.nah?p.n+(p.fe?': klebt!':': klebt nicht.'):'');arm()}]));
   else hits([['magnet','Magnet','mag','cl'],['klammer','Büroklammer','cl','mag']].map(([g,n,k,o])=>[gBox(byG(g)),n+(c[k]?' wegziehen':' hinschieben'),()=>{if(strich)return;c[k]=c[k]?0:1;c[o]=0;arm()}]))};
  if(X.nr===42){btn('Andere Dinge',()=>{c.mehr=c.mehr?0:1;c.nah='';tip('');arm()});btn('Papier dazwischen',b=>{c.papier=c.papier?0:1;b.textContent=c.papier?'Papier weg':'Papier dazwischen';paint()},'lite')}
- else{btn('Magnet umdrehen',()=>{c.dreh=c.dreh?0:1});btn('Klammer streichen',()=>{if(strich)return;c.mag=c.cl=0;arm();stroke(()=>{c.cm=1;tip('Jetzt ist die Klammer ein schwacher Magnet.')})})}
+ else{btn('Magnet umdrehen',()=>{c.dreh=c.dreh?0:1});btn('Klammer streichen',()=>{if(strich)return;c.mag=c.cl=0;arm();stroke(()=>{c.cm=1;tip('Jetzt ist die Klammer ein schwacher Magnet.');sage($('fb').textContent)})})}
  arm()}
+/* Clips der Station nacheinander vorladen, damit die Stimme ohne Pause einsetzt */
+const hole=async s=>{try{for(const t of texte(s)){if(X!==s)return;if(LESEN[t])await(await fetch(`vorlesen/${LESEN[t]}.mp3`)).arrayBuffer()}}catch(e){}};
 const stOf=nr=>ST.find(s=>s.nr===nr);
 /* ---------- Lupe und Blick ins Relais ---------- */
 let zpath=null,zon=0;
@@ -428,7 +449,7 @@ function pick(){halt();tool('tL');panel('Lupe','Tippe auf ein Teil. Dann siehst 
  const L=vis.slice().sort((p,q)=>p.l-q.l||q.b[2]*q.b[3]-p.b[2]*p.b[3]);hits(L.map(p=>[p.h||p.b,p.n,()=>detail(p),0,0]));
  $('over').innerHTML=L.filter(p=>!p.w).map(p=>ring(p.kab?p.h:p.b)).join('');btn('Lupe weglegen',()=>resume())}
 function detail(p){if(BLICK[p.t]){look(0,()=>pick(),p.t);return}
- clear();const key=p.kab?'kabel':p.w?p.k<3?'leiste'+p.k:'leiste':p.t,q=LUPE[key];zoom(p.w?Z.leiste(p.k):Z[p.kab?'kabel':p.t]());panel(p.n,q.t);
+ clear();const key=p.kab?'kabel':p.w?p.k<3?'leiste'+p.k:'leiste':p.t,q=LUPE[key];zoom(p.w?Z.leiste(p.k):Z[p.kab?'kabel':p.t]());panel(p.n,q.t,{les:[p.n+'.',q.t]});
  if(q.a){btn(q.a,b=>{zset(zon?0:1);b.textContent=zon?q.b:q.a});
   /* Der Schalter im Bild tut dasselbe wie der Knopf */
   if(zpath.sw){const[x,y]=zpath.sw;zhit([x-170,y-62,340,122],'Schalter',()=>$('panel').querySelector('[data-f]').click())}}
@@ -466,13 +487,13 @@ function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i)
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
 const resume=()=>go(S.tab);
 function open(nr,tab){vorOk=0;S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includes(nr)));X=stOf(nr);$('board').setAttribute('viewBox',X.gem?'0 0 1090 960':X.tuer?'0 0 1420 780':X.platten?.length>1?'0 0 1090 1170':'0 0 1090 780');$('boden').style.display=X.gem?'':'none';$('board').setAttribute('aria-label',(X.szene?'Tisch: ':'Steckplatte: ')+X.name);
- for(const i of['gem','rac'])$(i).style.display=X.gem||(X.rac||X.tuer||X.nr===108)&&i==='rac'?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x+turn(u.rot,0,100)[0]-700} ${u.y+turn(u.rot,0,100)[1]-400}) rotate(${u.rot||0} 700 400)`)}$('stab').style.display=X.stab?'':'none';$('tuer').style.display=X.tuer?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;{$('brett').innerHTML=(X.platten||[{x:0,y:0,c:10,r:7}]).map(platte).join('');if(X.szene)document.querySelector('.loch').style.display='none';$('dinge').innerHTML=(X.dinge||[]).map(d=>`<g data-d="${d.g}">${G[d.g][2]}</g>`).join('');dA={};kA={}}$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('wolke').style.display=X.wolke?'':'none';$('dreh').innerHTML='';show('play');const neu=!S.p[nr],m=me();
+ for(const i of['gem','rac'])$(i).style.display=X.gem||(X.rac||X.tuer||X.nr===108)&&i==='rac'?'':'none';$('clip').style.display=X.nr===46?'':'none';{const u=byT('summer');if(u)$('waves').setAttribute('transform',`translate(${u.x+turn(u.rot,0,100)[0]-700} ${u.y+turn(u.rot,0,100)[1]-400}) rotate(${u.rot||0} 700 400)`)}$('stab').style.display=X.stab?'':'none';$('tuer').style.display=X.tuer?'':'none';$('quer').style.display=X.quer||X.schub?'':'none';qA=0;{$('brett').innerHTML=(X.platten||[{x:0,y:0,c:10,r:7}]).map(platte).join('');if(X.szene)document.querySelector('.loch').style.display='none';$('dinge').innerHTML=(X.dinge||[]).map(d=>`<g data-d="${d.g}">${G[d.g][2]}</g>`).join('');dA={};kA={}}$('tL').style.display=X.szene?'none':'';$('t0').textContent=X.tab||'Bauen';for(const p of X.parts)p.a=0;nA=nV=mW=mA=mF=0;aX=545;$('wolke').style.display=X.wolke?'':'none';$('dreh').innerHTML='';show('play');hole(X);const neu=!S.p[nr],m=me();
  /* gleicher Aufbau wie an der Station davor: nicht nochmals bauen */
  if(neu&&X.wie&&S.p[X.wie]?.done[0]){m.build=X.parts.length;m.done[0]=1}
  go(tab??(m.done[0]?m.done[1]?m.done[2]?3:2:1:0));if(X.look&&!m.look)look(0,()=>{m.look=1;resume()},X.look)}
-function home(){const nr=S.st;halt();set({});S.st=0;save();if(nr)THEATER.zurueck(nr,finished(X));else{show('');THEATER.da()}}
+function home(){const nr=S.st;halt();dran++;THEATER.schweig();set({});S.st=0;save();if(nr)THEATER.zurueck(nr,finished(X));else{show('');THEATER.da()}}
 [0,1,2,3].forEach(i=>$('t'+i).onclick=()=>go(i));
-$('tL').onclick=pick;$('tR').onclick=again;$('tH').onclick=home;$('noE').onclick=home;
+$('tL').onclick=pick;$('tS').onclick=()=>{S.stumm=S.stumm?0:1;stumm();save();if(!S.stumm)vorlesen()};stumm();$('tR').onclick=again;$('tH').onclick=home;$('noE').onclick=home;
 
 let armed=0;const wipe=v=>{armed=v;$('allE').textContent=v?'Wirklich alles löschen':'Ganze Reise zurücksetzen';$('noA').hidden=!v};
 $('allE').onclick=()=>{if(!armed){wipe(1);return}S.p={};S.th={w:{},h:{},on:{}};S.tab=S.k=0;save();wipe(0);home()};$('noA').onclick=()=>wipe(0);

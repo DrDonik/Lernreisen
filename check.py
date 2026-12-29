@@ -95,6 +95,37 @@ def check_voice():
     errors.extend(f"strom/audio/{clip}.mp3 fehlt oder ist leer" for clip in clips if not nonempty(ROOT / "strom" / "audio" / f"{clip}.mp3"))
 
 
+# Führt den Anfang von app.js mit einer Attrappe der Seite aus, weil die Bautexte erst dort entstehen
+READING = """
+const [stations, app, reading] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const head = app.split('/* ---------- Grundbild ---------- */');
+if (head.length !== 2) throw new Error('Marke «Grundbild» fehlt in strom/app.js');
+const { ST, LOOK, LOOKM, LUPE, LESEN, texte } = new Function('document', 'matchMedia',
+  stations + reading + head[0].replace('{', '') + ';return { ST, LOOK, LOOKM, LUPE, LESEN, texte }')({ getElementById: () => ({}) }, () => ({}));
+// Sätze, die im Ablauf selbst stehen
+const fixed = ['Schau genau hin!', 'Du hattest recht!', 'Überraschung!', 'Tippe auf ein Teil. Dann siehst du es ganz gross.',
+  'Was möchtest du nochmals machen?', 'Der Magnet ist schon da. Das reicht nicht.', 'Jetzt ist die Klammer ein schwacher Magnet.'];
+const changed = fixed.filter(t => !app.includes(t));
+const read = new Set([...ST.flatMap(texte), ...[...LOOK, ...LOOKM, ...Object.values(LUPE)].map(q => q.t), ...fixed]);
+console.log(JSON.stringify([[...read].filter(t => !LESEN[t]), Object.keys(LESEN).filter(t => !read.has(t)), Object.values(LESEN), changed]));
+"""
+
+
+def check_reading():
+    sources = [(ROOT / "strom" / name).read_text(encoding="utf-8") for name in ("stations.js", "app.js", "lesen.js")]
+    result = subprocess.run(["node", "-e", READING], input=json.dumps(sources), capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        errors.append(f"Texte der Stationen nicht lesbar:\n{result.stderr.strip()}")
+        return
+    missing, unused, clips, changed = json.loads(result.stdout)
+    errors.extend(f"Vorlesen: kein Clip für «{text}» in strom/lesen.js" for text in missing)
+    errors.extend(f"Vorlesen: «{text}» in strom/lesen.js kommt in keiner Station vor" for text in unused)
+    errors.extend(f"Vorlesen: «{text}» steht nicht mehr in strom/app.js" for text in changed)
+    folder = ROOT / "strom" / "vorlesen"
+    errors.extend(f"strom/vorlesen/{clip}.mp3 fehlt oder ist leer" for clip in clips if not nonempty(folder / f"{clip}.mp3"))
+    errors.extend(f"strom/vorlesen/{clip.name} wird nicht verwendet" for clip in folder.glob("*.mp3") if clip.stem not in clips)
+
+
 def check_hints():
     code = (ROOT / "strom" / "stations.js").read_text(encoding="utf-8")
     result = subprocess.run(["node", "-e", HINTS], input=code, capture_output=True, text=True, encoding="utf-8")
@@ -106,6 +137,7 @@ def check_hints():
 check_wald()
 check_hints()
 check_voice()
+check_reading()
 for page in [ROOT / "index.html", *sorted(ROOT.glob("*/index.html"))]:
     html = page.read_text(encoding="utf-8")
     check_links(page, html)
