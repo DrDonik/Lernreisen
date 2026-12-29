@@ -187,7 +187,7 @@ const staerke=P=>P.map(p=>({w:p.w,i:p.v/P.filter(o=>o.q===p.q).length}));
 /* Abstand im Vergleich zum Lämpchen, nur vom eigenen Strom abhängig. Knapp neben einer ganzen Zahl wird gerundet (Spule und Motor weichen höchstens 10 % vom Lämpchen ab):
    Nur mit ganzen Vielfachen liegen die Pfeile verschiedener Wege auf einem gemeinsamen Stück immer gleich zueinander, statt sich abwechselnd zu überdecken */
 const vielfach=i=>{const v=1/i,n=Math.round(v);return n&&Math.abs(v-n)<=n*.1?n:v};
-function strom(P,g){const key=t=>t.slice(0,4).join(),ggt=(a,b)=>b?ggt(b,a%b):a;
+function strom(P,g){const key=t=>t.slice(0,4).join(),ggt=(a,b)=>b>1e-6?ggt(b,a%b):a;
  const T=P.map(({w})=>w.slice(1).flatMap((b,i)=>{const a=w[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!l)return[];const ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,S=[0,l];
   for(const o of P)for(const[x,y]of o.w){const s=(x-a[0])*ux+(y-a[1])*uy;if(s>1&&s<l-1&&Math.abs((x-a[0])*uy-(y-a[1])*ux)<1&&!S.some(q=>Math.abs(q-s)<1))S.push(s)}
   return S.sort((p,q)=>p-q).slice(1).map((e,k)=>[a[0]+ux*S[k],a[1]+uy*S[k],a[0]+ux*e,a[1]+uy*e].map(Math.round).concat(e-S[k]))}));

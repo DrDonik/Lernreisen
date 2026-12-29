@@ -195,7 +195,7 @@ $('bP').onclick=plan;$('bG').onclick=()=>{if(busy)return;if(phase==='ende')retur
 /* ---- Finale ---- */
 let run=0;const P=['seil','greif','hat','achsel','ohren','renn','bow'];
 const pose=(n,x,y=1290)=>{P.forEach(p=>$('p_'+p).style.display=p==n?'block':'none');if(n){$('p_'+n).style.left=x+'px';$('p_'+n).style.top=y+'px'}};
-const an=(id,kf,ms,o={})=>$(id).animate(kf,{duration:ms,fill:'forwards',easing:'ease-in-out',...o}).finished;
+const an=(id,kf,ms,o={})=>$(id).animate(kf,{duration:ms,fill:'forwards',easing:'ease-in-out',...o}).finished.catch(()=>{});
 const cue=t=>new Promise(r=>{$('ct').textContent=t;$('cl').className='lv da';const c=$('cue');c.style.display='flex';c.onclick=()=>{c.onclick=null;klack();$('cl').className='lv on';setTimeout(()=>c.style.display='none',420);r()}});
 let al;const alarm=on=>{clearInterval(al);$('red').getAnimations().forEach(a=>a.cancel());if(on){beep();al=setInterval(beep,420);$('red').animate(RUHIG()?[{opacity:.4},{opacity:.4}]:[{opacity:.15},{opacity:.62},{opacity:.15}],{duration:840,iterations:Infinity})}};
 const hopp=(id,n=2,h=26)=>an(id,[{translate:'0 0'},{translate:`0 -${h}px`},{translate:'0 0'}],280,{iterations:n,fill:'none'});
@@ -229,7 +229,7 @@ const show=async()=>{const me=++run,ok=()=>me===run;const W=async p=>{await p;if
 const leave=()=>{run++;alarm(false);stumm();fin.style.display='none';$('finx').style.display='none';busy=false;go(null)};
 $('nm').onclick=show;$('zr').onclick=$('finx').onclick=leave;$('bk').onclick=()=>{if(!busy&&performance.now()>sperre)go(null)};$('toE').onclick=()=>STROM.eltern();
 const fit=()=>{const W=innerWidth,H=innerHeight,k=Math.min(W/1491,H/2000);wx=(W/k-1491)/2;for(const i of['fit','fit2']){const e=$(i).style;e.width=1491*k+'px';e.height=2000*k+'px';e.left=(W-1491*k)/2+'px';e.top=(H-2000*k)/2+'px'}st.style.transform=fin.style.transform=`scale(${k})`;anordnen()};
-addEventListener('resize',()=>{const r=w.style.transition;w.style.transition='none';fit();if(!B)go(room);w.style.transition=r});fit();
+addEventListener('resize',()=>{const r=w.style.transition;w.style.transition='none';fit();if(!B&&!busy&&fin.style.display!=='block')go(room);w.style.transition=r});fit();
 return{da(){if(busy&&B)return;run++;alarm(false);stumm();fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null)},
  /* Beim Neuladen mitten in einer Station: Brücke hinter dem Bauplan bereitlegen */
  hinter(nr){room=RAUM(nr);bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');go(room);$('kb').style.display='none';for(const i of['bk','bn'])$(i).style.display='none'},
