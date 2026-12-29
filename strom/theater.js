@@ -24,7 +24,7 @@ w.innerHTML=`<img class="f" src="img/dunkel.webp" alt="">`+IDS.map(i=>R[i].d.map
  `<div class="s" id="tl" style="left:0;top:0;width:400px;height:400px"><img id="tli" src="img/hell.webp" alt="" style="left:0;top:0"></div>`+
  `<div id="r38" style="display:none"><img src="img/raum38.webp" alt="" style="left:1075px;top:110px;width:367px;height:450px;clip-path:inset(0 0 21% 0)"><div style="position:absolute;pointer-events:none;left:1068px;top:177px;width:290px;height:290px;transform:perspective(900px) rotateY(66deg)"><img id="p38" src="img/prop.webp" alt="" style="left:0;top:0;width:100%;height:100%"></div></div>`+
  fx('fw',1232,322,150,'#ffffffa0')+fx('fh',944,210,120,'#ffffff90')+fx('fg',1270,1310,190,'#fff2b8')+fx('fs',746,545,210,'#ff4a38')+fx('fa',632,325,70,'#7dffa0')+
- IDS.map(i=>lev('l_'+i,...R[i].l,74,146)).join('')+lev('l_v',706,1640,132,260)+`<img id="rc" src="img/lampe.webp" alt="">`;
+ IDS.map(i=>lev('l_'+i,...R[i].l,74,146)).join('')+lev('l_v',706,1640,132,260)+`<img id="rc" src="img/lampe.webp" alt=""><div id="kb"></div>`;
 fin.innerHTML=`<img class="f" id="saal" src="img/saal.webp" alt=""><div class="h" id="hl"><img src="img/vorhang.webp" alt=""></div><div class="h" id="hr"><img src="img/vorhang.webp" alt=""></div><div id="dk"></div>
 <svg id="cone" viewBox="0 0 1491 2000"><defs><linearGradient id="cg" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#fff6cf" stop-opacity=".75"/><stop offset="1" stop-color="#fff0b0" stop-opacity=".28"/></linearGradient></defs><path d="M1085 330 380 1800A370 90 0 0 0 1110 1800L1165 350Z" fill="url(#cg)"/><ellipse cx="745" cy="1790" rx="400" ry="100" fill="#fff3c0" opacity=".5"/></svg>
 <img class="o" src="img/spot.webp" alt="" style="left:1010px;top:70px;width:230px"><img class="o" id="mond" src="img/mond.webp" alt="" style="left:150px;top:-420px;width:250px"><img class="o" src="img/sirene.webp" alt="" style="left:690px;top:30px;width:110px">
@@ -38,22 +38,28 @@ const tone=(f,d,ty='sine',v=.15,f2=f,at=0)=>{try{const a=AC(),o=a.createOscillat
 const noise=(d,f,v,shape)=>{try{const a=AC(),n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*shape(i/n);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(a.destination);s.start()}catch(e){}};
 const gong=(at=0)=>[98,147,233,311].forEach((f,i)=>tone(f,2.6-i*.4,'sine',.16/(i+1),f*.985,at)),klack=()=>{tone(190,.07,'square',.12,80);tone(900,.04,'triangle',.1)},wind=d=>noise(d,480,.55,k=>Math.sin(Math.PI*k)*(.7+.3*Math.sin(k*19))),beep=()=>tone(740,.2,'square',.05,740),
  clap=d=>noise(d,1500,.6,k=>Math.sin(Math.PI*Math.min(1,k*1.15))**.6*(Math.random()<.06?1.6:.35));
-const boen=(e,n,W,ri)=>{for(let i=0;i<n;i++){e.insertAdjacentHTML('beforeend',`<div class="wd" style="${ri>0?'left':'right'}:-300px;top:${12+Math.random()*50}%;width:${120+Math.random()*200}px;opacity:0"></div>`);const d=e.lastElementChild;d.animate([{transform:'none',opacity:0},{opacity:.9,offset:.3},{transform:`translateX(${ri*(W+500)}px)`,opacity:0}],{duration:1100,delay:i*150,fill:'both'}).onfinish=()=>d.remove()}};
+const boen=(e,n,W,ri)=>{if(STROM.ruhig.matches)return;for(let i=0;i<n;i++){e.insertAdjacentHTML('beforeend',`<div class="wd" style="${ri>0?'left':'right'}:-300px;top:${12+Math.random()*50}%;width:${120+Math.random()*200}px;opacity:0"></div>`);const d=e.lastElementChild;d.animate([{transform:'none',opacity:0},{opacity:.9,offset:.3},{transform:`translateX(${ri*(W+500)}px)`,opacity:0}],{duration:1100,delay:i*150,fill:'both'}).onfinish=()=>d.remove()}};
 /* ---- Zustand ---- */
-let p38=null;const lauf=()=>{const an=fertig(38)&&TH().w[38];$('r38').style.display=an?'':'none';if(an&&!p38)p38=$('p38').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1500,iterations:Infinity});if(!an&&p38){p38.cancel();p38=null}};
+let p38=null;const RUHIG=()=>STROM.ruhig.matches,lauf=()=>{const an=fertig(38)&&TH().w[38];$('r38').style.display=an?'':'none';if(an&&!p38&&!RUHIG())p38=$('p38').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1500,iterations:Infinity});if(!an&&p38){p38.cancel();p38=null}};
 const full=i=>R[i].d.every(d=>fertig(d[0])),auf=i=>full(i)&&TH().on[i],allOn=()=>IDS.every(auf);
 let room=null,busy=false,sperre=0; /* sperre: Zeit, bis zu der ein zweites Antippen nach dem Verlassen der Brücke nichts auslöst */
 const rec=()=>room&&!auf(room)?room:IDS.find(i=>!auf(i));
 const paint=()=>{lauf();const n=rec(),nx=n&&R[n].d.find(d=>!fertig(d[0]));
  for(const i of IDS){R[i].d.forEach(d=>{const c=$('d'+d[0]).classList;c.toggle('on',fertig(d[0]));c.toggle('next',d===nx)});const l=$('l_'+i);l.classList.toggle('da',full(i));l.classList.toggle('on',!!auf(i));$('r_'+i).classList.toggle('on',!!auf(i))}
  $('l_v').classList.toggle('da',allOn());$('l_v').classList.remove('on');const k=n?R[n].k:[850,1790,0],c=$('rc').style;c.left=k[0]+'px';c.top=k[1]+'px';c.transform=k[2]?'scaleX(-1)':'';
- $('bn').textContent=room?R[room].n:'';save()};
+ $('bn').textContent=room?R[room].n:'';tasten();save()};
+/* Tastatur: unsichtbare Knöpfe über Räumen, Dingen und Hebeln. Berührungen gehen durch sie hindurch an tap() */
+const tasten=()=>{const e=$('kb'),war=e.contains(document.activeElement)&&document.activeElement.dataset.a,b=(a,x,y,W,H,t)=>`<button data-a="${a}" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px" aria-label="${t}"></button>`;
+ e.innerHTML=room?R[room].d.map(d=>b('d'+d[0],d[1]-d[3]*.8,d[2]-d[3]*.8,d[3]*1.6,d[3]*1.6,NAME(d[0])+(fertig(d[0])?', geschafft':''))).join('')+b('l'+room,...R[room].l,74,146,'Hebel'):
+  IDS.map(i=>b('r'+i,...R[i].z.map((v,k)=>k<2?v+30:v-60),R[i].n)).join('')+b('v',706,1640,132,260,'Vorhanghebel');
+ e.querySelectorAll('button').forEach(q=>q.onclick=()=>{if(busy||performance.now()<sperre)return;AC();const a=q.dataset.a,i=a.slice(1);if(a==='v')return vorhang();if(a[0]==='r'){go(i);$('kb').firstChild.focus({preventScroll:true})}else if(a[0]==='l')pull(i);else ding(R[room].d.find(d=>d[0]==i))});
+ const n=war&&e.querySelector(`[data-a="${war}"]`);if(n)n.focus({preventScroll:true})};
 const hide=()=>$('sg').style.display='none';
 /* Das Raumschild ist kein Knopf. Wer es trotzdem antippt, sieht das nächste Ding (oder den Hebel) aufblitzen */
 $('bn').onclick=()=>{if(busy||!room)return;AC();const d=R[room].d.find(d=>!fertig(d[0])),e=$(d?'d'+d[0]:'l_'+room);tone(660,.12,'triangle',.12,880);e.animate([{opacity:0,transform:'scale(1)'},{opacity:1,transform:'scale(1.25)'},{opacity:0,transform:'scale(1)'}].map(k=>d?k:{transform:k.transform}),{duration:600,iterations:3})};
 let vx=0,vy=0,vs=1,wx=0;
 /* Ausschnitt so gross wie möglich, im Querformat darf er über den Rahmen hinausragen */
-const go=i=>{room=i;hide();if(i){const[x,y,W,H]=R[i].z;vs=Math.min((1491+2*wx)/W,2000/H);const a=1491+wx-1491*vs,b=-wx;vx=Math.max(a,Math.min(b,-(x+W/2)*vs+745));if(a>b)vx=(1491-1491*vs)/2;vy=Math.max(2000-2000*vs,Math.min(0,-(y+H/2)*vs+1000))}else vs=1,vx=vy=0;
+const go=i=>{room=i;hide();$('kb').style.display='';if(i){const[x,y,W,H]=R[i].z;vs=Math.min((1491+2*wx)/W,2000/H);const a=1491+wx-1491*vs,b=-wx;vx=Math.max(a,Math.min(b,-(x+W/2)*vs+745));if(a>b)vx=(1491-1491*vs)/2;vy=Math.max(2000-2000*vs,Math.min(0,-(y+H/2)*vs+1000))}else vs=1,vx=vy=0;
  w.style.transform=`translate(${vx}px,${vy}px) scale(${vs})`;$('bk').style.display=$('bn').style.display=i?'block':'none';$('toE').style.display=i?'none':'';paint()};
 const sign=(t,x,y,b,f)=>{const s=$('sg');s.innerHTML=`<span></span>${b?'<button></button>':''}`;s.firstChild.textContent=t;if(b){s.lastChild.textContent=b;s.lastChild.onclick=f}s.style.display='block';const W=s.offsetWidth/2+16,X=x*vs+vx,Y=y*vs+vy;s.style.left=Math.max(W-wx,Math.min(1491+wx-W,X))+'px';s.style.top=Math.max(20,Math.min(1980-s.offsetHeight,Y+50))+'px'};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -63,14 +69,16 @@ const wob=e=>e.animate([0,9,-9,6,-6,0].map(d=>({transform:`rotate(${d}deg)`})),{
 const pull=i=>{if(!full(i)){tone(150,.18,'triangle',.2,90);wob($('l_'+i));const n=R[i].d.filter(d=>!fertig(d[0])).length;return sign(n==1?'Noch 1 Station bis zum Hebel':`Noch ${n} Stationen bis zum Hebel`,R[i].l[0]+37,R[i].l[1]+146)}
  hide();klack();TH().on[i]=TH().on[i]?0:1;paint();if(TH().on[i])EFF[i]();if(allOn()&&room)setTimeout(()=>allOn()&&$('br').style.display!=='block'&&go(null),1700)};
 const inP=(p,x,y)=>{const a=p.split(',').map(q=>q.split(' ').map(Number));let c=false;for(let i=0,j=a.length-1;i<a.length;j=i++)if(a[i][1]>y!=a[j][1]>y&&x<(a[j][0]-a[i][0])*(y-a[i][1])/(a[j][1]-a[i][1])+a[i][0])c=!c;return c};
+const vorhang=()=>{hide();if(allOn())return show();klack();wob($('l_v'));sign('Zuerst brauchen alle Räume Licht',772,1560)};
+const ding=d=>{hide();if(!fertig(d[0])||!TH().w[d[0]])return rein(d[0]);
+ if(d[0]===38){wind(1.4);if(p38){p38.playbackRate=4;setTimeout(()=>p38&&(p38.playbackRate=1),1300)}}else tone(660,.12,'triangle',.12,880);
+ sign(NAME(d[0]),d[1],d[2],'Nochmals ansehen',()=>rein(d[0]))};
 const tap=(x,y)=>{if(busy||performance.now()<sperre)return;hide();
- if(Math.abs(x-772)<85&&y>1610&&y<1930){if(allOn())return show();klack();wob($('l_v'));return sign('Zuerst brauchen alle Räume Licht',772,1560)}
+ if(Math.abs(x-772)<85&&y>1610&&y<1930)return vorhang();
  for(const i of IDS){const[a,b]=R[i].l;if(full(i)&&x>a-22&&x<a+96&&y>b-15&&y<b+165)return pull(i)}
  const t=T.find(t=>Math.hypot(x-t[1],y-t[2])<t[3]*.8);
  if(room){const d=R[room].d.filter(d=>Math.hypot(x-d[1],y-d[2])<d[3]).sort((p,q)=>Math.hypot(x-p[1],y-p[2])/p[3]-Math.hypot(x-q[1],y-q[2])/q[3])[0];
-  if(d&&(!t||Math.hypot(x-d[1],y-d[2])/d[3]<Math.hypot(x-t[1],y-t[2])/t[3])){if(!fertig(d[0])||!TH().w[d[0]])return rein(d[0]);
-   if(d[0]===38){wind(1.4);if(p38){p38.playbackRate=4;setTimeout(()=>p38&&(p38.playbackRate=1),1300)}}else tone(660,.12,'triangle',.12,880);
-   return sign(NAME(d[0]),d[1],d[2],'Nochmals ansehen',()=>rein(d[0]))}}
+  if(d&&(!t||Math.hypot(x-d[1],y-d[2])/d[3]<Math.hypot(x-t[1],y-t[2])/t[3]))return ding(d)}
  if(t){tone(880,.08,'triangle',.12,1300);return sign(t[0],t[1],t[2])}
  const i=IDS.find(i=>inP(R[i].poly,x,y));if(i&&i===room)return pull(i);if(i)go(i)};
 /* ---- Taschenlampe ---- */
@@ -80,7 +88,7 @@ const pt=e=>{const r=$('fit').getBoundingClientRect(),k=1491/r.width;return[((e.
 w.onpointerdown=e=>{man=true;mv=false;[sx,sy]=pt(e);beam(sx,sy);AC();try{w.setPointerCapture(e.pointerId)}catch(_){}};
 w.onpointermove=e=>{const[x,y]=pt(e);if(e.buttons||e.pointerType=='mouse'){man=true;beam(x,y)}if(e.buttons&&Math.hypot(x-sx,y-sy)*vs*$('fit').offsetWidth/1491>16){if(!mv)hide();mv=true}};
 w.onpointerup=e=>{if(!mv)tap(...pt(e))};
-const t0=performance.now(),auto=t=>{if(man)return;const k=(t-t0)/1000;beam(745+470*Math.sin(k*.8),900+700*Math.sin(k*.47));requestAnimationFrame(auto)};requestAnimationFrame(auto);
+const t0=performance.now(),auto=t=>{if(man)return;const k=(t-t0)/1000;beam(745+470*Math.sin(k*.8),900+700*Math.sin(k*.47));requestAnimationFrame(auto)};if(RUHIG())beam(745,900);else requestAnimationFrame(auto);
 /* ---- Brücke: gemaltes Ding und Stromkreis ---- */
 const br=$('br'),sz=$('sz');
 let B=0,Z=null,s={},phase='',wartet=0,drehA={},los=0;
@@ -101,8 +109,8 @@ const male=()=>{if(!Z)return;Z.merk&&Z.merk(s);Z.rechne&&Z.rechne(s);const an=ph
  sz.querySelectorAll('#hz [data-k]').forEach(e=>{const k=e.dataset.k;if(e.getAttribute('aria-pressed')!==null)e.setAttribute('aria-pressed',!!s[k]);const z=Z.zieh&&Z.zieh[k];if(z)e.style.transform=`translate(${z[0][0]+(z[1][0]-z[0][0])*s[k]}px,${z[0][1]+(z[1][1]-z[0][1])*s[k]}px)`});
  wegAn=an?(Z.wege||[]).map((W,i)=>W.an(s)?i:-1).filter(i=>i>=0):[];
  Z.zeig(s,o);
- for(const k in Z.dreh||{}){const v=an?Z.dreh[k](s):0;if(!drehA[k])drehA[k]=$('z_'+k).animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:600,iterations:Infinity});zielT[k]=v}
- for(const k in Z.schwirr||{}){const v=an&&Z.schwirr[k](s);if(v&&!drehA[k])drehA[k]=$('z_'+k).animate([{transform:'scaleX(1)'},{transform:'scaleX(.15)'},{transform:'scaleX(1)'}],{duration:130,iterations:Infinity});if(!v&&drehA[k]){drehA[k].cancel();delete drehA[k]}}
+ for(const k in Z.dreh||{}){const v=an&&!RUHIG()?Z.dreh[k](s):0;if(!drehA[k])drehA[k]=$('z_'+k).animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:600,iterations:Infinity});zielT[k]=v}
+ for(const k in Z.schwirr||{}){const v=an&&!RUHIG()&&Z.schwirr[k](s);if(v&&!drehA[k])drehA[k]=$('z_'+k).animate([{transform:'scaleX(1)'},{transform:'scaleX(.15)'},{transform:'scaleX(1)'}],{duration:130,iterations:Infinity});if(!v&&drehA[k]){drehA[k].cancel();delete drehA[k]}}
  laerm(an&&hatSummer&&!!(s.b||s.c||s.d));
  if(an){const v=Z.wind?Z.wind(s):0;if(v&&!windT){const f=()=>{boen(br,v>.5?7:2,innerWidth,-1);wind(1.2)};f();windT=setInterval(f,1100);windV=v}else if(windT&&v!==windV){clearInterval(windT);windT=0;if(v)return male()}}};
 let zielT={},hatSummer=0,windT=0,windV=0,sumT=0;
@@ -113,8 +121,8 @@ let fT=0,lT=0,plan0='',wegAn=[],pf=[];
 const wegPlan=()=>{const k=B+':'+wegAn;if(k===plan0)return;plan0=k;const f=wegAn.map(i=>Z.wege[i].f||'#ffe14a');
  pf=STROM.strom(STROM.staerke(wegAn.map(i=>{const W=Z.wege[i];return{w:W.p,v:tempo(W.v||'lampe'),q:W.q||i}})),100).flatMap((z,k)=>Array.from({length:z.n},(_,j)=>({z,j,f:f[k]})));
  $('fluss').innerHTML=pf.map(p=>`<path d="M-13-15L16 0-13 15-6 0z" fill="${p.f}" stroke="#20140e" stroke-width="3.5" stroke-linejoin="round"/>`).join('')};
-const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM.ruhig.matches)fT+=dt*.16;wegPlan();const E=$('fluss').children;pf.forEach((p,i)=>{const o=STROM.pfeil(p.z,p.j,fT),e=E[i];e.setAttribute('opacity',o?o[3]:0);if(o)e.setAttribute('transform',`translate(${o[0]} ${o[1]}) rotate(${o[2]})`)});
- for(const k in Z.dreh||{}){const a=drehA[k];if(a){a._v=(a._v||0)+((zielT[k]||0)-(a._v||0))*Math.min(1,dt/420);a.playbackRate=a._v<.004?0:a._v}}requestAnimationFrame(tick)};
+let bild=0;const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM.ruhig.matches)fT+=dt*.16;wegPlan();const E=$('fluss').children;pf.forEach((p,i)=>{const o=STROM.pfeil(p.z,p.j,fT),e=E[i];e.setAttribute('opacity',o?o[3]:0);if(o)e.setAttribute('transform',`translate(${o[0]} ${o[1]}) rotate(${o[2]})`)});
+ for(const k in Z.dreh||{}){const a=drehA[k];if(a){a._v=(a._v||0)+((zielT[k]||0)-(a._v||0))*Math.min(1,dt/420);a.playbackRate=a._v<.004?0:a._v}}bild=requestAnimationFrame(tick)};
 const schritt=()=>Z.schritte[s.n];
 /* Ring um das, was als Nächstes dran ist */
 const zeigSchritt=()=>{const q=phase==='schluss'&&schritt(),K=q&&q.k&&!wartet?[].concat(q.k):[];sz.querySelectorAll('#hz [data-k]').forEach(e=>e.classList.toggle('soll',K.includes(e.dataset.k)));$('bT').textContent=phase==='ende'?Z.ende:q?q.t:$('bT').textContent};
@@ -122,9 +130,11 @@ const weiter=()=>{const m=B,z=Z;s.n++;wartet=0;const q=schritt();
  if(!q){phase='ende';TH().w[B]=1;save();male();zeigSchritt();anordnen();tone(523,.14,'triangle',.15);tone(784,.25,'triangle',.15,784,.13);return}
  q.vor&&q.vor(s);if(q.nach)Z.zurueck(s,o);male();if(!q.tu&&q.ok(s)&&s.n)return weiter();zeigSchritt();if(q.tu){wartet=1;setTimeout(()=>{if(B!==m||Z!==z)return;q.tu(s);klack();male();setTimeout(()=>B===m&&Z===z&&weiter(),q.w||900)},700)}};
 const pruef=()=>{if(phase!=='schluss'||wartet)return;const q=schritt();if(q.ok&&q.ok(s)){wartet=1;zeigSchritt();const m=B,z=Z;setTimeout(()=>B===m&&Z===z&&weiter(),q.w||700)}};
-const neu=()=>{male();Z.folge&&Z.folge(s,neu);pruef();
+/* Verspätete Rückrufe einer verlassenen Szene zählen nicht mehr */
+const folge=()=>{const m=s;Z.folge&&Z.folge(s,()=>{if(Z&&s===m)neu()})};
+const neu=()=>{male();folge();pruef();
  if(Z.faellt&&!los&&Z.faellt(s))for(const k in Z.zieh)if(s[k]>0)gleite(k,0,500)};
-let glT={};const gleite=(k,ziel,ms=600)=>{cancelAnimationFrame(glT[k]);const von=s[k],t0=performance.now(),m=Z,f=t=>{if(Z!==m)return;const q=Math.min(1,(t-t0)/ms),e=q*q*(3-2*q);s[k]=von+(ziel-von)*e;if(q<1){male();glT[k]=requestAnimationFrame(f)}else{s[k]=ziel;glT[k]=0;male();Z.folge&&Z.folge(s,neu);pruef()}};glT[k]=requestAnimationFrame(f)};
+let glT={};const gleite=(k,ziel,ms=600)=>{cancelAnimationFrame(glT[k]);const von=s[k],t0=performance.now(),m=Z,f=t=>{if(Z!==m)return;const q=Math.min(1,(t-t0)/ms),e=q*q*(3-2*q);s[k]=von+(ziel-von)*e;if(q<1){male();glT[k]=requestAnimationFrame(f)}else{s[k]=ziel;glT[k]=0;neu()}};glT[k]=requestAnimationFrame(f)};
 /* Bedienung: Taster (halten oder tippen), Hebel, Dinge ziehen */
 const bedien=(e,k,art)=>{let t1=0,down=0,drag=0,p0,v0;
  const xy=ev=>{const r=sz.createSVGPoint();r.x=ev.clientX;r.y=ev.clientY;const q=r.matrixTransform(sz.getScreenCTM().inverse());return[q.x,q.y]};
@@ -146,7 +156,7 @@ const bauen=nr=>{plan0='';wegAn=[];B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(con
  sz.innerHTML=`<defs>${HOF}</defs><g id="ks">${K.map(q=>linie(q.p,q.f?q.f[0]:'#20140e',20)).join('')}${K.map(q=>linie(q.p,q.f?q.f[1]:'#1d63bd',12)).join('')}</g><g id="fluss"></g>${Z.bild}<g id="hz"></g>`;
  let h='';const da={};sz.querySelectorAll('[data-bed]').forEach(e=>{const k=e.dataset.bed,a=e.dataset.art,[x,y,W,H]=e.dataset.box.split(',').map(Number);const id=k+(da[k]?'_':'');da[k]=1;h+=`<g role="button" tabindex="0" data-k="${k}" data-a="${a}" aria-label="${WORT[a]}"${/taster|schalter|um/.test(a)?' aria-pressed="false"':''}><rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" fill="transparent"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#fff" stroke-width="13"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#e8622c" stroke-width="7"/></g>`});
  $('hz').innerHTML=h;sz.querySelectorAll('#hz [data-k]').forEach(e=>bedien(e,e.dataset.k,e.dataset.a));
- $('bg').src=`img/bg_${RAUM(nr)}.webp`;const m=Z;requestAnimationFrame(t=>{lT=t;if(Z===m)tick(t)})};
+ $('bg').src=`img/bg_${RAUM(nr)}.webp`;cancelAnimationFrame(bild);bild=requestAnimationFrame(t=>{lT=t;tick(t)})};
 /* Anordnung: hochkant Text oben, Bild in der Mitte, Knöpfe unten. Quer: links Text, Waschbär und Knöpfe, rechts das Bild */
 const anordnen=()=>{if(!Z)return;const W=innerWidth,H=innerHeight,quer=W>H,vor=phase==='still'||phase==='halb',V=vor||Z.flach?700:1140,t=$('bT').style,k=$('bK').style,r=$('bR').style;
  sz.setAttribute('viewBox',`0 0 1400 ${V}`);sz.classList.toggle('vor',vor);$('ks').style.display=vor?'none':'';
@@ -161,7 +171,7 @@ const szene=p=>{phase=p;$('sz').querySelectorAll('.aus').forEach(e=>e.classList.
  anordnen();if(p==='schluss'){s.n=-1;weiter()}};
 /* Vor dem Bauen: nur das Ding, ohne Teile und ohne Waschbär auf der Bühne */
 const male0=()=>{const p=phase;phase='still';male();phase=p;o.wb('')};
-const rein=async nr=>{if(busy)return;busy=true;hide();S.k=KR.findIndex(k=>k.nr.includes(nr));const[,mx,my]=DING(nr),k=3.1;for(const i of['bk','bn','toE'])$(i).style.display='none';w.style.transform=`translate(${745-mx*k}px,${1000-my*k}px) scale(${k})`;tone(300,.35,'triangle',.08,520);
+const rein=async nr=>{if(busy)return;busy=true;hide();$('kb').style.display='none';S.k=KR.findIndex(k=>k.nr.includes(nr));const[,mx,my]=DING(nr),k=3.1;for(const i of['bk','bn','toE'])$(i).style.display='none';w.style.transform=`translate(${745-mx*k}px,${1000-my*k}px) scale(${k})`;tone(300,.35,'triangle',.08,520);
  await sleep(480);try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});$('bR').animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});await sleep(400)}finally{busy=false}};
 const ruhe=()=>{plan0='';laerm(0);clearInterval(windT);windT=0;Z=null;B=0;phase=''};
 /* Beim Ausblenden nimmt die Brücke keine Berührung mehr an, sonst startet ein zweites Antippen einen Bauplan ohne Station */
@@ -171,17 +181,17 @@ $('bB').onclick=()=>{if(!busy)raus()};
 const rolle=async auf=>{const H=innerHeight,a=$('app');noise(1,2400,.16,k=>Math.sin(Math.PI*k)*(.4+.6*Math.random()));$('r1').style.cssText='display:block;top:-8px';$('r2').style.display='block';
  const q={duration:900,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'},K=auf?[0,H]:[H,0],x=a.animate(K.map(h=>({clipPath:`inset(0 0 ${H-h}px 0)`})),q),y=$('r2').animate(K.map(h=>({top:Math.max(0,h-28)+'px'})),q);
  await Promise.race([y.finished,sleep(1300)]);if(!auf)STROM.zu();x.cancel();y.cancel();$('r1').style.display=$('r2').style.display='none'};
-const plan=async()=>{if(busy||!B)return;busy=true;try{AC();klack();laerm(0);TH().h[B]=1;STROM.vor(B);await rolle(1)}finally{busy=false}};
+const plan=async()=>{if(busy||!B)return;busy=true;try{AC();klack();laerm(0);clearInterval(windT);windT=0;TH().h[B]=1;STROM.vor(B);await rolle(1);cancelAnimationFrame(bild)}finally{busy=false}};
 $('bP').onclick=plan;$('bG').onclick=()=>{if(busy)return;if(phase==='ende')return raus();plan()};
 /* ---- Finale ---- */
 let run=0;const P=['seil','greif','hat','achsel','ohren','renn','bow'];
 const pose=(n,x,y=1290)=>{P.forEach(p=>$('p_'+p).style.display=p==n?'block':'none');if(n){$('p_'+n).style.left=x+'px';$('p_'+n).style.top=y+'px'}};
 const an=(id,kf,ms,o={})=>$(id).animate(kf,{duration:ms,fill:'forwards',easing:'ease-in-out',...o}).finished;
 const cue=t=>new Promise(r=>{$('ct').textContent=t;$('cl').className='lv da';const c=$('cue');c.style.display='flex';c.onclick=()=>{c.onclick=null;klack();$('cl').className='lv on';setTimeout(()=>c.style.display='none',420);r()}});
-let al;const alarm=on=>{clearInterval(al);$('red').getAnimations().forEach(a=>a.cancel());if(on){beep();al=setInterval(beep,420);$('red').animate([{opacity:.15},{opacity:.62},{opacity:.15}],{duration:840,iterations:Infinity})}};
+let al;const alarm=on=>{clearInterval(al);$('red').getAnimations().forEach(a=>a.cancel());if(on){beep();al=setInterval(beep,420);$('red').animate(RUHIG()?[{opacity:.4},{opacity:.4}]:[{opacity:.15},{opacity:.62},{opacity:.15}],{duration:840,iterations:Infinity})}};
 const hopp=(id,n=2,h=26)=>an(id,[{translate:'0 0'},{translate:`0 -${h}px`},{translate:'0 0'}],280,{iterations:n,fill:'none'});
 const show=async()=>{const me=++run,ok=()=>me===run;const W=async p=>{await p;if(me!==run)throw 0};
- try{busy=true;hide();$('l_v').classList.add('on');klack();
+ try{busy=true;hide();$('kb').style.display='none';$('l_v').classList.add('on');klack();
  fin.getAnimations({subtree:true}).forEach(a=>a.id||a instanceof CSSAnimation||a.cancel());alarm(false);
  fin.classList.remove('auf');pose();$('end').style.display='none';$('cue').style.display='none';$('dk').style.opacity=.55;$('cone').style.opacity=0;$('rope').style.display='none';$('saal').style.filter='';$('dia').style.display='';
  if(fin.style.display!='block'){$('toE').style.display=$('bn').style.display=$('bk').style.display='none';w.style.transform='translate(-1118px,-1700px) scale(2.5)';await W(sleep(650));fin.style.display='block';$('finx').style.display='block';fin.animate([{opacity:0},{opacity:1}],{duration:500})}
@@ -213,6 +223,6 @@ const fit=()=>{const W=innerWidth,H=innerHeight,k=Math.min(W/1491,H/2000);wx=(W/
 addEventListener('resize',()=>{const r=w.style.transition;w.style.transition='none';fit();if(!B)go(room);w.style.transition=r});fit();
 return{da(){if(busy&&B)return;run++;fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null)},
  /* Beim Neuladen mitten in einer Station: Brücke hinter dem Bauplan bereitlegen */
- hinter(nr){room=RAUM(nr);bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');go(room);for(const i of['bk','bn'])$(i).style.display='none'},
+ hinter(nr){room=RAUM(nr);bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');go(room);$('kb').style.display='none';for(const i of['bk','bn'])$(i).style.display='none'},
  async zurueck(nr,f){busy=true;try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');await rolle(0)}finally{busy=false}if(f&&B===nr)szene('schluss')}}})();
 STROM.start();

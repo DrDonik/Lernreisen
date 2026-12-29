@@ -5,6 +5,7 @@
 #fit{position:absolute}
 #st,#w,#fin{position:absolute;left:0;top:0;width:1491px;height:2000px;transform-origin:0 0}
 #st{touch-action:none}
+#kb button{position:absolute;background:none;border-radius:24px;pointer-events:none}#kb button:focus-visible{outline:9px solid #6db3ff;outline-offset:3px}
 #w{transition:transform .7s ease-in-out}
 #theater .f{left:0;top:0;width:1491px;height:2000px}
 .r{position:absolute;left:0;top:0;width:1491px;height:2000px;opacity:0;transition:opacity .5s;pointer-events:none}.r.on{opacity:1}
