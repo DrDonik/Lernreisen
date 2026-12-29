@@ -19,10 +19,15 @@ const S8=[[600,200],[700,110],[810,130]],R8=[[600,400],[720,500],[900,500]],
  L105={s:[[800,500],[880,560],[880,640],[800,700]],r:[[700,500],[720,590],[660,650],[600,700]]};
 /* Wie viel Strom fliesst, in Ampere. Einzige Stelle für diese Werte: Daraus folgt in allen Stationen und Brücken die Anzahl der Pfeile, ein einzelnes Lämpchen ist der Massstab. */
 const AMPERE={
- /* aus der Anleitung zu Easy Elektro Start (Versuche 7, 12, 20, 23, 26) */
+ /* aus der Anleitung zu Easy Elektro Start (Versuche 7, 12, 20, 23, 26), motor = ohne Luftschraube */
  lampe:.19,lampen2:.14,lampen3:.12,spule:.20,motor:.21,
- /* geschätzt, noch nicht gemessen */
- luftschraube:.19,motorSpule:.085,relais:.19,summer:.063,summerLampe:.063,bremse:.095};
+ /* am Kasten gemessen und über das Lämpchen (Anzeige .09 statt .19) auf die Werte der Anleitung umgerechnet */
+ motorSpule:.175,relais:.095,
+ /* gemessen, aber für die Pfeile begrenzt: Mit Luftschraube fliesst vier- bis neunmal so viel Strom wie beim Lämpchen, mehr als dreimal so viele Pfeile haben nicht Platz.
+    Beim Summer zeigt das Messgerät nichts an, ein Fünftel lässt noch einige Pfeile übrig */
+ luftschraube:.57,summer:.038,summerLampe:.038,
+ /* geschätzt, nicht gemessen */
+ bremse:.095};
 /* Strom im Vergleich zu einem einzelnen Lämpchen */
 const anteil=k=>AMPERE[k]/AMPERE.lampe;
 /* Name in AMPERE für einen Weg p der Station X */
