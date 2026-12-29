@@ -6,9 +6,11 @@ Braucht nur Python und Node. Geprüft wird:
 - jede fest verlinkte lokale Datei ist vorhanden (Gross-/Kleinschreibung zählt)
 - das JavaScript hat keine Syntaxfehler
 - jede falsche Antwort in den Rätseln der Stromreise hat einen Hinweis
+- jeder Satz des Waschbären in der Stromreise hat einen Clip
 
 Pfade, die das JavaScript erst beim Ausführen zusammensetzt, prüft das Skript nicht.
 """
+import json
 import re
 import subprocess
 import sys
@@ -72,6 +74,27 @@ for (const s of ST) s.quiz.forEach((q, i) => (q.o || q.spots).forEach((_, k) => 
 """
 
 
+# Listet Sätze aus szenen.js ohne Eintrag in stimme.js und danach alle Clipnamen
+VOICE = """
+const [scenes, voice] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const g = new Proxy({}, { get: () => ['', '', ''] }), d = new Proxy({}, { get: () => () => '' });
+const { SZENEN, STIMME, REDEN } = new Function('STROM', scenes + voice + ';return { SZENEN, STIMME, REDEN }')({ D: d, G: g, zelle: () => '' });
+const said = Object.values(SZENEN).flatMap(z => [z.satz, ...z.schritte.map(q => q.t), z.ende]).concat(Object.values(REDEN).flat().map(q => q[1]));
+console.log(JSON.stringify([[...new Set(said)].filter(t => !STIMME[t]), Object.values(STIMME)]));
+"""
+
+
+def check_voice():
+    sources = [(ROOT / "strom" / name).read_text(encoding="utf-8") for name in ("szenen.js", "stimme.js")]
+    result = subprocess.run(["node", "-e", VOICE], input=json.dumps(sources), capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        errors.append(f"Sätze des Waschbären nicht lesbar:\n{result.stderr.strip()}")
+        return
+    missing, clips = json.loads(result.stdout)
+    errors.extend(f"Waschbär: kein Clip für «{text}» in strom/stimme.js" for text in missing)
+    errors.extend(f"strom/audio/{clip}.mp3 fehlt oder ist leer" for clip in clips if not nonempty(ROOT / "strom" / "audio" / f"{clip}.mp3"))
+
+
 def check_hints():
     code = (ROOT / "strom" / "stations.js").read_text(encoding="utf-8")
     result = subprocess.run(["node", "-e", HINTS], input=code, capture_output=True, text=True, encoding="utf-8")
@@ -82,6 +105,7 @@ def check_hints():
 
 check_wald()
 check_hints()
+check_voice()
 for page in [ROOT / "index.html", *sorted(ROOT.glob("*/index.html"))]:
     html = page.read_text(encoding="utf-8")
     check_links(page, html)

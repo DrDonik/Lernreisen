@@ -3,9 +3,11 @@
 const THEATER=(()=>{
 const $=i=>document.getElementById(i),{S,save,fertig}=STROM,TH=()=>S.th;
 const PFEIL='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M60 24 34 50l26 26" fill="none" stroke="#241f3a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LAUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 $('theater').innerHTML=`<div id="fit"><div id="st"><div id="w"></div><div id="sg" role="status"></div></div></div><button class="rund" id="bk" aria-label="Zurück zur Übersicht">${PFEIL}</button><div id="bn"></div><button id="toE">Für Eltern</button>
-<div id="br"><img id="bg" src="img/bg_licht.webp" alt=""><svg id="sz" role="group"></svg><img id="bR" src="img/plan1.webp" alt=""><div id="bT" role="status"></div><div id="bK"><button id="bG" class="auf"></button><button id="bP" class="leise">Bauplan</button></div><button class="rund" id="bB" aria-label="Zurück in den Raum">${PFEIL}</button></div>
-<div id="fit2"><div id="fin"></div></div><button class="rund" id="finx" aria-label="Finale verlassen">${PFEIL}</button>`;
+<div id="br"><img id="bg" src="img/bg_licht.webp" alt=""><svg id="sz" role="group"></svg><img id="bR" src="img/plan1.webp" alt=""><div id="bT"><span role="status"></span><button aria-label="Nochmals hören">${LAUT}</button></div><div id="bK"><button id="bG" class="auf"></button><button id="bP" class="leise">Bauplan</button></div><button class="rund" id="bB" aria-label="Zurück in den Raum">${PFEIL}</button></div>
+<div id="fit2"><div id="fin"></div></div>
+<div id="rede"><div id="rT"><span role="status"></span><button aria-label="Nochmals hören">${LAUT}</button></div><button id="rW"><img src="img/sleep.webp" alt=""></button><div id="rK"><button id="rG" class="auf"></button><button id="rN" class="leise">Nochmals zuschauen</button></div></div><button class="rund" id="finx" aria-label="Finale verlassen">${PFEIL}</button>`;
 const st=$('st'),w=$('w'),fin=$('fin');
 /* Einmalige Bewegungen laufen über bew(): Ist «Bewegung reduzieren» eingeschaltet, erscheint sofort das Endbild und bleibt stehen */
 const bew=(e,kf,o)=>e.animate(kf,STROM.ruhig.matches?{...o,duration:1,delay:0,iterations:1,fill:'forwards'}:o);
@@ -33,16 +35,35 @@ fin.innerHTML=`<img class="f" id="saal" src="img/saal.webp" alt=""><div class="h
 <img class="o" src="img/sockel.webp" alt="" style="left:610px;top:1450px;width:270px"><img id="dia" src="img/diamant.webp" alt="" style="left:670px;top:1370px;width:150px;z-index:6">
 <svg id="dome" width="210" height="260"><path d="M8 252V105a97 97 0 0 1 194 0v147z" fill="#bfe6ff" fill-opacity=".24" stroke="#1d1a2c" stroke-width="6"/><path d="M34 190V108a72 72 0 0 1 40-64" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/></svg>
 <div id="rope"></div>${['seil','greif','hat','achsel','ohren','renn','bow'].map(p=>`<img class="rk" id="p_${p}" src="img/${p}.webp" alt="">`).join('')}
-<div id="red"></div><button id="cue">${lev('cl',0,0,86,170)}<span id="ct"></span></button><div id="end"><div>Fortsetzung folgt …</div><button id="nm">Nochmals spielen</button><button id="zr">Hinter die Bühne</button></div>`;
+<div id="red"></div><button id="cue">${lev('cl',0,0,86,170)}<span id="ct"></span></button>`;
 /* ---- Geräusche ---- */
-let ac;const AC=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();return ac};
-const tone=(f,d,ty='sine',v=.15,f2=f,at=0)=>{try{const a=AC(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}};
+/* bus: gemeinsamer Ausgang aller Geräusche. Er wird leiser, solange der Waschbär spricht */
+let ac,bus;const leise=v=>{if(bus)bus.gain.setTargetAtTime(v?.22:1,ac.currentTime,.06)};
+const AC=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.connect(ac.destination)}if(ac.state!='running')ac.resume();return ac};
+const tone=(f,d,ty='sine',v=.15,f2=f,at=0)=>{try{const a=AC(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bus);o.start(t);o.stop(t+d)}catch(e){}};
 /* Laufendes Rauschen (Wind, Applaus), damit es sich beim Verlassen abstellen lässt */
 const rausch=new Set(),stumm=()=>{rausch.forEach(q=>{try{q.stop()}catch(e){}});rausch.clear()};
-const noise=(d,f,v,shape)=>{try{const a=AC(),n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*shape(i/n);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(a.destination);rausch.add(s);s.onended=()=>rausch.delete(s);s.start()}catch(e){}};
+const noise=(d,f,v,shape)=>{try{const a=AC(),n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*shape(i/n);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;g.gain.value=v;s.connect(q).connect(g).connect(bus);rausch.add(s);s.onended=()=>rausch.delete(s);s.start()}catch(e){}};
 const gong=(at=0)=>[98,147,233,311].forEach((f,i)=>tone(f,2.6-i*.4,'sine',.16/(i+1),f*.985,at)),klack=()=>{tone(190,.07,'square',.12,80);tone(900,.04,'triangle',.1)},wind=d=>noise(d,480,.55,k=>Math.sin(Math.PI*k)*(.7+.3*Math.sin(k*19))),beep=()=>tone(740,.2,'square',.05,740),
  clap=d=>noise(d,1500,.6,k=>Math.sin(Math.PI*Math.min(1,k*1.15))**.6*(Math.random()<.06?1.6:.35));
 const boen=(e,n,W,ri)=>{if(STROM.ruhig.matches)return;for(let i=0;i<n;i++){e.insertAdjacentHTML('beforeend',`<div class="wd" style="${ri>0?'left':'right'}:-300px;top:${12+Math.random()*50}%;width:${120+Math.random()*200}px;opacity:0"></div>`);const d=e.lastElementChild;d.animate([{transform:'none',opacity:0},{opacity:.9,offset:.3},{transform:`translateX(${ri*(W+500)}px)`,opacity:0}],{duration:1100,delay:i*150,fill:'both'}).onfinish=()=>d.remove()}};
+/* ---- Stimme des Waschbären ---- */
+/* Ein einziges Audio-Element: Safari erlaubt das Abspielen ohne Antippen erst, wenn es einmal bei einer Berührung gelaufen ist */
+const RED=new Audio(),STILL='data:audio/wav;base64,'+btoa('RIFF\xb4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x90\x01\0\0'+'\x80'.repeat(400));
+let redet=0,nachher=null,gesagt='';
+const wecken=()=>{if(redet)return;RED.src=STILL;const p=RED.play(),aus=()=>{for(const t of['pointerup','click'])document.removeEventListener(t,wecken,true)};p&&p.then(aus,()=>{})};
+for(const t of['pointerup','click'])document.addEventListener(t,wecken,true);
+const satz=()=>$('bT').firstChild.textContent;
+const fertigGeredet=()=>{redet=0;leise(0);const f=nachher;nachher=null;f&&f()};
+/* Schweigen bricht den Satz ab und verwirft, was darauf gewartet hat */
+const schweig=()=>{redet=0;nachher=null;gesagt='';leise(0);RED.pause()};
+/* Fehlt der Ton (kein Netz, vom Browser gesperrt), geht die Szene trotzdem weiter */
+const sag=t=>{const id=STIMME[t];gesagt=t;RED.pause();if(!id)return fertigGeredet();const m=redet=Math.random(),aus=()=>{if(redet===m)fertigGeredet()};
+ leise(1);RED.onended=RED.onerror=aus;RED.src=`audio/${id}.mp3`;const p=RED.play();p&&p.catch(aus);setTimeout(aus,12000)};
+/* f erst ausführen, wenn der Waschbär fertig gesprochen hat, frühestens nach ms. sofort = nicht warten: Hat das Kind gehandelt, folgt die Reaktion gleich, solange der Taster noch gedrückt ist */
+const danach=(f,ms,sofort)=>{const z=s;setTimeout(()=>{if(!noch(z))return;if(redet&&!sofort)nachher=()=>noch(z)&&f();else f()},ms)};
+$('bT').onclick=()=>{if(Z&&!busy)sag(satz())};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&redet){RED.pause();fertigGeredet()}});
 /* ---- Zustand ---- */
 let p38=null;const RUHIG=()=>STROM.ruhig.matches,lauf=()=>{const an=fertig(38)&&TH().w[38];$('r38').style.display=an?'':'none';if(an&&!p38&&!RUHIG())p38=$('p38').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1500,iterations:Infinity});if((!an||RUHIG())&&p38){p38.cancel();p38=null}};
 const full=i=>R[i].d.every(d=>fertig(d[0])),auf=i=>full(i)&&TH().on[i],allOn=()=>IDS.every(auf);
@@ -136,11 +157,11 @@ let bild=0;const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM
  for(const k in Z.dreh||{}){const a=drehA[k];if(a){a._v=(a._v||0)+((zielT[k]||0)-(a._v||0))*Math.min(1,dt/420);a.playbackRate=a._v<.004?0:a._v}}bild=requestAnimationFrame(tick)};
 const schritt=()=>Z.schritte[s.n];
 /* Ring um das, was als Nächstes dran ist */
-const zeigSchritt=()=>{const q=phase==='schluss'&&schritt(),K=q&&q.k&&!wartet?[].concat(q.k):[];sz.querySelectorAll('#hz [data-k]').forEach(e=>e.classList.toggle('soll',K.includes(e.dataset.k)));$('bT').textContent=phase==='ende'?Z.ende:q?q.t:$('bT').textContent};
-const weiter=()=>{const z=s;s.n++;wartet=0;const q=schritt();
- if(!q){phase='ende';TH().w[B]=1;save();male();zeigSchritt();anordnen();tone(523,.14,'triangle',.15);tone(784,.25,'triangle',.15,784,.13);return}
- q.vor&&q.vor(s);if(q.nach)Z.zurueck(s,o);male();if(!q.tu&&q.ok(s)&&s.n)return weiter();zeigSchritt();if(q.tu){wartet=1;setTimeout(()=>{if(!noch(z))return;q.tu(s);klack();male();setTimeout(()=>noch(z)&&weiter(),q.w||900)},700)}};
-const pruef=()=>{if(phase!=='schluss'||wartet)return;const q=schritt();if(q.ok&&q.ok(s)){wartet=1;zeigSchritt();const z=s;setTimeout(()=>noch(z)&&weiter(),q.w||700)}};
+const zeigSchritt=()=>{const q=phase==='schluss'&&schritt(),K=q&&q.k&&!wartet?[].concat(q.k):[];sz.querySelectorAll('#hz [data-k]').forEach(e=>e.classList.toggle('soll',K.includes(e.dataset.k)));const t=phase==='ende'?Z.ende:q?q.t:satz();$('bT').firstChild.textContent=t;if(t!==gesagt)sag(t)};
+const weiter=()=>{s.n++;wartet=0;const q=schritt();
+ if(!q){phase='ende';TH().w[B]=1;save();male();gesagt=Z.ende;zeigSchritt();anordnen();tone(523,.14,'triangle',.15);tone(784,.25,'triangle',.15,784,.13);danach(()=>sag(Z.ende),420,1);return}
+ q.vor&&q.vor(s);if(q.nach)Z.zurueck(s,o);male();if(!q.tu&&q.ok(s)&&s.n)return weiter();zeigSchritt();if(q.tu){wartet=1;danach(()=>{q.tu(s);klack();male();danach(weiter,q.w||900)},700)}};
+const pruef=()=>{if(phase!=='schluss'||wartet)return;const q=schritt();if(q.ok&&q.ok(s)){wartet=1;zeigSchritt();danach(weiter,q.w||700,1)}};
 const folge=()=>{const m=s;Z.folge&&Z.folge(s,()=>{if(noch(m))neu()})};
 const neu=()=>{male();folge();pruef();
  if(Z.faellt&&!los&&Z.faellt(s))for(const k in Z.zieh)if(s[k]>0)gleite(k,0,500)};
@@ -160,7 +181,7 @@ const bedien=(e,k,art)=>{let t1=0,down=0,drag=0,p0,v0;
 const WORT={taster:'Taster',schalter:'Ein-Aus-Schalter',um:'Hebel',zieh:'Ziehen',tipp:'Antippen'};
 const HOF=Object.entries({gelb:'#fff0a8',ro:'#ff5a48',ge:'#ffd92e',gr:'#3ddc5a'}).map(([k,f])=>`<radialGradient id="hof_${k}"><stop stop-color="${f}" stop-opacity=".95"/><stop offset=".45" stop-color="${f}" stop-opacity=".5"/><stop offset="1" stop-color="${f}" stop-opacity="0"/></radialGradient>`).join('');
 /* Bühne aufbauen: Kabel, Pfeile, Bild, Tippflächen */
-const bauen=nr=>{plan0='';wegAn=[];B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(const k in drehA)drehA[k].cancel();drehA={};zielT={};los=0;wartet=0;
+const bauen=nr=>{plan0='';wegAn=[];B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(const t of[Z.satz,...Z.schritte.map(q=>q.t),Z.ende])if(STIMME[t])fetch(`audio/${STIMME[t]}.mp3`).catch(()=>{});for(const k in drehA)drehA[k].cancel();drehA={};zielT={};los=0;wartet=0;
  const K=[...(Z.wege||[]).filter(q=>!q.ohne).map(q=>({p:q.p})),...(Z.kabel||[]).map(p=>({p})),...(Z.farben||[])];
  hatSummer=/M752 374/.test(Z.bild);
  sz.innerHTML=`<defs>${HOF}</defs><g id="ks">${K.map(q=>linie(q.p,q.f?q.f[0]:'#20140e',20)).join('')}${K.map(q=>linie(q.p,q.f?q.f[1]:'#1d63bd',12)).join('')}</g><g id="fluss"></g>${Z.bild}<g id="hz"></g>`;
@@ -180,13 +201,13 @@ const anordnen=()=>{if(!Z)return;const W=innerWidth,H=innerHeight,quer=W>H,vor=p
  $('bK').style.flexDirection=!quer&&!vor?'row-reverse':'column';$('bG').style.flex=$('bP').style.flex=!quer&&!vor?'1':'';
  const m=Math.min(w/1400,h/V);sz.style.width=1400*m+'px';sz.style.height=V*m+'px';sz.style.left=x+(w-1400*m)/2+'px';sz.style.top=y+(h-V*m)/2+'px';if(br.style.display==='block')STROM.fokus(br)};
 const szene=p=>{phase=p;$('sz').querySelectorAll('.aus').forEach(e=>e.classList.remove('aus'));
- if(p==='still'||p==='halb'){$('bT').textContent=p==='still'?Z.satz:'Der Bauplan wartet auf dich.';o.wb('');male0()}
+ if(p==='still'||p==='halb'){$('bT').firstChild.textContent=p==='still'?Z.satz:'Der Bauplan wartet auf dich.';o.wb('');male0()}
  anordnen();if(p==='schluss'){s.n=-1;weiter()}};
 /* Vor dem Bauen: nur das Ding, ohne Teile und ohne Waschbär auf der Bühne */
 const male0=()=>{const p=phase;phase='still';male();phase=p;o.wb('')};
 const rein=async nr=>{if(busy)return;busy=true;hide();$('kb').style.display='none';S.k=KR.findIndex(k=>k.nr.includes(nr));const[,mx,my]=DING(nr),k=3.1;for(const i of['bk','bn','toE'])$(i).style.display='none';w.style.transform=`translate(${745-mx*k}px,${1000-my*k}px) scale(${k})`;tone(300,.35,'triangle',.08,520);
- await sleep(480);try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});bew($('bR'),[{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});await sleep(400)}finally{busy=false}};
-const ruhe=()=>{plan0='';laerm(0);stumm();clearInterval(windT);windT=0;cancelAnimationFrame(bild);for(const k in drehA)drehA[k].cancel();drehA={};Z=null;B=0;phase=''};
+ await sleep(480);try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});bew($('bR'),[{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});if(phase!=='schluss')sag(satz());await sleep(400)}finally{busy=false}};
+const ruhe=()=>{schweig();plan0='';laerm(0);stumm();clearInterval(windT);windT=0;cancelAnimationFrame(bild);for(const k in drehA)drehA[k].cancel();drehA={};Z=null;B=0;phase=''};
 /* Beim Ausblenden nimmt die Brücke keine Berührung mehr an, sonst startet ein zweites Antippen einen Bauplan ohne Station */
 const raus=()=>{const nr=B;if(!nr)return;ruhe();sperre=performance.now()+450;br.style.pointerEvents='none';br.animate([{opacity:1},{opacity:0}],{duration:380}).onfinish=()=>{if(!Z){br.style.display='none';STROM.fokus($('kb'))}};go(RAUM(nr));if(full(room)&&!auf(room))setTimeout(klack,500)};
 $('bB').onclick=()=>{if(!busy)raus()};
@@ -205,10 +226,26 @@ const an=(id,kf,ms,o={})=>{const a=bew($(id),kf,{duration:ms,fill:'forwards',eas
 const cue=t=>new Promise(r=>{$('ct').textContent=t;$('cl').className='lv da';const c=$('cue');c.style.display='flex';STROM.fokus(c);c.onclick=()=>{c.onclick=null;klack();$('cl').className='lv on';setTimeout(()=>c.style.display='none',420);r()}});
 let al;const alarm=on=>{clearInterval(al);$('red').getAnimations().forEach(a=>a.cancel());if(on){beep();al=setInterval(beep,420);$('red').animate(RUHIG()?[{opacity:.4},{opacity:.4}]:[{opacity:.15},{opacity:.62},{opacity:.15}],{duration:840,iterations:Infinity})}};
 const hopp=(id,n=2,h=26)=>an(id,[{translate:'0 0'},{translate:`0 -${h}px`},{translate:'0 0'}],280,{iterations:n,fill:'none'});
-const show=async()=>{const me=++run,ok=()=>me===run;const W=async p=>{await p;if(me!==run)throw 0};
+/* Intro und Outro: der Waschbär gross im Bild. n = -1: er schläft und wartet auf das Antippen, erst danach darf das iPad Ton abspielen.
+   Die Übersicht dahinter ist so lange nicht bedienbar */
+let R1=null,rN=-1;
+const zeigRede=()=>{const q=R1[rN],outro=R1===REDEN.outro,ende=rN===R1.length-1,W=$('rW'),b=W.firstChild;$('rede').className=(outro?'outro ':'')+(q?'':'schlaf');
+ b.src=`img/${q?q[0]:'sleep'}.webp`;W.setAttribute('aria-label',q?'Waschbär':'Waschbär wecken');W.disabled=!!q&&ende;
+ $('rT').firstChild.textContent=q?q[1]:'';$('rG').textContent=!ende?'Weiter':outro?'Weiterspielen':'Ja, ich helfe!';$('rN').style.display=outro&&ende?'':'none';
+ if(q){bew(b,[{transform:'none'},{transform:'translateY(-5%)'},{transform:'none'}],{duration:320});sag(q[1])};STROM.fokus($('rede'))};
+const rede=n=>{R1=REDEN[n];rN=n==='intro'?-1:0;hide();$('fit').inert=true;$('toE').style.display='none';$('rede').style.display='flex';for(const q of R1)new Image().src=`img/${q[0]}.webp`;zeigRede();
+ if(rN===0)bew($('rW'),[{transform:'translateY(120%)'},{transform:'none'}],{duration:700,easing:'cubic-bezier(.3,1.3,.6,1)'})};
+const redeZu=()=>{if(!R1)return;schweig();R1=null;$('rede').style.display='none';$('fit').inert=false};
+let rZeit=0;const redeWeiter=()=>{if(!R1||performance.now()<rZeit)return;rZeit=performance.now()+400;AC();
+ if(rN<R1.length-1){if(rN<0)tone(420,.22,'triangle',.15,840);else klack();rN++;return zeigRede()}
+ klack();if(R1===REDEN.outro)return leave();TH().i=1;redeZu();sperre=performance.now()+400;go(null)};
+$('rG').onclick=$('rW').onclick=redeWeiter;$('rN').onclick=()=>show();$('rT').onclick=()=>R1&&rN>=0&&sag(R1[rN][1]);
+/* Schläft er noch, weckt ihn ein Tipp irgendwo aufs Bild */
+$('rede').onclick=e=>{if(rN<0&&e.target===$('rede'))redeWeiter()};
+const show=async()=>{redeZu();const me=++run,ok=()=>me===run;const W=async p=>{await p;if(me!==run)throw 0};
  try{busy=true;hide();$('kb').style.display='none';$('l_v').classList.add('on');klack();
  fin.getAnimations({subtree:true}).forEach(a=>a.id||a instanceof CSSAnimation||a.cancel());alarm(false);
- fin.classList.remove('auf');pose();$('end').style.display='none';$('cue').style.display='none';$('dk').style.opacity=.55;$('cone').style.opacity=0;$('rope').style.display='none';$('saal').style.filter='';$('dia').style.display='';
+ fin.classList.remove('auf');pose();$('cue').style.display='none';$('dk').style.opacity=.55;$('cone').style.opacity=0;$('rope').style.display='none';$('saal').style.filter='';$('dia').style.display='';
  if(fin.style.display!='block'){$('toE').style.display=$('bn').style.display=$('bk').style.display='none';w.style.transform='translate(-1118px,-1700px) scale(2.5)';await W(sleep(650));fin.style.display='block';$('finx').style.display='block';fin.animate([{opacity:0},{opacity:1}],{duration:500})}
  await W(sleep(500));gong();await W(sleep(900));gong();await W(sleep(1100));fin.classList.add('auf');noise(2.2,900,.12,k=>Math.sin(Math.PI*k));await W(sleep(2600));
  await W(cue('Licht'));$('cone').style.opacity=1;$('dk').style.opacity=.25;tone(500,.2,'triangle',.1,900);await W(sleep(1000));
@@ -231,13 +268,13 @@ const show=async()=>{const me=++run,ok=()=>me===run;const W=async p=>{await p;if
  await W(cue('Ton'));clap(5.5);$('dk').style.opacity=0;$('saal').style.filter='brightness(1.45)';bew($('saal'),[{transform:'none'},{transform:'translateY(-9px)'},{transform:'none'}],{duration:300,iterations:17});
  await W(sleep(900));pose('bow',500,1330);await W(an('p_bow',[{transform:'translateX(-1000px)'},{transform:'none'}],900,{fill:'none'}));
  for(let i=0;i<2;i++){await W(an('p_bow',[{transform:'none'},{transform:'rotate(13deg)'},{transform:'none'}],1100,{fill:'none'}))}
- await W(sleep(900));$('cone').style.opacity=0;an('mond',[{transform:'translateY(590px)'},{transform:'none'}],1500);fin.classList.remove('auf');await W(sleep(2500));$('end').style.display='flex';STROM.fokus($('end'));busy=false}catch(e){if(e!==0)throw e}};
-const leave=()=>{run++;alarm(false);stumm();fin.style.display='none';$('finx').style.display='none';busy=false;go(null)};
-$('nm').onclick=show;$('zr').onclick=$('finx').onclick=leave;$('bk').onclick=()=>{if(!busy&&performance.now()>sperre)go(null)};$('toE').onclick=()=>STROM.eltern();
+ await W(sleep(900));$('cone').style.opacity=0;an('mond',[{transform:'translateY(590px)'},{transform:'none'}],1500);fin.classList.remove('auf');await W(sleep(2500));pose();busy=false;rede('outro')}catch(e){if(e!==0)throw e}};
+const leave=()=>{redeZu();run++;alarm(false);stumm();fin.style.display='none';$('finx').style.display='none';busy=false;go(null)};
+$('finx').onclick=leave;$('bk').onclick=()=>{if(!busy&&performance.now()>sperre)go(null)};$('toE').onclick=()=>STROM.eltern();
 const fit=()=>{const W=innerWidth,H=innerHeight,k=Math.min(W/1491,H/2000);wx=(W/k-1491)/2;for(const i of['fit','fit2']){const e=$(i).style;e.width=1491*k+'px';e.height=2000*k+'px';e.left=(W-1491*k)/2+'px';e.top=(H-2000*k)/2+'px'}st.style.transform=fin.style.transform=`scale(${k})`;anordnen()};
-addEventListener('resize',()=>{const r=w.style.transition;w.style.transition='none';fit();if(!B&&!busy&&fin.style.display!=='block')go(room);w.style.transition=r});fit();
-return{da(){if(busy&&B)return;run++;alarm(false);stumm();fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null)},
+addEventListener('resize',()=>{const r=w.style.transition;w.style.transition='none';fit();if(!B&&!busy&&!R1&&fin.style.display!=='block')go(room);w.style.transition=r});fit();
+return{da(){if(busy&&B)return;redeZu();run++;alarm(false);stumm();fin.style.display='none';if(B)ruhe();br.style.display='none';busy=false;go(null);if(!TH().i)rede('intro')},
  /* Beim Neuladen mitten in einer Station: Brücke hinter dem Bauplan bereitlegen */
  hinter(nr){room=RAUM(nr);bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');go(room);$('kb').style.display='none';for(const i of['bk','bn'])$(i).style.display='none'},
- async zurueck(nr,f){busy=true;try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');await rolle(0)}finally{busy=false}if(f&&B===nr)szene('schluss')}}})();
+ async zurueck(nr,f){busy=true;try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene('halb');await rolle(0)}finally{busy=false}if(B!==nr)return;if(f)szene('schluss');else sag(satz())}}})();
 STROM.start();

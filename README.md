@@ -1,6 +1,6 @@
 # Lernreisen
 
-Interaktive Lernreisen für Kinder der 2. Klasse. Optimiert für das iPad. Die Waldreise wird vorgelesen, die Stromreise ist noch ohne Ton.
+Interaktive Lernreisen für Kinder der 2. Klasse. Optimiert für das iPad. Die Waldreise wird vorgelesen. In der Stromreise spricht der Waschbär im Theater, die Texte der Stationen sind noch ohne Ton.
 
 - [Übersicht](https://drdonik.github.io/Lernreisen/)
 - [Waldreise](https://drdonik.github.io/Lernreisen/wald/)
@@ -24,7 +24,7 @@ Neue oder geänderte Texte brauchen zusätzlich einen neuen Clip in `wald/audio/
 
 ## Lizenz
 
-Waldreise und Stromreise von DrDonik, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Bilder und Stimme der Waldreise wurden mit KI erzeugt. Ausgenommen sind:
+Waldreise und Stromreise von DrDonik, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Bilder und Stimmen wurden mit KI erzeugt. Ausgenommen sind:
 
 - Tiergeräusche (`wald/audio/snd_*.mp3`): eigene Lizenzen, Urheber und Quellen stehen auf der Startseite der Waldreise unter «Für Eltern».
 - Schriften Andika und Fredoka: SIL Open Font License 1.1.

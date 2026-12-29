@@ -35,7 +35,7 @@ const Z={
  bild:schein(700,260,230,'l')+bild('lamp',560,20,280,330,'ding')+boden()+WB+BAT+teil('taster',620,Y,'a')+teil('taster',1060,Y,'b'),
  wege:[{p:[[105,Y],[50,Y],[50,760],[420,760],[420,40],[980,40],[980,760],[1350,760],[1350,Y],[295,Y]],an:s=>s.l}],start:{a:1,b:0},rechne(s){s.a=1;s.l=s.a&&s.b},
  zeig(s,o){o.wb(s.l?'plan2':'greif',560)},
- schritte:[{t:'Ich halte links. Drück du rechts!',k:'b',ok:s=>s.l}],ende:'Hell! Zusammen schaffen wir es.'},
+ schritte:[{t:'Ich halte links. Drück du rechts!',k:'b',ok:s=>s.l}],ende:'Es ist hell! Zusammen schaffen wir es.'},
 37:{satz:'Du oder ich: Jeder soll das Licht anmachen können.',
  bild:kegel(700,250,520,440,'l')+bild('spot',560,20,260,300,'ding')+boden()+WB+BAT.replace('translate(200 960)','translate(200 1080)')+teil('taster',700,860,'a')+teil('taster',700,1000,'b'),
  wege:[['a',860],['b',1000]].map(([k,y])=>({p:[[105,1080],[50,1080],[50,60],[600,60],[760,60],[1350,60],[1350,930],[1000,930],[1000,y],[420,y],[420,1080],[295,1080]],an:s=>s[k],q:'l'})),start:{a:0,b:0},rechne(s){s.l=s.a||s.b},
@@ -216,3 +216,11 @@ const Z={
  schritte:[{t:'Drück die Taste.',k:'a',ok:s=>s.b,w:1800}],ende:'Gong! Zwei Kreise, und sie treffen sich nie.'}
 };
 return Z})();
+/* Intro vor der ersten Übersicht, Outro nach dem Finale: [Pose, Satz]. Weiter geht es immer per Tipp */
+const REDEN={
+ intro:[['jump','Heute Abend ist Premiere! Wir spielen unser Stück zum ersten Mal.'],
+  ['achsel','Aber wir müssen noch alles vorbereiten. Alle Geräte brauchen Strom!'],
+  ['plan1','Hilfst du mir? Nimm die Taschenlampe mit!']],
+ outro:[['jump','Alles hat super geklappt! Das Publikum war begeistert.'],
+  ['bow','Vielen Dank für deine Hilfe!'],
+  ['plan2','Du darfst gerne an allen Geräten weiterspielen.']]};
