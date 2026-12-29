@@ -101,7 +101,7 @@ const STIMME={
 "Stell den Schalter auf Ein.":'9185aa43',
 "Stell den Schalter auf Ein. Schau auf die Spule!":'ab7c1f06',
 "Stell den Schalter wieder auf Ein.":'a44b36e2',
-"Still! Stell jetzt den Code ein: links nach unten, rechts nach oben.":'3c7aeb23',
+"Still! Stell jetzt den Code ein: links nach unten, rechts nach links.":'8b7ebd34',
 "Sturm auf hoher See! Halt dich fest!":'b664bb91',
 "Tippe auf den Magnet am Tram und dreh ihn um.":'1afeb054',
 "Uii! Ich lege ihn zurück.":'9af739a7',

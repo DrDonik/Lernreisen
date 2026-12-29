@@ -39,7 +39,7 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 #txt{font-size:clamp(20px,2vw,25px);margin:0}
 #sagt{display:flex;align-items:flex-start;gap:10px;cursor:pointer}#sagt #txt{flex:1}#lT{flex:none;width:48px;height:48px;border-radius:50%;background:#1d56a5;color:#fff}#lT svg{width:30px;height:30px;display:block;margin:auto}
 .opt.liest{background:#fff3b0;box-shadow:0 0 0 4px var(--acc),0 5px 0 var(--acc)}
-#fb{margin:0;font-weight:700}#fb:empty{display:none}#fb.ok{color:var(--ok)}#fb.no{color:var(--bad)}
+#fb{margin:0;font-weight:700}#fb .lite{float:right;font-weight:400;margin:-9px 0}#fb:empty{display:none}#fb.ok{color:var(--ok)}#fb.no{color:var(--bad)}
 #pic{align-self:center;width:100%;height:170px;flex:0 0 170px}
 #pic:empty{display:none}#pic svg{width:100%;height:100%;display:block}
 #knoepfe{margin-top:auto;display:flex;flex-direction:column;gap:12px}
@@ -47,22 +47,27 @@ nav button.done::after{content:"";display:inline-block;width:9px;height:15px;bor
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #7c3410}
 .opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border-radius:16px;padding:10px 14px;min-height:66px;font-weight:700;font-size:20px;line-height:1.2;box-shadow:0 0 0 3px var(--line),0 5px 0 var(--line)}
 .opt svg{width:46px;height:46px;flex:none}
-.opt.bad{display:none}
+.opt.bad{background:none;color:var(--soft);box-shadow:0 0 0 3px var(--line);cursor:default}.opt.bad::after{content:"";flex:none;width:26px;height:26px;margin-left:auto;background:linear-gradient(45deg,transparent 44%,var(--bad) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--bad) 44% 56%,transparent 56%)}
 #panel.tight{gap:7px;padding:12px 14px}.tight #txt,.tight #fb,.tight .opt{font-size:18px;line-height:1.3}.tight h2{font-size:23px!important}.tight #knoepfe{gap:8px}.tight .opt{min-height:50px;padding:6px 12px}.tight .lite{min-height:44px}.tight .st{font-size:17px;gap:0 10px}.tight #pic{height:95px;flex-basis:95px}
 .lite{min-height:46px;font-size:17px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
-.two{display:flex;gap:10px}.two>*{flex:1}
 .st{display:grid;grid-template-columns:1fr auto;gap:8px 10px;margin:0;font-size:19px}
 .st dd{margin:0;font-weight:700}
 [role=button]{cursor:pointer}
 .glow{animation:gl 1.1s infinite alternate}@keyframes gl{from{opacity:.5}to{opacity:1}}
-#eltern{background:var(--paper);border-radius:22px;padding:24px clamp(18px,4vw,48px) 40px;overflow:auto;font-size:17px}
-#eltern>*{max-width:68ch}#eltern h2{font-size:30px}#eltern h3{font-size:21px;margin-top:26px}#eltern p,#eltern ul{margin:8px 0}#eltern li{margin:5px 0}
+#eltern{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
+.ekopf{display:flex;align-items:center;gap:16px}.ekopf .rund{position:static;flex:none;margin:-2px 0 0 2px}.ekopf h2{font-size:30px}
+#eText{background:var(--paper);border-radius:22px;padding:20px clamp(18px,4vw,48px) 40px;overflow:auto;font-size:17px;box-shadow:0 0 0 3px #cdb78a}
+#eText>*{max-width:68ch}#eText h3{font-size:21px;margin:26px 0 8px}#eText>h3:first-child{margin-top:0}#eText p,#eText ul{margin:8px 0}#eText li{margin:5px 0}
+#eText details{border-top:2px solid var(--line);scroll-margin-top:12px}#eText summary{min-height:48px;padding:11px 0;font-weight:700;cursor:pointer}#eText details>:last-child{margin-bottom:18px}
+#eText summary small{font-size:15px;font-weight:400;color:var(--soft)}
 [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){#play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(350px,38%)}}
-@media(max-width:600px){#lT{width:36px;height:36px}#sagt{gap:6px}nav button{font-size:14px}nav{gap:4px}nav .tool{flex-basis:44px}nav button{padding:4px 2px}#txt{font-size:18px}#panel h2{font-size:21px}#panel{padding:12px;gap:8px}.opt{font-size:17px;min-height:48px;padding:6px 12px}#dots i{width:10px;height:10px}#play{grid-template-rows:minmax(0,1fr) minmax(300px,52%)}}
+@media(max-width:600px){#lT{width:36px;height:36px}#sagt{gap:6px}nav button{font-size:14px}nav{gap:4px}nav .tool{flex-basis:44px}nav button{padding:4px 2px}#txt{font-size:18px}#panel h2{font-size:21px}#panel{padding:12px;gap:8px}.opt{font-size:17px;min-height:48px;padding:6px 12px}#dots i{width:10px;height:10px}#play{grid-template-rows:minmax(0,1fr) minmax(300px,52%)}.opt.bad{display:none}#fb .lite{min-height:36px;margin:-6px 0}}
 @media(prefers-reduced-motion:reduce){.glow,.on .zplate,.on .zrot,.on .zprop{animation:none}#zoom *{transition:none!important}}
 nav .tool{flex:0 0 56px;display:grid;place-items:center}
 nav .tool svg{width:28px;height:28px}
+/* Auf dem Handy ist in der Leiste kein Platz dafür, dort geht es über die Übersicht */
+@media(max-width:600px){#tE{display:none}}
 #play,#eltern{grid-row:2}
 #zoom{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;overflow:hidden}
 #board{touch-action:none}
@@ -83,8 +88,8 @@ nav .tool svg{width:28px;height:28px}
 .on .zplate{animation:zit .09s infinite alternate}@keyframes zit{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
 #zoom.auf .zlid{transform:translateY(-760px);transition-duration:.8s}
 .big.alt{background:var(--ok);box-shadow:0 5px 0 #1d6a2d}
-#allE,#noA{min-height:46px;padding:0 20px;border-radius:14px;background:#fff;box-shadow:0 0 0 3px var(--line);font-weight:700;margin:4px 8px 4px 0}
-#noE{justify-self:center;min-height:46px;padding:0 20px;text-decoration:underline;text-underline-offset:4px;font-size:17px}
+#allE,#noA,#jaA{min-height:46px;padding:0 20px;border-radius:14px;background:#fff;box-shadow:0 0 0 3px var(--line);font-weight:700;margin:4px 8px 4px 0}
+#reset{display:flex;flex-wrap:wrap;gap:0 60px}#jaA{background:var(--bad);color:#fff;box-shadow:none}#jaA:disabled{opacity:.45}
 /* Die Station liegt als Bauplan auf dem Tisch */
 #app{background:repeating-linear-gradient(0deg,#b98f5522 0 2px,transparent 2px 46px),repeating-linear-gradient(90deg,#b98f5522 0 2px,transparent 2px 46px),#ead9b4}
 nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
@@ -97,7 +102,7 @@ nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 <div class="ro" id="r1"></div><div class="ro" id="r2"></div>
 <div id="app" hidden>
 <nav aria-label="Teile der Station">
-<button id="tH" class="tool" aria-label="Zurück ins Theater"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M17 5L8 14l9 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="t0">Bauen</button><button id="t1">Testen</button><button id="t2">Rätsel</button><button id="t3">Frei spielen</button><button id="tS" class="tool" aria-label="Stimme aus" aria-pressed="false"></button><button id="tL" class="tool" aria-label="Lupe: ein Teil erklären"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 18l7 7" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button><button id="tR" class="tool" aria-label="Von vorn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 9a10 10 0 1 1-2 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M5 2v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="tH" class="tool" aria-label="Zurück ins Theater"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M17 5L8 14l9 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="t0">Bauen</button><button id="t1">Testen</button><button id="t2">Rätsel</button><button id="t3">Frei spielen</button><button id="tE" class="tool" aria-label="Für Eltern: Hilfe zu dieser Station"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor"><circle cx="10" cy="7" r="4.6"/><path d="M2 26V19a8 7 0 0 1 16 0v7z"/><circle cx="22" cy="14" r="3.4"/><path d="M20 26v-6a4 3 0 0 1 7 0v6z"/></g></svg></button><button id="tS" class="tool" aria-label="Stimme aus" aria-pressed="false"></button><button id="tL" class="tool" aria-label="Lupe: ein Teil erklären"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M18 18l7 7" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button><button id="tR" class="tool" aria-label="Von vorn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 9a10 10 0 1 1-2 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M5 2v8h8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
 <div id="play">
 <div id="tafel"><svg id="board" role="group" aria-label="Steckplatte"></svg>
@@ -107,96 +112,60 @@ nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 </section>
 </div>
 <section id="eltern" hidden>
-<button id="noE">Zurück ins Theater</button>
-<h2>Für Eltern</h2>
-<p>Die Stromreise begleitet zwanzig Versuche aus «Easy Elektro Start» und zwei aus «Easy Elektro Light» von KOSMOS in den fünf Räumen eines Theaters, dazu neun Stationen mit einem eigenen Aufbau. Die Räume sind dunkel, der Finger ist die Taschenlampe. Alle Stationen sind offen, die empfohlene nächste leuchtet sanft auf. Der Waschbär rollt den Bauplan aus. Jede Station hat vier Teile: bauen, testen, rätseln, frei spielen. Danach bringt das Kind das Ding im Theater selber zum Laufen. Sind alle Stationen eines Raums geschafft, erscheint dort ein Hebel. Sind alle fünf Hebel umgelegt, geht der Vorhang auf. Im Theater spricht der Waschbär jeden Satz, ein Tipp auf den Text wiederholt ihn. In den Stationen liest eine zweite Stimme jeden Text und die Antworten vor. Jeder Tipp unterbricht sie, ein Tipp auf den Text oder den Lautsprecher daneben wiederholt ihn. Mit dem Lautsprecher in der oberen Leiste schaltet ihr das Vorlesen aus. Ein Tipp auf den Text liest ihn dann trotzdem vor. Beide Stimmen wurden mit KI erzeugt.</p>
-<h3>Lichtregie (Schalter)</h3>
+<div class="ekopf"><button id="noE" class="rund" aria-label="Zurück ins Theater"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M60 24 34 50l26 26" fill="none" stroke="#241f3a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Für Eltern</h2></div>
+<div id="eText" tabindex="0" role="region" aria-label="Für Eltern">
+<h3>Bevor ihr anfangt</h3>
 <ul>
-<li><b>Licht an (Versuch 1):</b> Strom fliesst nur im geschlossenen Kreis.</li>
-<li><b>Nur zusammen (36):</b> Zwei Taster hintereinander. Es leuchtet nur, wenn beide gedrückt sind.</li>
-<li><b>Du oder ich (37):</b> Zwei Taster auf eigenen Wegen. Einer genügt.</li>
-<li><b>Die Lichterkette (eigener Aufbau):</b> Drei Lämpchen hintereinander leisten zusammen mehr Widerstand und leuchten schwach. Falls das Kind nachfragt: Hintereinander teilen sich die Lämpchen die Spannung, nebeneinander bekommt jedes die volle. Mit beiden Tastern bekommt jedes seinen eigenen Weg. Dann leuchten sie hell, und ein herausgedrehtes stört die anderen nicht. In echt braucht es dafür zwei Personen.</li>
-<li><b>Hin und her (30):</b> Der Umschalter schickt den Strom auf den einen oder den anderen Weg.</li>
-<li><b>Licht im Treppenhaus (33):</b> Zwei Umschalter bedienen dasselbe Licht.</li>
-<li><b>Die Ampel (34):</b> Zwei Umschalter steuern drei Lämpchen in der richtigen Folge.</li>
-<li><b>Vier Scheinwerfer (eigener Aufbau, beide Kästen):</b> Drei Umschalter wählen eines von vier Lämpchen. Zwei Entscheidungen genügen: links oder rechts, oben oder unten. Der obere Umschalter liegt eine Lage höher als die zwei anderen.</li>
-</ul>
-<h3>Kulissenwerkstatt (Magnete)</h3>
-<ul>
-<li><b>Was klebt am Magnet? (42):</b> Magnete ziehen Eisen an, aber nicht jedes Metall. Sie wirken auch durch Papier.</li>
-<li><b>Der Kompass (43):</b> Die Nadel ist ein Magnet. Durch Streichen wird auch eine Büroklammer zum Magnet.</li>
-<li><b>Der Strom-Magnet (46):</b> Fliesst Strom durch eine Spule, wird sie zum Magnet. Ohne Strom ist er weg.</li>
-<li><b>Schalten ohne Berühren (50):</b> Ein Magnet schliesst den Magnetschalter. Den braucht es später beim Alarm.</li>
-<li><b>Der Magnet, der festhält (eigener Aufbau):</b> Die Spule kann den Magnetschalter nicht schliessen, aber geschlossen halten.</li>
-<li><b>Unser eigenes Relais (eigener Aufbau):</b> Hilft ein Magnet in der Nähe mit, schaltet die Spule das Licht an und aus.</li>
-</ul>
-<h3>Bühne (Alarm)</h3>
-<ul>
-<li><b>Der Türalarm (eigener Aufbau):</b> Solange der Magnet an der Türe nah ist, leuchtet das Lämpchen und es ist still. Geht die Türe auf, muss der Strom durch den Summer. Der Aufbau ist am Kasten noch nicht erprobt. Der Magnet muss sehr nah am Magnetschalter sein, längs daneben. Reicht es an der Türe nicht, geht auch eine Schublade. Die Platte so hinlegen, dass die Türe sie nicht trifft. Das Lämpchen braucht dauernd Strom, darum nach dem Spielen auf Aus stellen. Das Lämpchen nie durch eine Leiste ersetzen, das wäre ein Kurzschluss.</li>
-<li><b>Klick, das Relais (53):</b> Ein Relais ist ein Schalter, den der Strom bedient.</li>
-<li><b>Haltet den Dieb! (56):</b> Der Magnetschalter löst Alarm aus. Kommt der Magnet zurück, ist alles vergessen.</li>
-<li><b>Das Gedächtnis (58):</b> Das Relais kann sich selbst mit Strom versorgen und bleibt angezogen.</li>
-<li><b>Der schlaue Alarm (59):</b> Beides zusammen. Der Alarm verstummt erst, wenn jemand den Taster drückt.</li>
-<li><b>Der Tresor (60):</b> Zwei Umschalter sind der Geheimcode. Bei falschem Code oder falschem Taster lärmt es, bis der Schalter auf Aus steht. Offen ist der Tresor, wenn das Lämpchen leuchtet und es still ist. Mit einem Trick leuchtet es auch bei falschem Code: linker Hebel nach oben, rechter Hebel nach links und beide Taster zugleich. Dann lärmt es aber weiter. Verriegelt wird nichts.</li>
-</ul>
-<h3>Bühnenmaschinen (Motor)</h3>
-<ul>
-<li><b>Ziehen und stossen (eigener Aufbau):</b> N und S ziehen sich an, gleiche Enden stossen sich ab. Das braucht es, um den Motor zu verstehen.</li>
-<li><b>Der Ventilator (38):</b> Ein Motor macht aus Strom eine Bewegung, mit Magneten und einer Spule.</li>
-<li><b>Langsam oder schnell (41):</b> Die Spule leistet Widerstand, darum fliesst weniger Strom. Der Schalter führt daran vorbei.</li>
-<li><b>Vorwärts und rückwärts (40):</b> Die Stromrichtung bestimmt die Drehrichtung.</li>
-<li><b>Die Motor-Bremse (55):</b> Ein auslaufender Motor bremst sich selber, wenn sein Kreis geschlossen ist. Braucht das Relais von der Bühne.</li>
-<li><b>Abheben! (39):</b> Umgekehrt eingebaut lässt der Motor die Luftschraube fliegen.</li>
-</ul>
-<h3>Tonraum: Kabel (braucht den Kasten «Easy Elektro Light»)</h3>
-<ul>
-<li><b>Was leitet? (Light 8):</b> Metalle leiten den Strom, Holz, Glas und Kunststoff nicht.</li>
-<li><b>Der Stolperdraht (Light 16):</b> Der Strom nimmt vor allem den leichten Weg durch das Kabel. Reisst es ab, muss er durch den Summer.</li>
-<li><b>Die Klingel nebenan (eigener Aufbau, beide Kästen):</b> Taster und Summer liegen auf zwei Platten, aber im gleichen Kreis.</li>
-<li><b>Ruf und Antwort (eigener Aufbau, beide Kästen):</b> Zwei Kreise mit einer gemeinsamen Batterie. Die 7er-Leiste reicht von Platte zu Platte und ist für beide der Rückweg.</li>
-<li><b>Das Relais hilft weiter (eigener Aufbau, beide Kästen):</b> Ein Kreis schaltet einen zweiten Kreis mit eigener Batterie, ähnlich wie beim Telegrafen.</li>
-</ul>
-<h3>Kabel</h3>
-<ul>
-<li><b>Die Kabel nie an eine Steckdose, ein Netzteil oder ein Gerät halten.</b> Nur Gegenstände prüfen, die an keinem Strom hängen.</li>
-<li>Beim Stolperdraht muss das Lämpchen eingebaut sein. Eine Leiste an seiner Stelle wäre ein Kurzschluss.</li>
-<li>Zwei Batteriefächer nie miteinander verbinden. Beim Relais führen die Kabel darum nur zur Spule.</li>
-<li>Wer über das Kabel stolpert, soll nur das Kabel abreissen und nicht hinfallen. Spielt es lieber mit der Hand oder einer Figur.</li>
-<li>Die Kabel sind etwa 50 cm lang. Bei «Die Klingel nebenan» und «Das Relais hilft weiter» dürfen die Platten weit auseinander stehen. Bei «Ruf und Antwort» liegen sie nebeneinander, weil die 7er-Leiste beide verbindet.</li>
-<li>«Die Klingel nebenan», «Das Relais hilft weiter», «Ruf und Antwort», «Die Lichterkette» und «Vier Scheinwerfer» sind am Kasten noch nicht erprobt.</li>
-</ul>
-<h3>Luftschraube und Motor</h3>
-<ul>
-<li><b>Versuch 39 nur zusammen mit einem Erwachsenen.</b> Die Luftschraube fliegt laut Anleitung bis zu 5 Meter hoch. Nie auf Menschen oder Tiere richten, nie von oben hineinschauen, am besten draussen starten.</li>
-<li>Bei allen anderen Versuchen den Motor genau nach Plan einbauen, sonst kann die Luftschraube auch dort abheben. Nie in die drehende Luftschraube greifen.</li>
-<li>Versuche 39 und 41 brauchen frische Batterien. Läuft der Motor bei 41 langsam nicht an, die Luftschraube vor dem Drücken kurz von Hand andrehen.</li>
-<li>Achtet bei der Motor-Bremse auf das Geräusch. Daran erkennt ihr am ehesten, wann der Motor steht.</li>
-</ul>
-<h3>Vor dem echten Bauen</h3>
-<ul>
-<li>Das Teil, das den Strom bringt, kommt zum Schluss. Meist ist es die Leiste an der Batterie, manchmal ein Schalter, ein Taster oder ein Kabel. So fliesst beim Bauen kein Strom.</li>
-<li>Wo der Hebel der echten Umschalter beim Einbauen steht, ist Zufall. Leuchtet zuerst etwas anderes als hier, legt den Hebel um.</li>
-<li>Kreuzen sich zwei Leisten (Versuch 59 bei B5 und F6, Versuch 60 bei E4), ist das richtig so. Lange Leisten haben unten nur an den Enden Kontakt, oben dagegen an jedem Punkt.</li>
+<li><b>Kabel nie an eine Steckdose, ein Netzteil oder ein Gerät halten.</b></li>
+<li><b>Magnete nie in den Mund nehmen und von kleinen Kindern fernhalten.</b> Verschluckte Magnete können im Darm schwere Verletzungen verursachen. Bei Verdacht sofort zum Arzt.</li>
+<li><b>«Abheben!» (Versuch 39) nur zusammen mit einem Erwachsenen.</b> Nie in die drehende Luftschraube greifen.</li>
 <li>Verhält sich eine Schaltung anders als hier oder werden Batterien oder Teile warm, sofort das Teil direkt an der Batterie abziehen, bei zwei Batterien an beiden.</li>
+<li>Das Teil, das den Strom bringt, kommt beim Bauen zum Schluss. Meist ist es die Leiste an der Batterie, manchmal ein Schalter, ein Taster oder ein Kabel. So fliesst beim Bauen kein Strom.</li>
+<li>Für den Tonraum und für «Vier Scheinwerfer» braucht ihr auch den Kasten «Easy Elektro Light».</li>
 </ul>
-<h3>Magnete</h3>
-<ul>
-<li>Den Magnet von Bankkarten, Handy, Computer und mechanischen Uhren fernhalten.</li>
-<li>Heutige Schweizer Münzen kleben nicht. Einzelne sehr alte oder ausländische Münzen können kleben.</li>
-<li>Die Büroklammer wird nur schwach magnetisch. Wirkt sie nicht, zwanzig- bis dreissigmal in die gleiche Richtung streichen.</li>
-</ul>
-<h3>Das eigene Relais</h3>
-<ul>
-<li>Dieser Aufbau steht nicht in der Anleitung. Unter dem Schalter liegt bei der Spule eine 1er-Leiste, damit er gerade sitzt.</li>
-<li>Der Magnet liegt längs zum Magnetschalter. Den richtigen Abstand müsst ihr suchen: so nahe wie möglich, aber bei ausgeschalteter Spule noch dunkel. Klappt es nicht, den Magnet umdrehen.</li>
-<li>Die Spule braucht viel Strom. Den Schalter nach jedem Versuch auf Aus stellen.</li>
-</ul>
-<h3>Ziehen und stossen</h3>
-<ul>
-<li>Auch dieser Aufbau steht nicht in der Anleitung. Die zwei 2er-Leisten sind nur Schienen und nicht angeschlossen.</li>
-<li>Den Magnet nahe ans Eisen legen, aber so, dass er ohne Strom liegen bleibt. Zieht die Spule das S an statt das N, sitzt sie andersherum: einfach um 180 Grad gedreht einsetzen.</li>
-<li>Umgedreht muss der Magnet mit etwas Abstand liegen. Sehr nahe zieht ihn das Eisen auch mit der falschen Seite an.</li>
-</ul>
+<h3>So läuft die Reise</h3>
+<p>Die Stromreise begleitet zwanzig Versuche aus «Easy Elektro Start» und zwei aus «Easy Elektro Light» von KOSMOS in den fünf Räumen eines Theaters, dazu neun Stationen mit einem eigenen Aufbau. Die Räume sind dunkel, der Finger ist die Taschenlampe. Alle Stationen sind offen, die empfohlene nächste leuchtet sanft auf. Jede Station hat vier Teile: bauen, testen, rätseln, frei spielen. Danach bringt das Kind das Ding im Theater selber zum Laufen. Sind alle Stationen eines Raums geschafft, erscheint dort ein Hebel. Sind alle fünf Hebel umgelegt, geht der Vorhang auf.</p>
+<p>Im Theater spricht der Waschbär jeden Satz, ein Tipp auf den Text wiederholt ihn. In den Stationen liest eine zweite Stimme jeden Text und die Antworten vor. Jeder Tipp unterbricht sie, ein Tipp auf den Text oder den Lautsprecher daneben wiederholt ihn. Mit dem Lautsprecher in der oberen Leiste schaltet ihr das Vorlesen aus. Ein Tipp auf den Text liest ihn dann trotzdem vor. Beide Stimmen wurden mit KI erzeugt.</p>
+<p>Tippt auf eine Station, um ihre Hinweise zu sehen. Auf dem iPad führt auch der Knopf mit den zwei Figuren oben in jeder Station direkt dorthin.</p>
+<h3>Lichtregie (Schalter)</h3>
+<details id="e1"><summary>Licht an <small>Versuch 1</small></summary><p>Strom fliesst nur im geschlossenen Kreis.</p></details>
+<details id="e36"><summary>Nur zusammen <small>Versuch 36</small></summary><p>Zwei Taster hintereinander. Es leuchtet nur, wenn beide gedrückt sind.</p></details>
+<details id="e37"><summary>Du oder ich <small>Versuch 37</small></summary><p>Zwei Taster auf eigenen Wegen. Einer genügt.</p></details>
+<details id="e107"><summary>Die Lichterkette <small>eigener Aufbau</small></summary><p>Drei Lämpchen hintereinander leisten zusammen mehr Widerstand und leuchten schwach. Mit beiden Tastern bekommt jedes seinen eigenen Weg. Dann leuchten sie hell, und ein herausgedrehtes stört die anderen nicht.</p><ul><li>Falls das Kind nachfragt: Hintereinander teilen sich die Lämpchen die Spannung, nebeneinander bekommt jedes die volle.</li><li>In echt braucht es zwei Personen.</li><li>Am Kasten noch nicht erprobt.</li></ul></details>
+<details id="e30"><summary>Hin und her <small>Versuch 30</small></summary><p>Der Umschalter schickt den Strom auf den einen oder den anderen Weg.</p><ul><li>Wo der Hebel beim Einbauen steht, ist Zufall. Leuchtet zuerst das andere Lämpchen, legt den Hebel um.</li></ul></details>
+<details id="e33"><summary>Licht im Treppenhaus <small>Versuch 33</small></summary><p>Zwei Umschalter bedienen dasselbe Licht.</p><ul><li>Wo die Hebel beim Einbauen stehen, ist Zufall. Leuchtet es nach dem Bauen schon, legt einen Hebel um. Dann passt der Kasten zum Bildschirm.</li></ul></details>
+<details id="e34"><summary>Die Ampel <small>Versuch 34</small></summary><p>Zwei Umschalter steuern drei Lämpchen in der richtigen Folge.</p><ul><li>Wo die Hebel beim Einbauen stehen, ist Zufall. Leuchtet zuerst etwas anderes als hier, legt die Hebel um.</li><li>Für das Rätsel mit dem gelben Lämpchen nur das Lämpchen herausdrehen. Zieht ihr das ganze Teil ab, geht alles aus, weil eine Leiste darauf liegt.</li></ul></details>
+<details id="e108"><summary>Vier Scheinwerfer <small>eigener Aufbau, beide Kästen</small></summary><p>Drei Umschalter wählen eines von vier Lämpchen. Zwei Entscheidungen genügen: links oder rechts, oben oder unten.</p><ul><li>Der obere Umschalter liegt eine Lage höher als die zwei anderen.</li><li>Wo die Hebel beim Einbauen stehen, ist Zufall. Leuchtet zuerst etwas anderes als hier, legt die Hebel um.</li><li>Am Kasten noch nicht erprobt.</li></ul></details>
+<h3>Kulissenwerkstatt (Magnete)</h3>
+<p>Den Magnet von Bankkarten, Handy, Computer und mechanischen Uhren fernhalten.</p>
+<details id="e42"><summary>Was klebt am Magnet? <small>Versuch 42</small></summary><p>Magnete ziehen Eisen an, aber nicht jedes Metall. Sie wirken auch durch Papier.</p><ul><li>Heutige Schweizer Münzen kleben nicht. Einzelne sehr alte oder ausländische Münzen können kleben.</li></ul></details>
+<details id="e43"><summary>Der Kompass <small>Versuch 43</small></summary><p>Die Nadel ist ein Magnet. Durch Streichen wird auch eine Büroklammer zum Magnet.</p><ul><li>Die Büroklammer wird nur schwach magnetisch. Wirkt sie nicht, zwanzig- bis dreissigmal in die gleiche Richtung streichen.</li></ul></details>
+<details id="e46"><summary>Der Strom-Magnet <small>Versuch 46</small></summary><p>Fliesst Strom durch eine Spule, wird sie zum Magnet. Ohne Strom ist er weg.</p></details>
+<details id="e50"><summary>Schalten ohne Berühren <small>Versuch 50</small></summary><p>Ein Magnet schliesst den Magnetschalter. Den braucht es später beim Alarm.</p><ul><li>Bleibt es dunkel, den Magnet näher schieben, längs neben das rote Teil legen oder ein wenig zu einem Ende des Teils schieben.</li></ul></details>
+<details id="e101"><summary>Der Magnet, der festhält <small>eigener Aufbau</small></summary><p>Die Spule kann den Magnetschalter nicht schliessen, aber geschlossen halten.</p><ul><li>Unter dem Schalter liegt bei der Spule eine 1er-Leiste, damit er gerade sitzt.</li><li>Der Magnet liegt längs zum Magnetschalter. Klappt es nicht, den Magnet umdrehen.</li><li>Die Spule braucht viel Strom. Den Schalter nach jedem Versuch auf Aus stellen.</li></ul></details>
+<details id="e102"><summary>Unser eigenes Relais <small>eigener Aufbau</small></summary><p>Hilft ein Magnet in der Nähe mit, schaltet die Spule das Licht an und aus. Der Aufbau ist derselbe wie bei «Der Magnet, der festhält».</p><ul><li>Den richtigen Abstand müsst ihr suchen: so nahe wie möglich, aber bei ausgeschalteter Spule noch dunkel. Der Magnet liegt längs zum Magnetschalter. Klappt es nicht, den Magnet umdrehen.</li><li>Unter dem Schalter liegt bei der Spule eine 1er-Leiste, damit er gerade sitzt.</li><li>Die Spule braucht viel Strom. Den Schalter nach jedem Versuch auf Aus stellen.</li></ul></details>
+<h3>Bühne (Alarm)</h3>
+<details id="e106"><summary>Der Türalarm <small>eigener Aufbau</small></summary><p>Solange der Magnet an der Türe nah ist, leuchtet das Lämpchen und es ist still. Geht die Türe auf, muss der Strom durch den Summer.</p><ul><li>Der Magnet muss sehr nah am Magnetschalter sein, längs daneben. Reicht es an der Türe nicht, geht auch eine Schublade.</li><li>Die Platte so hinlegen, dass die Türe sie nicht trifft.</li><li><b>Den Magnet nach dem Spielen wieder von der Türe nehmen,</b> damit ihn kein kleines Kind findet.</li><li><b>Das Lämpchen nie durch eine Leiste ersetzen,</b> das wäre ein Kurzschluss.</li><li>Das Lämpchen braucht dauernd Strom, darum nach dem Spielen auf Aus stellen.</li><li>Am Kasten noch nicht erprobt.</li></ul></details>
+<details id="e53"><summary>Klick, das Relais <small>Versuch 53</small></summary><p>Ein Relais ist ein Schalter, den der Strom bedient.</p></details>
+<details id="e56"><summary>Haltet den Dieb! <small>Versuch 56</small></summary><p>Der Magnetschalter löst Alarm aus. Kommt der Magnet zurück, ist alles vergessen.</p><ul><li>Lärmt es trotz Magnet, ihn näher schieben, längs neben den Magnetschalter legen oder ein wenig zu einem Ende schieben.</li></ul></details>
+<details id="e58"><summary>Das Gedächtnis <small>Versuch 58</small></summary><p>Das Relais kann sich selbst mit Strom versorgen und bleibt angezogen.</p></details>
+<details id="e59"><summary>Der schlaue Alarm <small>Versuch 59</small></summary><p>Alarm und Gedächtnis zusammen. Der Alarm verstummt erst, wenn jemand den Taster drückt.</p><ul><li>Bei B5 und F6 kreuzen sich zwei Leisten, das ist richtig so. Lange Leisten haben unten nur an den Enden Kontakt, oben dagegen an jedem Punkt.</li></ul></details>
+<details id="e60"><summary>Der Tresor <small>Versuch 60</small></summary><p>Zwei Umschalter sind der Geheimcode. Bei falschem Code oder falschem Taster lärmt es, bis der Schalter auf Aus steht. Offen ist der Tresor, wenn das Lämpchen leuchtet und es still ist. Verriegelt wird nichts.</p><ul><li>Bei E4 kreuzen sich zwei Leisten, das ist richtig so. Lange Leisten haben unten nur an den Enden Kontakt, oben dagegen an jedem Punkt.</li><li>Mit einem Trick leuchtet es auch bei falschem Code: linker Hebel nach oben, rechter Hebel nach links und beide Taster zugleich. Dann lärmt es aber weiter.</li></ul></details>
+<h3>Bühnenmaschinen (Motor)</h3>
+<p>Den Motor genau nach Plan einbauen, sonst kann die Luftschraube auch dort abheben, wo sie es nicht soll.</p>
+<details id="e103"><summary>Ziehen und stossen <small>eigener Aufbau</small></summary><p>N und S ziehen sich an, gleiche Enden stossen sich ab. Das braucht es, um den Motor zu verstehen.</p><ul><li>Die zwei 2er-Leisten sind nur Schienen und nicht angeschlossen.</li><li>Den Magnet nahe ans Eisen legen, aber so, dass er ohne Strom liegen bleibt. Zieht die Spule das S an statt das N, sitzt sie andersherum: einfach um 180 Grad gedreht einsetzen.</li><li>Umgedreht muss der Magnet mit etwas Abstand liegen. Sehr nahe zieht ihn das Eisen auch mit der falschen Seite an.</li></ul></details>
+<details id="e38"><summary>Der Ventilator <small>Versuch 38</small></summary><p>Ein Motor macht aus Strom eine Bewegung, mit Magneten und einer Spule.</p><ul><li>Nie in die drehende Luftschraube greifen.</li></ul></details>
+<details id="e41"><summary>Langsam oder schnell <small>Versuch 41</small></summary><p>Die Spule leistet Widerstand, darum fliesst weniger Strom. Der Schalter führt daran vorbei.</p><ul><li>Braucht frische Batterien. Läuft der Motor langsam nicht an, die Luftschraube vor dem Drücken kurz von Hand andrehen.</li><li>Nie in die drehende Luftschraube greifen.</li></ul></details>
+<details id="e40"><summary>Vorwärts und rückwärts <small>Versuch 40</small></summary><p>Die Stromrichtung bestimmt die Drehrichtung.</p><ul><li>Das Fähnchen nur ankleben, solange der Motor steht. Die Hände von der drehenden Achse fernhalten.</li></ul></details>
+<details id="e55"><summary>Die Motor-Bremse <small>Versuch 55</small></summary><p>Ein auslaufender Motor bremst sich selber, wenn sein Kreis geschlossen ist. Braucht das Relais von der Bühne.</p><ul><li>Achtet auf das Geräusch. Daran erkennt ihr am ehesten, wann der Motor steht.</li></ul></details>
+<details id="e39"><summary>Abheben! <small>Versuch 39</small></summary><p>Umgekehrt eingebaut lässt der Motor die Luftschraube fliegen.</p><ul><li><b>Nur zusammen mit einem Erwachsenen.</b> Die Luftschraube fliegt laut Anleitung bis zu 5 Meter hoch. Nie auf Menschen oder Tiere richten, nie von oben hineinschauen, am besten draussen starten.</li><li>Braucht frische Batterien.</li></ul></details>
+<h3>Tonraum (Kabel)</h3>
+<p>Braucht den Kasten «Easy Elektro Light». Die Kabel nie an eine Steckdose, ein Netzteil oder ein Gerät halten. Zwei Batteriefächer nie miteinander verbinden.</p>
+<details id="e208"><summary>Was leitet? <small>Light, Versuch 8</small></summary><p>Metalle leiten den Strom, Holz, Glas und Kunststoff nicht.</p><ul><li>Nur Gegenstände prüfen, die an keinem Strom hängen.</li><li><b>Das lose Ende des roten Kabels nie an die Batterie oder an die Leisten daneben halten.</b> Das wäre ein Kurzschluss, auch wenn das Lämpchen eingebaut ist.</li></ul></details>
+<details id="e216"><summary>Der Stolperdraht <small>Light, Versuch 16</small></summary><p>Der Strom nimmt vor allem den leichten Weg durch das Kabel. Reisst es ab, muss er durch den Summer.</p><ul><li><b>Das abgerissene Ende des roten Kabels nur bei D6 wieder anstecken.</b> An der Batterie oder den Leisten daneben wäre es ein Kurzschluss, auch wenn das Lämpchen eingebaut ist.</li><li><b>Das Lämpchen muss eingebaut sein.</b> Eine Leiste an seiner Stelle wäre auch ein Kurzschluss.</li><li>Wer über das Kabel stolpert, soll nur das Kabel abreissen und nicht hinfallen. Spielt es lieber mit der Hand oder einer Figur.</li></ul></details>
+<details id="e104"><summary>Die Klingel nebenan <small>eigener Aufbau, beide Kästen</small></summary><p>Taster und Summer liegen auf zwei Platten, aber im gleichen Kreis.</p><ul><li>Die Kabel sind etwa 50 cm lang, die Platten dürfen weit auseinander stehen.</li><li>Am Kasten noch nicht erprobt.</li></ul></details>
+<details id="e109"><summary>Ruf und Antwort <small>eigener Aufbau, beide Kästen</small></summary><p>Zwei Kreise mit einer gemeinsamen Batterie. Die 7er-Leiste reicht von Platte zu Platte und ist für beide der Rückweg.</p><ul><li>Die Platten liegen nebeneinander, weil die 7er-Leiste beide verbindet.</li><li>Am Kasten noch nicht erprobt.</li></ul></details>
+<details id="e105"><summary>Das Relais hilft weiter <small>eigener Aufbau, beide Kästen</small></summary><p>Ein Kreis schaltet einen zweiten Kreis mit eigener Batterie, ähnlich wie beim Telegrafen.</p><ul><li><b>Die zwei Batteriefächer nie miteinander verbinden.</b> Die Kabel führen darum nur zur Spule.</li><li>Die Kabel sind etwa 50 cm lang, die Platten dürfen weit auseinander stehen.</li><li>Am Kasten noch nicht erprobt.</li></ul></details>
 <h3>Was vereinfacht ist</h3>
 <ul>
 <li>Die Pfeile zeigen die übliche Stromrichtung von Plus nach Minus. Die Elektronen bewegen sich umgekehrt.</li>
@@ -209,17 +178,18 @@ nav button[aria-current=true]{box-shadow:inset 0 0 0 3px #8a5a2c}
 <li>Die Anzahl der Pfeile zeigt, wie viel Strom fliesst: Liegen sie dicht hintereinander, fliesst viel Strom. Das gilt in allen Stationen gleich. Kommen zwei Ströme zusammen, sind die Abstände ungleich. Die Verhältnisse stammen aus der Anleitung und aus eigenen Messungen am Kasten, einzelne Werte sind geschätzt. An zwei Stellen stimmt der Massstab nicht: Beim Motor mit Luftschraube fliesst in echt noch mehr Strom, beim Summer noch weniger. Ist am Gerät «Bewegung reduzieren» eingeschaltet, stehen die Pfeile still.</li>
 </ul>
 <h3>Lupe und «Von vorn»</h3>
-<p>Mit der Lupe oben rechts erklärt die Reise jedes Teil auf der Platte. Der runde Pfeil daneben setzt einen Teil der Station oder die ganze Station zurück. Die ganze Reise setzt ihr hier zurück:</p>
-<p><button id="allE">Ganze Reise zurücksetzen</button><button id="noA" hidden>Abbrechen</button></p>
+<p>Mit der Lupe oben rechts erklärt die Reise jedes Teil auf der Platte. Der runde Pfeil daneben setzt einen Teil der Station oder die ganze Station zurück. Einmal geschaffte Stationen bleiben dabei im Theater hell. Die ganze Reise setzt ihr hier zurück:</p>
+<p id="reset"><button id="allE">Ganze Reise zurücksetzen</button><button id="noA" hidden>Abbrechen</button><button id="jaA" hidden disabled>Alles löschen</button></p>
 <h3>Lizenz</h3>
 <p>Stromreise von DrDonik, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">CC BY-NC-SA 4.0</a>. Schriften Andika und Fredoka: SIL Open Font License. Privates Projekt, nicht von KOSMOS. Zum Bauen braucht ihr den Kasten und seine Anleitung.</p>
+</div>
 </section>
 </div>
-<script src="stations.js?v=11"></script>
-<script src="app.js?v=10"></script>
-<script src="szenen.js?v=4"></script>
-<script src="stimme.js?v=1"></script>
-<script src="lesen.js?v=1"></script>
+<script src="stations.js?v=12"></script>
+<script src="app.js?v=11"></script>
+<script src="szenen.js?v=5"></script>
+<script src="stimme.js?v=2"></script>
+<script src="lesen.js?v=2"></script>
 <script src="theater.js?v=6"></script>
 </body>
 </html>

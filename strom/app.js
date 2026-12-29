@@ -112,7 +112,8 @@ try{const o=JSON.parse(localStorage.getItem('stromreise')||'null'),alt=JSON.pars
   o.v=8;Object.assign(S,o);if(!KR[S.k])S.k=0}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
 const save=()=>{try{localStorage.setItem('stromreise',JSON.stringify(S))}catch(e){}};
 const me=()=>S.p[X.nr]||(S.p[X.nr]={build:0,step:0,quiz:0,done:[0,0,0]});
-const finished=s=>{const p=S.p[s.nr];return!!(p&&p.done[1]&&p.done[2])};
+/* fest = war schon einmal geschafft und bleibt es, auch wenn das Kind von vorn beginnt */
+const durch=p=>!!(p&&p.done[1]&&p.done[2]),finished=s=>{const p=S.p[s.nr];return!!(p&&p.fest)||durch(p)};
 let X=ST[0];
 /* ---------- Simulation ---------- */
 /* raus = Kennungen der herausgedrehten Lämpchen, aneinandergehängt */
@@ -247,11 +248,13 @@ function panel(h,t,o={}){const n=o.n?Array.from({length:o.n},(_,i)=>`<i class="$
  $('panel').innerHTML=`<div id="dots">${n}</div><h2 id="ttl">${h}</h2><div id="pic">${o.pic||''}</div><div id="sagt"><p id="txt">${t}</p><button id="lT" aria-label="Vorlesen">${I.laut}</button></div><p id="fb" class="${o.cls||''}">${o.fb||''}</p><div id="knoepfe"></div>`;leer();$('panel').scrollTop=0;lesen(o.les||[t],o.nach)}
 /* reihen = HTML der Knöpfe, tun = was sie auslösen (Nummer in data-f) */
 let reihen='',tun=[];
-const leer=()=>{reihen='';tun=[];$('knoepfe').innerHTML=''};
+/* bis = Zeit, bis zu der Knöpfe nichts auslösen: Nach jedem Wechsel zählt der zweite Tipp eines schnellen Doppeltipps nicht */
+let bis=0;const PAUSE=400,warte=()=>{bis=performance.now()+PAUSE},zuFrueh=()=>performance.now()<bis;
+const leer=()=>{reihen='';tun=[];$('knoepfe').innerHTML='';warte()};
 const setze=h=>{$('knoepfe').innerHTML=reihen+=h};
 const taste=(t,f,cls='big',icon='')=>`<button class="${cls}" data-f="${tun.push(f)-1}">${icon}${t}</button>`;
 const btn=(...a)=>setze(taste(...a));
-$('panel').onclick=e=>{const b=e.target.closest('[data-f]');if(b)tun[b.dataset.f](b);else if(e.target.closest('#sagt'))vorlesen();else if(e.target.closest('#fb')&&LESEN[$('fb').textContent])THEATER.lies([$('fb').textContent])};
+$('panel').onclick=e=>{const b=e.target.closest('[data-f]');if(b){if(zuFrueh()||b.classList.contains('bad'))return;warte();tun[b.dataset.f](b)}else if(e.target.closest('#sagt'))vorlesen();else if(e.target.closest('#fb')&&LESEN[$('fb').textContent])THEATER.lies([$('fb').textContent])};
 /* ---------- Vorlesen ---------- */
 /* text = was zum Bild gehört. Gelesen wird erst, wenn die Knöpfe stehen: Antworten folgen auf die Frage und leuchten dabei auf */
 let text=[],dran=0;
@@ -262,7 +265,7 @@ const lesen=(L,nach)=>{text=L;const m=++dran;queueMicrotask(()=>{if(m===dran&&!S
 /* Einzelner Satz zwischendurch, der Lautsprecher bleibt beim Text */
 const sage=t=>{dran++;if(!S.stumm)THEATER.lies([t])};
 /* Wer etwas antippt, muss nicht zu Ende hören */
-const stopp=e=>{if(e.target.closest('button:not(#lT),[role=button]')){dran++;THEATER.schweig()}};
+const stopp=e=>{if($('panel').contains(e.target)&&zuFrueh())return;if(e.target.closest('button:not(#lT):not(.bad),[role=button]')){dran++;THEATER.schweig()}};
 $('app').addEventListener('pointerdown',stopp,true);$('app').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')stopp(e)},true);
 /* Neuer Text im selben Bild */
 const zeige=(t,nach)=>{$('txt').textContent=t;lesen([t],nach)};
@@ -302,11 +305,15 @@ function set(o){stop();strich=0;busy=0;Object.assign(c,NUL,o);shape='-';physics(
 let vorOk=0;
 function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set({power:i>=P.length});
  if(X.vor&&!i&&vorOk!==X.nr){showParts(()=>0);panel(X.vor.h,X.vor.t);btn(X.vor.b,()=>{vorOk=X.nr;build()});save();return}
- if(i>=P.length){showParts(p=>!p.z);m.done[0]=1;panel(X.fertig||'Gebaut!',X.built);btn('Weiter',()=>go(1));btn(X.szene?'Zurück':'Ein Teil zurück',()=>{m.build--;build()},'lite');save();nav();return}
+ if(i>=P.length){showParts(p=>!p.z);m.done[0]=1;panel(X.fertig||'Gebaut!',X.built);btn('Weiter',()=>{delete m.von;go(1)});
+  /* von = Teil, bei dem das Kind «Alles zeigen» angetippt hat */
+  const v=m.von;btn(v>=0?(X.szene?'Zurück zu Ding ':'Zurück zu Teil ')+(v+1):X.szene?'Zurück':'Ein Teil zurück',()=>{m.build=v>=0?v:m.build-1;delete m.von;build()},'lite');save();nav();return}
  const p=P[i];showParts((_,k)=>k<=i);$('over').innerHTML=ring(p.b);const[x,y,w,h]=p.b;
- panel(p.n,bauText(p),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,fb:`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`,les:[p.n+'.',bauText(p)]});
+ panel(p.n,bauText(p),{pic:`<svg viewBox="${x-8} ${y-8} ${w+16} ${h+16}" aria-hidden="true">${draw(p)}</svg>`,les:[p.n+'.',bauText(p)]});
  btn(X.ok||'Steckt!',()=>{m.build++;build()});
- setze(`<div class="two">${i?taste('Zurück',()=>{m.build--;build()},'lite'):''}${taste('Alles zeigen',()=>{m.build=P.length;build()},'lite')}</div>`);save()}
+ if(i)btn('Zurück',()=>{m.build--;build()},'lite');
+ /* steht weit weg von «Zurück», weil es alle Teile auf einmal setzt */
+ $('fb').innerHTML=`${X.szene?'Ding':'Teil'} ${i+1} von ${P.length}`+taste('Alles zeigen',()=>{m.von=i;m.build=P.length;build()},'lite');save()}
 /* ---------- 2 Testen ---------- */
 function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),s=L[i],end=i===n-1;busy=0;clear();
  const want={...NUL,...s.s};if(Object.keys(NUL).some(k=>c[k]!==want[k])||shape==='-')set(s.s);
@@ -354,7 +361,7 @@ function riddle(){const m=me(),L=X.quiz,n=L.length,i=m.quiz;clear();
  const right=()=>{if(!q.demo){good();return}
    clear();leer();$('fb').textContent='';zeige('Schau genau hin!');
    const D=[...q.demo],play=()=>{const d=D.shift();if(!d){good();return}Object.assign(c,d);showState();physics();later(play,1900)};later(play,500)};
- if(q.o)q.o.forEach((o,k)=>btn(o,b=>{if(k!==q.r){b.classList.add('bad');bad(k);return}right()},'opt'));
+ if(q.o)q.o.forEach((o,k)=>btn(o,b=>{if(k!==q.r){b.classList.add('bad');b.setAttribute('aria-disabled','true');bad(k);return}right()},'opt'));
  else{$('marks').innerHTML=q.spots.map(([x,y])=>leucht(s=>`<circle cx="${x}" cy="${y}" r="48" ${s}/>`)).join('');
   hits(q.spots.map(([x,y,l],k)=>[[x-50,y-50,100,100],l,()=>k===q.r?right():bad(k)]))}
  if(i)btn('Zurück',()=>{m.quiz--;riddle()},'lite')}
@@ -471,8 +478,8 @@ function look(i,done,kind='relais'){halt();tool('tL');const V=BLICK[kind],LK=V.L
 /* ---------- Von vorn ---------- */
 function again(){halt();tool('tR');const m=me(),n=[X.tab||'Bauen','Testen','Rätsel','Frei spielen'][S.tab],K=['build','step','quiz'][S.tab];
  panel('Von vorn?','Was möchtest du nochmals machen?');
- btn('Nur «'+n+'»',()=>{if(K){m[K]=0;m.done[S.tab]=0;if(!S.tab)vorOk=0}go(S.tab)});
- btn('Die ganze Station',()=>{delete S.p[X.nr];open(S.st)});
+ btn('Nur «'+n+'»',()=>{if(K){if(finished(X))m.fest=1;m[K]=0;m.done[S.tab]=0;if(!S.tab){vorOk=0;delete m.von}}go(S.tab)});
+ btn('Die ganze Station',()=>{const f=finished(X);delete S.p[X.nr];open(S.st);if(f){me().fest=1;save()}});
  btn('Nein, weiter wie bisher',()=>resume(),'lite')}
 /* ---------- Navigation ---------- */
 const views=[build,test,riddle,free],navEl=document.querySelector('nav');
@@ -493,14 +500,19 @@ function open(nr,tab){vorOk=0;S.st=nr;S.k=Math.max(0,KR.findIndex(k=>k.nr.includ
  go(tab??(m.done[0]?m.done[1]?m.done[2]?3:2:1:0));if(X.look&&!m.look)look(0,()=>{m.look=1;resume()},X.look)}
 function home(){const nr=S.st;halt();dran++;THEATER.schweig();set({});S.st=0;save();if(nr)THEATER.zurueck(nr,finished(X));else{show('');THEATER.da()}}
 [0,1,2,3].forEach(i=>$('t'+i).onclick=()=>go(i));
-$('tL').onclick=pick;$('tS').onclick=()=>{S.stumm=S.stumm?0:1;stumm();save();if(!S.stumm)vorlesen()};stumm();$('tR').onclick=again;$('tH').onclick=home;$('noE').onclick=home;
+$('tL').onclick=pick;$('tS').onclick=()=>{S.stumm=S.stumm?0:1;stumm();save();if(!S.stumm)vorlesen()};stumm();$('tR').onclick=again;$('tH').onclick=home;
+/* Elternteil. Aus einer Station geöffnet, zeigt er gleich deren Hinweise, der Pfeil führt in die Station zurück */
+const eltern=()=>{const e=$('e'+S.st);if(S.st){halt();dran++;THEATER.schweig()}show('eltern');wipe(0);$('noE').setAttribute('aria-label',S.st?'Zurück zur Station':'Zurück ins Theater');$('eText').scrollTop=0;if(e){e.open=true;e.scrollIntoView()}};
+$('tE').onclick=eltern;$('noE').onclick=()=>{if(!S.st)return home();show('play');resume()};
 
-let armed=0;const wipe=v=>{armed=v;$('allE').textContent=v?'Wirklich alles löschen':'Ganze Reise zurücksetzen';$('noA').hidden=!v};
-$('allE').onclick=()=>{if(!armed){wipe(1);return}S.p={};S.th={w:{},h:{},on:{}};S.tab=S.k=0;save();wipe(0);home()};$('noA').onclick=()=>wipe(0);
+/* «Abbrechen» steht dort, wo der erste Knopf war. «Alles löschen» wirkt erst nach einer Sekunde, ein Doppeltipp löscht also nichts */
+let scharf=0;const wipe=v=>{clearTimeout(scharf);$('allE').hidden=v;$('noA').hidden=$('jaA').hidden=!v;$('jaA').disabled=true;if(v)scharf=setTimeout(()=>$('jaA').disabled=false,1000)};
+$('allE').onclick=()=>wipe(1);$('noA').onclick=()=>wipe(0);
+$('jaA').onclick=()=>{S.p={};S.th={w:{},h:{},on:{}};S.st=S.tab=S.k=0;save();wipe(0);home()};
 const fit=()=>{const e=$('panel');e.classList.remove('tight');if(e.scrollHeight>e.clientHeight+1)e.classList.add('tight')};
 addEventListener('resize',fit);
 /* Was theater.js und szenen.js brauchen. vor = fertige Station gleich zum freien Spielen öffnen */
-window.STROM={ruhig:still,fokus,strom,staerke,pfeil,S,D,G,zelle,save,fertig:nr=>finished(stOf(nr)),vor:nr=>{const s=stOf(nr);open(nr,finished(s)?3:undefined)},zu:()=>show(''),eltern:()=>{show('eltern');wipe(0)},start:()=>{if(stOf(S.st)){THEATER.hinter(S.st);open(S.st,S.tab)}else home()}};
+window.STROM={ruhig:still,fokus,strom,staerke,pfeil,S,D,G,zelle,save,fertig:nr=>finished(stOf(nr)),vor:nr=>open(nr,durch(S.p[nr])?3:undefined),zu:()=>show(''),eltern,start:()=>{if(stOf(S.st)){THEATER.hinter(S.st);open(S.st,S.tab)}else home()}};
 requestAnimationFrame(frame);
 /* Zuletzt, weil hier nur die Schriftgrösse davon abhängt */
 fit();new MutationObserver(fit).observe($('panel'),{childList:true,characterData:true,subtree:true});
