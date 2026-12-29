@@ -40,7 +40,7 @@ const gong=(at=0)=>[98,147,233,311].forEach((f,i)=>tone(f,2.6-i*.4,'sine',.16/(i
  clap=d=>noise(d,1500,.6,k=>Math.sin(Math.PI*Math.min(1,k*1.15))**.6*(Math.random()<.06?1.6:.35));
 const boen=(e,n,W,ri)=>{if(STROM.ruhig.matches)return;for(let i=0;i<n;i++){e.insertAdjacentHTML('beforeend',`<div class="wd" style="${ri>0?'left':'right'}:-300px;top:${12+Math.random()*50}%;width:${120+Math.random()*200}px;opacity:0"></div>`);const d=e.lastElementChild;d.animate([{transform:'none',opacity:0},{opacity:.9,offset:.3},{transform:`translateX(${ri*(W+500)}px)`,opacity:0}],{duration:1100,delay:i*150,fill:'both'}).onfinish=()=>d.remove()}};
 /* ---- Zustand ---- */
-let p38=null;const RUHIG=()=>STROM.ruhig.matches,lauf=()=>{const an=fertig(38)&&TH().w[38];$('r38').style.display=an?'':'none';if(an&&!p38&&!RUHIG())p38=$('p38').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1500,iterations:Infinity});if(!an&&p38){p38.cancel();p38=null}};
+let p38=null;const RUHIG=()=>STROM.ruhig.matches,lauf=()=>{const an=fertig(38)&&TH().w[38];$('r38').style.display=an?'':'none';if(an&&!p38&&!RUHIG())p38=$('p38').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:1500,iterations:Infinity});if((!an||RUHIG())&&p38){p38.cancel();p38=null}};
 const full=i=>R[i].d.every(d=>fertig(d[0])),auf=i=>full(i)&&TH().on[i],allOn=()=>IDS.every(auf);
 let room=null,busy=false,sperre=0; /* sperre: Zeit, bis zu der ein zweites Antippen nach dem Verlassen der Brücke nichts auslöst */
 const rec=()=>room&&!auf(room)?room:IDS.find(i=>!auf(i));
@@ -88,7 +88,10 @@ const pt=e=>{const r=$('fit').getBoundingClientRect(),k=1491/r.width;return[((e.
 w.onpointerdown=e=>{man=true;mv=false;[sx,sy]=pt(e);beam(sx,sy);AC();try{w.setPointerCapture(e.pointerId)}catch(_){}};
 w.onpointermove=e=>{const[x,y]=pt(e);if(e.buttons||e.pointerType=='mouse'){man=true;beam(x,y)}if(e.buttons&&Math.hypot(x-sx,y-sy)*vs*$('fit').offsetWidth/1491>16){if(!mv)hide();mv=true}};
 w.onpointerup=e=>{if(!mv)tap(...pt(e))};
-const t0=performance.now(),auto=t=>{if(man)return;const k=(t-t0)/1000;beam(745+470*Math.sin(k*.8),900+700*Math.sin(k*.47));requestAnimationFrame(auto)};if(RUHIG())beam(745,900);else requestAnimationFrame(auto);
+const t0=performance.now(),auto=t=>{if(man||RUHIG())return;const k=(t-t0)/1000;beam(745+470*Math.sin(k*.8),900+700*Math.sin(k*.47));requestAnimationFrame(auto)};if(RUHIG())beam(745,900);else requestAnimationFrame(auto);
+/* «Bewegung reduzieren» wirkt auch, wenn es während des Spielens umgestellt wird. Eigene Abfrage, weil das Ereignis ausbleibt, wenn matches vorher gelesen wurde */
+const wechsel=matchMedia(STROM.ruhig.media);
+wechsel.addEventListener('change',()=>{lauf();if(!RUHIG())requestAnimationFrame(auto);if(Z&&phase!=='still'&&phase!=='halb')male();if($('red').getAnimations().length)alarm(true)});
 /* ---- Brücke: gemaltes Ding und Stromkreis ---- */
 const br=$('br'),sz=$('sz');
 let B=0,Z=null,s={},phase='',wartet=0,drehA={},los=0;
