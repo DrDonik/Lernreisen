@@ -173,38 +173,38 @@ function physics(){/* Eigenes Relais: Zumachen braucht beide Magnete oder ganz n
  else if(relTimer){clearTimeout(relTimer);relTimer=0}
  const a=active(),key=a.join();
  if(key!==shape){shape=key;$('path').innerHTML=a.map(i=>cutAt(X.paths[i]).map(g=>`<polyline points="${g}" ${X.paths[i].f?`stroke="${X.paths[i].f}"`:''}/>`).join('')).join('');
-  const g=staerke(a.map(i=>{const p=X.paths[i];return{w:p.w,v:tempo(amp(X,p)),q:p.lamp||p.motor?JSON.stringify([p.lamp,p.motor]):p.buzz?'b'+p.buzz:'c'+p.coil}}));
+  const g=staerke(a.map(i=>{const p=X.paths[i];return{w:p.w,v:anteil(amp(X,p)),q:p.lamp||p.motor?JSON.stringify([p.lamp,p.motor]):p.buzz?'b'+p.buzz:'c'+p.coil}}));
   parts=strom(g,ABST).flatMap((z,k)=>{const p=X.paths[a[k]];return Array.from({length:z.n},(_,j)=>({f:p.f,x:p.x,x2:p.x2,z,j}))});
   $('flow').innerHTML=parts.map(p=>`<path d="M-9-12L12 0-9 12-4 0z" fill="${p.f||'#ffe14a'}" stroke="#4a2a00" stroke-width="3" stroke-linejoin="round"/>`).join('')}
  paint();stats()}
-/* Pfeile: Das Tempo zeigt den Strom, gleiches Tempo heisst in allen Stationen gleich viel Strom (AMPERE in stations.js).
-   staerke() teilt den Strom, wenn mehrere Wege q denselben Verbraucher speisen. Jeder Pfeil bleibt auf seinem Weg.
-   Wo mehrere Wege in gleicher Richtung liegen, fliesst ihre Summe: Alle Pfeile laufen dort genau gleich schnell, ihr Abstand ist g.
-   Biegt ein Pfeil ab, bleibt seine Lücke stehen. strom() rechnet mit der Zeit: ab = Zeit am Anfang jeder Strecke, d = Zeit zwischen zwei Pfeilen,
-   los = Verschiebung, so gewählt, dass sich die Pfeile nach einem Zusammenfluss möglichst wenig überdecken */
-const ABST=50;
+/* Pfeile: Alle laufen gleich schnell, ihre Anzahl zeigt den Strom. Gleicher Abstand heisst in allen Stationen gleich viel Strom (AMPERE in stations.js).
+   staerke() teilt den Strom, wenn mehrere Wege q denselben Verbraucher speisen. Jeder Pfeil bleibt auf seinem Weg, nach einem Zusammenfluss liegen sie darum dichter.
+   g = Abstand bei einem einzelnen Lämpchen, ab = Länge des Wegs bis zum Anfang jeder Strecke, d = Abstand zwischen zwei Pfeilen,
+   los = Verschiebung, so gewählt, dass sich die Pfeile auf gemeinsamen Stücken möglichst wenig nahekommen */
+const ABST=72;
 const staerke=P=>P.map(p=>({w:p.w,i:p.v/P.filter(o=>o.q===p.q).length}));
 function strom(P,g){let R=strom1(P,g);
- /* Kommen sich Pfeile nach einem Zusammenfluss zu nahe, passt ein etwas anderer Abstand (höchstens 15 %) meist besser */
- for(let k=1;k<=5&&R.eng<g*.5;k++)for(const f of[1+k*.03,1-k*.03]){const Q=strom1(P,g*f);if(Q.eng>R.eng+.5)R=Q}
+ /* Kommen sich Pfeile auf einem gemeinsamen Stück zu nahe, passt ein etwas anderer Abstand (höchstens 15 %) meist besser */
+ for(let k=1;k<=5&&R.eng<g*.34;k++)for(const f of[1+k*.03,1-k*.03]){const Q=strom1(P,g*f);if(Q.eng>R.eng+.5)R=Q}
  return R}
-function strom1(P,g){const key=t=>t.slice(0,4).join(),sum=a=>a.reduce((x,y)=>x+y,0);
+function strom1(P,g){const key=t=>t.slice(0,4).join(),ggt=(a,b)=>b?ggt(b,a%b):a;
  const T=P.map(({w})=>w.slice(1).flatMap((b,i)=>{const a=w[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!l)return[];const ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,S=[0,l];
   for(const o of P)for(const[x,y]of o.w){const s=(x-a[0])*ux+(y-a[1])*uy;if(s>1&&s<l-1&&Math.abs((x-a[0])*uy-(y-a[1])*ux)<1&&!S.some(q=>Math.abs(q-s)<1))S.push(s)}
   return S.sort((p,q)=>p-q).slice(1).map((e,k)=>[a[0]+ux*S[k],a[1]+uy*S[k],a[0]+ux*e,a[1]+uy*e].map(Math.round).concat(e-S[k]))}));
- const M=T.map(L=>new Map(L.map((t,i)=>[key(t),i]))),I=Math.max(...P.map(p=>p.i));
- const R=T.map((L,k)=>{const ab=[0];L.forEach((t,i)=>ab.push(ab[i]+t[4]/sum(P.map((p,o)=>M[o].has(key(t))?p.i:0))));
-  /* Ganze Vielfache, damit die Pfeile verschieden starker Wege auf dem gemeinsamen Stück immer gleich zueinander liegen */
-  return{L,ab,d:g/I*(P.length>1?Math.max(1,Math.round(I/P[k].i)):I/P[k].i),los:0}});
+ const M=T.map(L=>new Map(L.map((t,i)=>[key(t),i]))),I=Math.max(...P.map(p=>p.i)),D=g/I;
+ /* m = ganzes Vielfaches des engsten Abstands D, damit die Pfeile verschieden starker Wege immer gleich zueinander liegen */
+ const R=T.map((L,k)=>{const ab=[0];L.forEach((t,i)=>ab.push(ab[i]+t[4]));const m=Math.max(1,Math.round(I/P[k].i));return{L,ab,m,d:D*m,los:0}});
  /* Ein einzelner Kreis geht genau auf */
  if(R.length===1){const z=R[0],t=z.ab.at(-1);z.d=t/Math.max(1,Math.round(t/z.d))}
- /* paar = [k, o, Zeitunterschied, Tempo] für jedes gemeinsame Stück */
- const paar=[];R.forEach((z,k)=>z.L.forEach((t,i)=>{for(let o=0;o<k;o++){const j=M[o].get(key(t));if(j!==undefined){const u=z.ab[i]-R[o].ab[j],v=t[4]/(z.ab[i+1]-z.ab[i]);if(!paar.some(p=>p[0]===k&&p[1]===o&&Math.abs(p[2]-u)<.01))paar.push([k,o,u,v])}}}));
- const eng=()=>Math.min(9e9,...paar.map(([k,o,u,v])=>{const m=Math.min(R[k].d,R[o].d),r=((u-R[k].los+R[o].los)%m+m)%m;return Math.min(r,m-r)*v}));
- if(paar.length){let best=-1,wahl;const N=12,geh=k=>{if(k===R.length){const e=eng();if(e>best+.01){best=e;wahl=R.map(z=>z.los)}return}for(let n=0;n<N;n++){R[k].los=n*g/I/N;geh(k+1)}};if(R.length<5)geh(1);else R.forEach((z,k)=>z.los=k*g/I/R.length);if(wahl)R.forEach((z,k)=>z.los=wahl[k]);R.eng=eng()}
+ /* paar = [k, o, Unterschied der Weglängen] für jedes gemeinsame Stück */
+ const paar=[];R.forEach((z,k)=>z.L.forEach((t,i)=>{for(let o=0;o<k;o++){const j=M[o].get(key(t));if(j!==undefined){const u=z.ab[i]-R[o].ab[j];if(!paar.some(p=>p[0]===k&&p[1]===o&&Math.abs(p[2]-u)<.01))paar.push([k,o,u])}}}));
+ const eng=n=>{let e=9e9;for(const[k,o,u]of paar){if(k>n)continue;const m=D*ggt(R[k].m,R[o].m),r=((u-R[k].los+R[o].los)%m+m)%m;e=Math.min(e,r,m-r)}return e};
+ if(paar.length){let best=-1,wahl;const N=12,geh=k=>{if(k===R.length){const e=eng(k);if(e>best+.01){best=e;wahl=R.map(z=>z.los)}return}
+   for(let n=0;n<N*R[k].m;n++){R[k].los=n*D/N;if(eng(k)>best+.01)geh(k+1)}};
+  geh(1);if(wahl)R.forEach((z,k)=>z.los=wahl[k]);R.eng=eng(R.length)}
  for(const z of R)z.n=Math.max(1,Math.ceil(z.ab.at(-1)/z.d-.001));
  return R}
-/* Pfeil j eines Wegs zur Zeit t: x, y, Winkel, Deckkraft (bei der Batterie kurz ein- und ausgeblendet). null = nicht zu sehen */
+/* Pfeil j eines Wegs, wenn alle um t weitergelaufen sind: x, y, Winkel, Deckkraft (bei der Batterie kurz ein- und ausgeblendet). null = nicht zu sehen */
 const pfeil=(z,j,t)=>{const p=z.n*z.d,e=z.ab.at(-1),u=((j*z.d+t+z.los)%p+p)%p;if(u>=e)return null;let i=0;while(z.ab[i+1]<=u)i++;const[x,y,X,Y]=z.L[i],f=(u-z.ab[i])/(z.ab[i+1]-z.ab[i]);
  return[x+(X-x)*f,y+(Y-y)*f,Math.atan2(Y-y,X-x)*57.3,Math.min(1,u/8,(e-u)/8)]};
 function pos(p,s){for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=d){const f=s/d;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(b[1]-a[1],b[0]-a[0])*57.3]}s-=d}return[...p[0],0]}

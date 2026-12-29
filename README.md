@@ -14,7 +14,7 @@ Jede Reise liegt in einem eigenen Ordner und funktioniert für sich allein. In `
 
 Neue oder geänderte Texte brauchen zusätzlich einen neuen Clip in `wald/audio/`.
 
-`strom/` braucht keinen Build: `stations.js` enthält Texte und Schaltungen, `app.js` Ablauf und Simulation, `theater.js` die Übersicht (Theater hinter der Bühne mit Finale) und `szenen.js` die gemalten Szenen vor und nach jeder Station. Wie viel Strom fliesst und damit das Tempo der Pfeile, steht nur in `AMPERE` in `stations.js`.
+`strom/` braucht keinen Build: `stations.js` enthält Texte und Schaltungen, `app.js` Ablauf und Simulation, `theater.js` die Übersicht (Theater hinter der Bühne mit Finale) und `szenen.js` die gemalten Szenen vor und nach jeder Station. Wie viel Strom fliesst und damit die Anzahl der Pfeile, steht nur in `AMPERE` in `stations.js`.
 
 ## Änderungen
 

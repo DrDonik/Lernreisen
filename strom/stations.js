@@ -17,13 +17,14 @@ const S8=[[600,200],[700,110],[810,130]],R8=[[600,400],[720,500],[900,500]],
  L16={zu:[[300,200],[400,95],[620,60],[800,120],[885,300],[860,500],[720,520],[600,400]],ab:[[300,200],[400,95],[620,60],[800,120],[880,300],[850,500],[760,630],[640,660]]},
  L104={r:[[300,700],[250,620],[320,540],[400,500]],s:[[600,500],[680,550],[690,640],[600,700]]},
  L105={s:[[800,500],[880,560],[880,640],[800,700]],r:[[700,500],[720,590],[660,650],[600,700]]};
-/* Wie viel Strom fliesst, in Ampere. Einzige Stelle für diese Werte: Daraus folgt in allen Stationen und Brücken das Tempo der Pfeile, ein einzelnes Lämpchen ist der Massstab. */
+/* Wie viel Strom fliesst, in Ampere. Einzige Stelle für diese Werte: Daraus folgt in allen Stationen und Brücken die Anzahl der Pfeile, ein einzelnes Lämpchen ist der Massstab. */
 const AMPERE={
  /* aus der Anleitung zu Easy Elektro Start (Versuche 7, 12, 20, 23, 26) */
  lampe:.19,lampen2:.14,lampen3:.12,spule:.20,motor:.21,
  /* geschätzt, noch nicht gemessen */
  luftschraube:.19,motorSpule:.085,relais:.19,summer:.063,summerLampe:.063,bremse:.095};
-const tempo=k=>AMPERE[k]/AMPERE.lampe;
+/* Strom im Vergleich zu einem einzelnen Lämpchen */
+const anteil=k=>AMPERE[k]/AMPERE.lampe;
 /* Name in AMPERE für einen Weg p der Station X */
 const amp=(X,p)=>p.a||(p.lamp?'lampe':p.motor?X.parts.some(q=>q.t==='prop')?'luftschraube':'motor':p.buzz?'summer':X.parts.some(q=>q.t==='relais')?'relais':'spule');
 const LD=['Es leuchtet','Es bleibt dunkel'];
