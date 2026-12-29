@@ -24,7 +24,8 @@ Neue oder geänderte Texte brauchen zusätzlich einen neuen Clip in `wald/audio/
 
 ## Lizenz
 
-Waldreise und Stromreise von DrDonik, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Bilder und Stimmen wurden mit KI erzeugt. Ausgenommen sind:
+Waldreise und Stromreise von DrDonik, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Die Lizenz gilt nur für die eigenen Texte, Bilder, Stimmen und den Code. Bilder und Stimmen wurden mit KI erzeugt. Ausgenommen sind:
 
+- Versuche aus «Easy Elektro Start» und «Easy Elektro Light» und ihre Anleitungen: Sie stammen von KOSMOS.
 - Tiergeräusche (`wald/audio/snd_*.mp3`): eigene Lizenzen, Urheber und Quellen stehen auf der Startseite der Waldreise unter «Für Eltern».
 - Schriften Andika und Fredoka: SIL Open Font License 1.1.
