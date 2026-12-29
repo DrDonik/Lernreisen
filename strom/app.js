@@ -455,8 +455,12 @@ function again(){halt();tool('tR');const m=me(),n=[X.tab||'Bauen','Testen','Rät
  btn('Nein, weiter wie bisher',()=>resume(),'lite')}
 /* ---------- Navigation ---------- */
 const views=[build,test,riddle,free],navEl=document.querySelector('nav');
+/* Wer mit der Tastatur bedient, soll nach einem Wechsel nicht im Leeren stehen: Ist der Fokus verloren, geht er auf das erste sichtbare Bedienteil in e */
+let perTaste=false;addEventListener('keydown',()=>perTaste=true,true);addEventListener('pointerdown',()=>perTaste=false,true);
+const fokus=e=>{const a=document.activeElement,da=q=>q.getClientRects().length&&!q.disabled&&!q.closest('[inert]');if(!perTaste||a&&a!==document.body&&da(a))return;
+ const n=[e,...e.querySelectorAll('button,[role=button]')].find(q=>q.matches('button,[role=button]')&&da(q));if(n)n.focus({preventScroll:true})};
 /* Solange Bauplan oder Elternteil offen sind, ist das Theater dahinter auch für die Tastatur weg */
-const show=v=>{$('app').hidden=!v;$('theater').inert=!!v;for(const i of['play','eltern'])$(i).hidden=i!==v;navEl.hidden=v!=='play'};
+const show=v=>{$('app').hidden=!v;$('theater').inert=!!v;for(const i of['play','eltern'])$(i).hidden=i!==v;navEl.hidden=v!=='play';fokus($(v?'app':'theater'))};
 const tool=id=>{for(const i of['tL','tR'])$(i).setAttribute('aria-current',i===id);if(id)[0,1,2,3].forEach(i=>$('t'+i).setAttribute('aria-current',false))};
 function nav(){const d=me().done;tool('');[0,1,2,3].forEach(i=>{const b=$('t'+i);b.setAttribute('aria-current',S.tab===i);b.classList.toggle('done',!!d[i])})}
 function go(i){guess='';unzoom();S.tab=i;set({});views[i]();nav();save()}
@@ -475,7 +479,7 @@ $('allE').onclick=()=>{if(!armed){wipe(1);return}S.p={};S.th={w:{},h:{},on:{}};S
 const fit=()=>{const e=$('panel');e.classList.remove('tight');if(e.scrollHeight>e.clientHeight+1)e.classList.add('tight')};
 addEventListener('resize',fit);
 /* Was theater.js und szenen.js brauchen. vor = fertige Station gleich zum freien Spielen öffnen */
-window.STROM={ruhig:still,strom,staerke,pfeil,S,D,G,zelle,save,fertig:nr=>finished(stOf(nr)),vor:nr=>{const s=stOf(nr);open(nr,finished(s)?3:undefined)},zu:()=>show(''),eltern:()=>{show('eltern');wipe(0)},start:()=>{if(stOf(S.st)){THEATER.hinter(S.st);open(S.st,S.tab)}else home()}};
+window.STROM={ruhig:still,fokus,strom,staerke,pfeil,S,D,G,zelle,save,fertig:nr=>finished(stOf(nr)),vor:nr=>{const s=stOf(nr);open(nr,finished(s)?3:undefined)},zu:()=>show(''),eltern:()=>{show('eltern');wipe(0)},start:()=>{if(stOf(S.st)){THEATER.hinter(S.st);open(S.st,S.tab)}else home()}};
 requestAnimationFrame(frame);
 /* Zuletzt, weil hier nur die Schriftgrösse davon abhängt */
 fit();new MutationObserver(fit).observe($('panel'),{childList:true,characterData:true,subtree:true});
