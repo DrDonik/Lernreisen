@@ -128,7 +128,7 @@ const laerm=v=>{if(v&&!sumT){beep();sumT=setInterval(beep,300)}else if(!v&&sumT)
 /* Gleiche Regel wie auf dem Bauplan: die Anzahl Pfeile zeigt den Strom (staerke, strom, pfeil in app.js). wege: v = Name in AMPERE, q = gleicher Verbraucher */
 let fT=0,lT=0,plan0='',wegAn=[],pf=[];
 const wegPlan=()=>{const k=B+':'+wegAn;if(k===plan0)return;plan0=k;const f=wegAn.map(i=>Z.wege[i].f||'#ffe14a');
- pf=STROM.strom(STROM.staerke(wegAn.map(i=>{const W=Z.wege[i];return{w:W.p,v:anteil(W.v||'lampe'),q:W.q||i}})),100).flatMap((z,k)=>Array.from({length:z.n},(_,j)=>({z,j,f:f[k]})));
+ pf=STROM.strom(STROM.staerke(wegAn.map(i=>{const W=Z.wege[i];return{w:W.p,v:anteil(W.v||'lampe'),q:W.q||i}})),131).flatMap((z,k)=>Array.from({length:z.n},(_,j)=>({z,j,f:f[k]})));
  $('fluss').innerHTML=pf.map(p=>`<path d="M-13-15L16 0-13 15-6 0z" fill="${p.f}" stroke="#20140e" stroke-width="3.5" stroke-linejoin="round"/>`).join('')};
 let bild=0;const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM.ruhig.matches)fT+=dt*.16;wegPlan();const E=$('fluss').children;pf.forEach((p,i)=>{const o=STROM.pfeil(p.z,p.j,fT),e=E[i];e.setAttribute('opacity',o?o[3]:0);if(o)e.setAttribute('transform',`translate(${o[0]} ${o[1]}) rotate(${o[2]})`)});
  for(const k in Z.dreh||{}){const a=drehA[k];if(a){a._v=(a._v||0)+((zielT[k]||0)-(a._v||0))*Math.min(1,dt/420);a.playbackRate=a._v<.004?0:a._v}}bild=requestAnimationFrame(tick)};
@@ -181,7 +181,7 @@ const szene=p=>{phase=p;$('sz').querySelectorAll('.aus').forEach(e=>e.classList.
 const male0=()=>{const p=phase;phase='still';male();phase=p;o.wb('')};
 const rein=async nr=>{if(busy)return;busy=true;hide();$('kb').style.display='none';S.k=KR.findIndex(k=>k.nr.includes(nr));const[,mx,my]=DING(nr),k=3.1;for(const i of['bk','bn','toE'])$(i).style.display='none';w.style.transform=`translate(${745-mx*k}px,${1000-my*k}px) scale(${k})`;tone(300,.35,'triangle',.08,520);
  await sleep(480);try{bauen(nr);br.style.pointerEvents='';br.style.display='block';szene(fertig(nr)?'schluss':TH().h[nr]||S.p[nr]?'halb':'still');br.animate([{opacity:0},{opacity:1}],{duration:380});$('bR').animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:600,delay:200,fill:'backwards',easing:'cubic-bezier(.3,1.3,.6,1)'});await sleep(400)}finally{busy=false}};
-const ruhe=()=>{plan0='';laerm(0);clearInterval(windT);windT=0;cancelAnimationFrame(bild);for(const k in drehA)drehA[k].cancel();drehA={};Z=null;B=0;phase=''};
+const ruhe=()=>{plan0='';laerm(0);stumm();clearInterval(windT);windT=0;cancelAnimationFrame(bild);for(const k in drehA)drehA[k].cancel();drehA={};Z=null;B=0;phase=''};
 /* Beim Ausblenden nimmt die Brücke keine Berührung mehr an, sonst startet ein zweites Antippen einen Bauplan ohne Station */
 const raus=()=>{const nr=B;if(!nr)return;ruhe();sperre=performance.now()+450;br.style.pointerEvents='none';br.animate([{opacity:1},{opacity:0}],{duration:380}).onfinish=()=>{if(!Z)br.style.display='none'};go(RAUM(nr));if(full(room)&&!auf(room))setTimeout(klack,500)};
 $('bB').onclick=()=>{if(!busy)raus()};

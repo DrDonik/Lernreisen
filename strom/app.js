@@ -180,20 +180,19 @@ function physics(){/* Eigenes Relais: Zumachen braucht beide Magnete oder ganz n
 /* Pfeile: Alle laufen gleich schnell, ihre Anzahl zeigt den Strom. Gleicher Abstand heisst in allen Stationen gleich viel Strom (AMPERE in stations.js).
    staerke() teilt den Strom, wenn mehrere Wege q denselben Verbraucher speisen. Jeder Pfeil bleibt auf seinem Weg, nach einem Zusammenfluss liegen sie darum dichter.
    g = Abstand bei einem einzelnen Lämpchen, ab = Länge des Wegs bis zum Anfang jeder Strecke, d = Abstand zwischen zwei Pfeilen,
-   los = Verschiebung, so gewählt, dass sich die Pfeile auf gemeinsamen Stücken möglichst wenig nahekommen */
-const ABST=72;
+   los = Verschiebung, so gewählt, dass sich die Pfeile auf gemeinsamen Stücken möglichst wenig nahekommen.
+   ABST ist der Rasterabstand der Platte: Damit überdecken sich in keiner Station zwei Pfeile */
+const ABST=100;
 const staerke=P=>P.map(p=>({w:p.w,i:p.v/P.filter(o=>o.q===p.q).length}));
-function strom(P,g){let R=strom1(P,g);
- /* Kommen sich Pfeile auf einem gemeinsamen Stück zu nahe, passt ein etwas anderer Abstand (höchstens 15 %) meist besser */
- for(let k=1;k<=5&&R.eng<g*.34;k++)for(const f of[1+k*.03,1-k*.03]){const Q=strom1(P,g*f);if(Q.eng>R.eng+.5)R=Q}
- return R}
-function strom1(P,g){const key=t=>t.slice(0,4).join(),ggt=(a,b)=>b?ggt(b,a%b):a;
+/* Abstand im Vergleich zum Lämpchen, nur vom eigenen Strom abhängig. Knapp neben einer ganzen Zahl wird gerundet (Spule und Motor weichen höchstens 10 % vom Lämpchen ab):
+   Nur mit ganzen Vielfachen liegen die Pfeile verschiedener Wege auf einem gemeinsamen Stück immer gleich zueinander, statt sich abwechselnd zu überdecken */
+const vielfach=i=>{const v=1/i,n=Math.round(v);return n&&Math.abs(v-n)<=n*.1?n:v};
+function strom(P,g){const key=t=>t.slice(0,4).join(),ggt=(a,b)=>b?ggt(b,a%b):a;
  const T=P.map(({w})=>w.slice(1).flatMap((b,i)=>{const a=w[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!l)return[];const ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,S=[0,l];
   for(const o of P)for(const[x,y]of o.w){const s=(x-a[0])*ux+(y-a[1])*uy;if(s>1&&s<l-1&&Math.abs((x-a[0])*uy-(y-a[1])*ux)<1&&!S.some(q=>Math.abs(q-s)<1))S.push(s)}
   return S.sort((p,q)=>p-q).slice(1).map((e,k)=>[a[0]+ux*S[k],a[1]+uy*S[k],a[0]+ux*e,a[1]+uy*e].map(Math.round).concat(e-S[k]))}));
- const M=T.map(L=>new Map(L.map((t,i)=>[key(t),i]))),I=Math.max(...P.map(p=>p.i)),D=g/I;
- /* m = ganzes Vielfaches des engsten Abstands D, damit die Pfeile verschieden starker Wege immer gleich zueinander liegen */
- const R=T.map((L,k)=>{const ab=[0];L.forEach((t,i)=>ab.push(ab[i]+t[4]));const m=Math.max(1,Math.round(I/P[k].i));return{L,ab,m,d:D*m,los:0}});
+ const M=T.map(L=>new Map(L.map((t,i)=>[key(t),i]))),D=g;
+ const R=T.map((L,k)=>{const ab=[0];L.forEach((t,i)=>ab.push(ab[i]+t[4]));const m=vielfach(P[k].i);return{L,ab,m,d:D*m,los:0}});
  /* Ein einzelner Kreis geht genau auf */
  if(R.length===1){const z=R[0],t=z.ab.at(-1);z.d=t/Math.max(1,Math.round(t/z.d))}
  /* paar = [k, o, Unterschied der Weglängen] für jedes gemeinsame Stück */
