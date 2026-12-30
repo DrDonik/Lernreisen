@@ -62,7 +62,7 @@ const ST=[
  {s:{power:1},h:'Zwei Helfer',t:'Am Lichtpult hat es zwei Knöpfe. Es wird nur hell, wenn zwei Helfer zusammen drücken.'},
  {s:{power:1},h:Q,t:'Du drückst nur den linken Taster. Leuchtet es?',o:['Ja, es leuchtet','Nein, es bleibt dunkel'],ic:['light','dark'],r:1,act:'press',do:'Probiere es aus. Drücke den linken Taster.'},
  {s:{power:1,btn:1},h:'Noch dunkel',t:'Links ist jetzt keine Lücke mehr. Aber rechts ist noch eine.'},
- {s:{power:1,btn:1},h:'Zu zweit',t:'Der linke Helfer drückt weiter. Drücke du jetzt den rechten Taster.',act:'press2'},
+ {s:{power:1,btn:1},h:'Jetzt zu zweit',t:'Der linke Helfer drückt weiter. Drücke du jetzt den rechten Taster.',act:'press2'},
  {s:{power:1,btn:1,btn2:1},h:'Es leuchtet!',t:'Beide Lücken sind zu. Der Strom läuft zuerst durch den einen Taster und dann durch den anderen.'},
  {s:{power:1,btn:1,btn2:1},h:'Was jetzt?',t:'Der linke Helfer lässt los. Du drückst weiter. Leuchtet es noch?',o:['Ja, es leuchtet weiter','Nein, es wird dunkel'],ic:['light','dark'],r:1,do:'Probiert es aus. Links loslassen.',act:'release'},
  {s:{power:1,btn2:1},h:'Wieder dunkel',t:'Eine einzige Lücke reicht. Dann steht der Strom überall still.'},
@@ -348,7 +348,7 @@ const ST=[
  paths:[{w:[[300,500],[300,700],[700,700],[700,300],[600,300],[600,360],[545,400],[500,400],[500,200],[300,200],[300,500]],on:c=>!c.relay,buzz:1},
  {w:[[300,500],[300,700],[400,700],[400,200],[300,200],[300,500]],on:c=>c.gem||c.mag,coil:1}],
  steps:[
- {s:{power:1},h:'Du bist die Wache',t:'Hier liegt ein Diamant. An ihm klebt ein Magnet. Deine Anlage soll ihn bewachen.'},
+ {s:{power:1},h:'Du bewachst den Diamanten',t:'Hier liegt ein Diamant. An ihm klebt ein Magnet. Deine Anlage soll ihn bewachen.'},
  {s:{power:1},h:'Es lärmt!',t:'Der Hebel im Relais steht oben. Der Strom läuft durch den Summer.'},
  {s:{power:1},h:Q,t:'Du legst den Diamanten an den Magnetschalter. Was macht der Summer?',o:['Er lärmt weiter','Er wird still'],ic:['loud','quiet'],r:1,act:'gem',do:'Probiere es aus. Lege den Diamanten hin.'},
  {s:{power:1,gem:1,relay:1},h:'Still!',t:'Der Magnet macht den Magnetschalter zu. Die Spule bekommt Strom und zieht den Hebel nach unten.'},
@@ -589,7 +589,7 @@ const ST=[
  paths:['ding','zu'].map(k=>({w:[[300,400],...kurve(L8.r[k]),...kurve(L8.s[k]).reverse(),[300,200],[300,400]],on:k==='zu'?c=>c.nah==='kabel':c=>['loeffel','folie','muenze'].includes(c.nah),lamp:1})),
  steps:[
  {s:{power:1},h:'Zwei lose Enden',t:'Der Kreis hat eine Lücke. Sie ist zwischen den zwei Kabeln.'},
- {s:{power:1},h:'Ganz wichtig!',t:'Halte die Kabel nie an eine Steckdose und nie an ein Gerät. Das ist gefährlich!',pic:'dose',b:'Verstanden!'},
+ {s:{power:1},h:'Achtung!',t:'Halte die Kabel nie an eine Steckdose und nie an ein Gerät. Das ist gefährlich!',pic:'dose',b:'Verstanden!'},
  {s:{power:1},h:Q,t:'Du hältst die zwei Enden zusammen. Was passiert?',o:['Es leuchtet','Es bleibt dunkel'],ic:['light','dark'],r:0,act:'kontakt',id:'kabel',do:'Probiere es aus. Halte die Enden zusammen.'},
  {s:{power:1,nah:'kabel'},h:'Der Kreis ist zu',t:'Der Strom läuft vom roten Kabel ins schwarze. Jetzt kommt etwas dazwischen.'},
  {s:{power:1},h:'Der Löffel',t:'Der Löffel ist aus Metall. Was passiert mit ihm dazwischen?',o:LD,ic:['light','dark'],r:0,act:'kontakt',id:'loeffel',do:'Probiere es aus. Halte den Löffel dazwischen.'},
