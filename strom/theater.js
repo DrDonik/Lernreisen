@@ -162,13 +162,13 @@ let bild=0;const tick=t=>{if(!Z)return;const dt=Math.min(50,t-lT);lT=t;if(!STROM
  for(const k in Z.dreh||{}){const a=drehA[k];if(a){a._v=(a._v||0)+((zielT[k]||0)-(a._v||0))*Math.min(1,dt/420);a.playbackRate=a._v<.004?0:a._v}}bild=requestAnimationFrame(tick)};
 const schritt=()=>Z.schritte[s.n];
 /* Ring um das, was als Nächstes dran ist */
-const zeigSchritt=()=>{const q=phase==='schluss'&&schritt(),K=q&&q.k&&!wartet?[].concat(q.k):[];sz.querySelectorAll('#hz [data-k]').forEach(e=>e.classList.toggle('soll',K.includes(e.dataset.k)));const t=phase==='ende'?Z.ende:q?q.t:satz();$('bT').firstChild.textContent=t;if(t!==gesagt)sag(t)};
+const zeigSchritt=()=>{const q=phase==='schluss'&&schritt(),K=q&&q.k&&!wartet?[].concat(q.k):[];sz.querySelectorAll('#hz [data-k]').forEach(e=>e.classList.toggle('soll',K.includes(e.dataset.k)));const t=phase==='ende'?Z.ende:q?q.t:satz();$('bT').firstChild.textContent=t;flaechen();if(t!==gesagt)sag(t)};
 const weiter=()=>{s.n++;wartet=0;const q=schritt();
  if(!q){phase='ende';TH().w[B]=1;save();male();gesagt=Z.ende;zeigSchritt();anordnen();tone(523,.14,'triangle',.15);tone(784,.25,'triangle',.15,784,.13);danach(()=>sag(Z.ende),420,1);return}
  q.vor&&q.vor(s);if(q.nach)Z.zurueck(s,o);male();if(!q.tu&&q.ok(s)&&s.n)return weiter();zeigSchritt();if(q.tu){wartet=1;danach(()=>{q.tu(s);klack();male();danach(weiter,q.w||900)},700)}};
 const pruef=()=>{if(phase!=='schluss'||wartet)return;const q=schritt();if(q.ok&&q.ok(s)){wartet=1;zeigSchritt();danach(weiter,q.w||700,1)}};
 const folge=()=>{const m=s;Z.folge&&Z.folge(s,()=>{if(noch(m))neu()})};
-const neu=()=>{male();folge();pruef();
+const neu=()=>{male();flaechen();folge();pruef();
  if(Z.faellt&&!los&&Z.faellt(s))for(const k in Z.zieh)if(s[k]>0)gleite(k,0,500)};
 let glT={};const gleite=(k,ziel,ms=600)=>{cancelAnimationFrame(glT[k]);const von=s[k],t0=performance.now(),m=s,f=t=>{if(!noch(m))return;const q=Math.min(1,(t-t0)/ms),e=q*q*(3-2*q);s[k]=von+(ziel-von)*e;if(q<1){male();glT[k]=requestAnimationFrame(f)}else{s[k]=ziel;glT[k]=0;neu()}};glT[k]=requestAnimationFrame(f)};
 /* Bedienung: Taster (halten oder tippen), Hebel, Dinge ziehen */
@@ -196,12 +196,12 @@ const bauen=nr=>{plan0='';wegAn=[];B=nr;Z=SZENEN[nr];s={n:-1,...Z.start};for(con
  sz.querySelectorAll('[data-bed]').forEach(e=>{const k=e.dataset.bed,a=e.dataset.art,[x,y,W,H]=e.dataset.box.split(',').map(Number);const id=k+(da[k]?'_':'');da[k]=1;h+=`<g role="button" tabindex="0" data-k="${k}" data-b="${[x,y,W,H]}" data-a="${a}" aria-label="${WORT[a]+lage(a,x,y)}"${/taster|schalter|um/.test(a)?' aria-pressed="false"':''}><rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" fill="transparent"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#fff" stroke-width="13"/><rect class="ri" x="${x-W/2-6}" y="${y-H/2-6}" width="${W+12}" height="${H+12}" rx="${Math.min(60,H/2.2)}" fill="none" stroke="#e8622c" stroke-width="7"/></g>`});
  $('hz').innerHTML=h;sz.querySelectorAll('#hz [data-k]').forEach(e=>bedien(e,e.dataset.k,e.dataset.a));
  $('bg').src=`img/bg_${RAUM(nr)}.webp`;cancelAnimationFrame(bild);bild=requestAnimationFrame(t=>{lT=t;tick(t)})};
-/* Tippflächen der Schaltung: das ganze gezeichnete Teil, mindestens 56 px (m = px pro Einheit), bis höchstens zur Mitte zwischen zwei Teilen */
-const flaechen=m=>{const min=56/m,E=[...sz.querySelectorAll('#hz [data-b]')],Q=E.map(e=>{const[x,y,W,H]=e.dataset.b.split(',').map(Number),f=/taster|schalter/.test(e.dataset.a)?[1.8,1.25]:[1.15,1.15];if(W<H)f.reverse();
-  const box=(w,h)=>[x-w/2,y-h/2,x+w/2,y+h/2];return{o:box(W,H),b:box(Math.max(min,W*f[0]),Math.max(min,H*f[1]))}});
+/* Tippflächen der Schaltung: das ganze gezeichnete Teil, mindestens 56 px (m = px pro Einheit), bis höchstens zur Mitte zwischen zwei Teilen. Gerechnet wird mit der Lage nach dem Ziehen, darum nach jeder Bewegung neu */
+let mass=1;const flaechen=(m=mass)=>{mass=m;const min=56/m,E=[...sz.querySelectorAll('#hz [data-b]')],Q=E.map(e=>{const z=Z.zieh&&Z.zieh[e.dataset.k],[dx,dy]=z?[0,1].map(i=>z[0][i]+(z[1][i]-z[0][i])*s[e.dataset.k]):[0,0],[x0,y0,W,H]=e.dataset.b.split(',').map(Number),x=x0+dx,y=y0+dy,f=/taster|schalter/.test(e.dataset.a)?[1.8,1.25]:[1.15,1.15];if(W<H)f.reverse();
+  const box=(w,h)=>[x-w/2,y-h/2,x+w/2,y+h/2];return{d:[dx,dy],o:box(W,H),b:box(Math.max(min,W*f[0]),Math.max(min,H*f[1]))}});
  Q.forEach((p,i)=>Q.slice(i+1).forEach(q=>{if(p.b[0]>=q.b[2]||q.b[0]>=p.b[2]||p.b[1]>=q.b[3]||q.b[1]>=p.b[3])return;
   const luecke=a=>Math.max(q.o[a]-p.o[a+2],p.o[a]-q.o[a+2]),a=luecke(0)>luecke(1)?0:1,[v,n]=p.o[a]<q.o[a]?[p,q]:[q,p],mitte=(v.o[a+2]+n.o[a])/2;v.b[a+2]=Math.min(v.b[a+2],mitte);n.b[a]=Math.max(n.b[a],mitte)}));
- E.forEach((e,i)=>{const[x,y,X,Y]=Q[i].b,r=e.firstElementChild;for(const[k,v]of Object.entries({x,y,width:X-x,height:Y-y}))r.setAttribute(k,v)})};
+ E.forEach((e,i)=>{const[x,y,X,Y]=Q[i].b,[dx,dy]=Q[i].d,r=e.firstElementChild;for(const[k,v]of Object.entries({x:x-dx,y:y-dy,width:X-x,height:Y-y}))r.setAttribute(k,v)})};
 /* Anordnung: hochkant Text oben, Bild in der Mitte, Knöpfe unten. Quer: links Text, Waschbär und Knöpfe, rechts das Bild */
 const anordnen=()=>{if(!Z)return;const W=innerWidth,H=innerHeight,quer=W>H,vor=phase==='still'||phase==='halb',V=vor||Z.flach?700:1140,t=$('bT').style,k=$('bK').style,r=$('bR').style;
  sz.setAttribute('viewBox',`0 0 1400 ${V}`);sz.classList.toggle('vor',vor);$('ks').style.display=vor?'none':'';
