@@ -76,16 +76,18 @@ for (const s of ST) s.quiz.forEach((q, i) => (q.o || q.spots).forEach((_, k) => 
 
 # Listet Sätze aus szenen.js ohne Eintrag in stimme.js und danach alle Clipnamen
 VOICE = """
-const [scenes, voice] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const [scenes, voice, stations] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 const g = new Proxy({}, { get: () => ['', '', ''] }), d = new Proxy({}, { get: () => () => '' });
-const { SZENEN, STIMME, REDEN } = new Function('STROM', scenes + voice + ';return { SZENEN, STIMME, REDEN }')({ D: d, G: g, zelle: () => '' });
-const said = Object.values(SZENEN).flatMap(z => [z.satz, ...z.schritte.map(q => q.t), z.ende]).concat(Object.values(REDEN).flat().map(q => q[1]));
+const { SZENEN, STIMME, REDEN, SCHILD, ST } = new Function('STROM', stations + scenes + voice + ';return { SZENEN, STIMME, REDEN, SCHILD, ST }')({ D: d, G: g, zelle: () => '' });
+const said = Object.values(SZENEN).flatMap(z => [z.satz, ...z.schritte.map(q => q.t), z.ende]).concat(Object.values(REDEN).flat().map(q => q[1]),
+  // Schilder der Übersicht: höchstens acht Stationen in einem Raum
+  Array.from({ length: 8 }, (_, i) => SCHILD.hebel(i + 1)), SCHILD.vorhang, SCHILD.tiere, ST.map(s => s.name));
 console.log(JSON.stringify([[...new Set(said)].filter(t => !STIMME[t]), Object.values(STIMME)]));
 """
 
 
 def check_voice():
-    sources = [(ROOT / "strom" / name).read_text(encoding="utf-8") for name in ("szenen.js", "stimme.js")]
+    sources = [(ROOT / "strom" / name).read_text(encoding="utf-8") for name in ("szenen.js", "stimme.js", "stations.js")]
     result = subprocess.run(["node", "-e", VOICE], input=json.dumps(sources), capture_output=True, text=True, encoding="utf-8")
     if result.returncode:
         errors.append(f"Sätze des Waschbären nicht lesbar:\n{result.stderr.strip()}")
