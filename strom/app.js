@@ -82,7 +82,7 @@ for(const st of ST)for(const p of st.parts){
 const draw=p=>{if(p.kab)return`<g data-k="${p.kab}">${kabel(p)}</g>`;if(p.g)return`<g data-g="${p.g}" transform="translate(${p.x} ${p.y})">${G[p.g][2]}</g>`;if(p.w)return wire(p);const[bx,by]=B[p.t];return`<g transform="translate(${p.x-bx} ${p.y-by}) rotate(${p.rot||0} ${bx} ${by})" data-t="${p.t}" data-c="${p.c||''}">${COL[p.c]?D.lamp().replace('fill="#fff" stroke="#d8232a"',`fill="${COL[p.c][0]}" stroke="#d8232a"`):D[p.t]()}</g>`};
 const bauText=p=>(p.wo||(p.pl?p.pl+': ':'')+`Stecke es auf ${p.at}.`)+(p.tip?' '+p.tip:'');
 /* Alles, was an einer Station vorgelesen wird, in der Reihenfolge der Bildschirme. check.py prüft damit, ob jeder Text einen Clip hat */
-const texte=s=>[s.vor?.t,...s.parts.filter(p=>!p.z).flatMap(p=>[p.n+'.',bauText(p)]),s.built,...s.steps.flatMap(q=>[q.t,...q.o||[],q.do]),...s.quiz.flatMap(q=>[q.t,...q.o||[],q.ok,...q.no||[]]),s.end,s.free].filter(Boolean);
+const texte=s=>[s.vor?.h,s.vor?.t,...s.parts.filter(p=>!p.z).flatMap(p=>[p.n+'.',bauText(p)]),s.fertig,s.built,...s.steps.flatMap(q=>[q.h,q.t,...q.o||[],q.do]),...s.quiz.flatMap(q=>[q.h,q.t,...q.o||[],q.ok,...q.no||[]]),s.end,s.free].filter(Boolean);
 /* ---------- Grundbild ---------- */
 const platte=({x,y,c,r})=>{let h='',l='';const X=x*100,Y=y*100,w=c*100+66,k=r*100+50;
  for(let j=1;j<=r;j++)for(let i=1;i<=c;i++){h+=`<circle cx="${X+i*100}" cy="${Y+j*100}" r="8" fill="#c9c5d2"/>`;if(j<r&&i<c)h+=`<path d="M${X+i*100+18} ${Y+j*100+50}l16-28h32l16 28-16 28h-32z" fill="#3f2670" opacity=".16"/>`}
@@ -247,7 +247,7 @@ const clear=()=>{$('marks').innerHTML='';$('over').innerHTML='';hits([])};
 /* Textfeld, Knöpfe und Tippflächen entstehen als fertiges HTML. createElement und append meiden:
    Mit der Safari-Erweiterung «Wipr Extra» brach das Programm beim Anlegen des ersten Knopfs ab. */
 function panel(h,t,o={}){const n=o.n?Array.from({length:o.n},(_,i)=>`<i class="${i<o.i?'y':i===o.i?'now':''}"></i>`).join(''):'';
- $('panel').innerHTML=`<div id="dots">${n}</div><h2 id="ttl">${h}</h2><div id="pic">${o.pic||''}</div><div id="sagt"><p id="txt">${t}</p><button id="lT" aria-label="Vorlesen">${I.laut}</button></div><p id="fb" class="${o.cls||''}">${o.fb||''}</p><div id="knoepfe"></div>`;leer();$('panel').scrollTop=0;lesen(o.les||[t],o.nach)}
+ $('panel').innerHTML=`<div id="dots">${n}</div><h2 id="ttl">${h}</h2><div id="pic">${o.pic||''}</div><div id="sagt"><p id="txt">${t}</p><button id="lT" aria-label="Vorlesen">${I.laut}</button></div><p id="fb" class="${o.cls||''}">${o.fb||''}</p><div id="knoepfe"></div>`;leer();$('panel').scrollTop=0;lesen(o.les||[...o.vorab||[],h,t],o.nach)}
 /* reihen = HTML der Knöpfe, tun = was sie auslösen (Nummer in data-f) */
 let reihen='',tun=[];
 /* bis = Zeit, bis zu der Knöpfe nichts auslösen: Nach jedem Wechsel zählt der zweite Tipp eines schnellen Doppeltipps nicht */
@@ -333,7 +333,7 @@ function build(){const m=me(),P=X.parts.filter(p=>!p.z),i=m.build;clear();set(i<
 function test(){const m=me(),L=X.steps,n=L.length,i=m.step=Math.min(m.step,n-1),s=L[i],end=i===n-1;busy=0;clear();
  const want={...NUL,...s.s};if(Object.keys(NUL).some(k=>c[k]!==want[k])||shape==='-')set(s.s);
  showState();
- panel(s.h,s.t,{n,i,pic:PIC[s.pic],fb:guess==='ok'?'Du hattest recht!':guess==='no'?'Überraschung!':'',cls:guess==='ok'?'ok':'',les:[...guess==='ok'?['Du hattest recht!']:guess==='no'?['Überraschung!']:[],s.t],nach:guess});guess='';
+ panel(s.h,s.t,{n,i,pic:PIC[s.pic],fb:guess==='ok'?'Du hattest recht!':guess==='no'?'Überraschung!':'',cls:guess==='ok'?'ok':'',vorab:guess==='ok'?['Du hattest recht!']:guess==='no'?['Überraschung!']:[],nach:guess});guess='';
  if(end){m.done[1]=1;nav()}save();
  const next=()=>{m.step=i+1;test()};
  const once=f=>()=>{if(busy)return;busy=1;hits([]);leer();f()};

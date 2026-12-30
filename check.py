@@ -105,10 +105,10 @@ if (head.length !== 2) throw new Error('Marke «Grundbild» fehlt in strom/app.j
 const { ST, LOOK, LOOKM, LUPE, LESEN, texte } = new Function('document', 'matchMedia',
   stations + reading + head[0].replace('{', '') + ';return { ST, LOOK, LOOKM, LUPE, LESEN, texte }')({ getElementById: () => ({}) }, () => ({}));
 // Sätze, die im Ablauf selbst stehen
-const fixed = ['Schau genau hin!', 'Du hattest recht!', 'Überraschung!', 'Tippe auf ein Teil. Dann siehst du es ganz gross.',
+const fixed = ['Gebaut!', 'Geschafft!', 'Frei spielen', 'Lupe', 'Von vorn?', 'Schau genau hin!', 'Du hattest recht!', 'Überraschung!', 'Tippe auf ein Teil. Dann siehst du es ganz gross.',
   'Was möchtest du nochmals machen?', 'Der Magnet ist schon da. Das reicht nicht.', 'Jetzt ist die Klammer ein schwacher Magnet.'];
 const changed = fixed.filter(t => !app.includes(t));
-const read = new Set([...ST.flatMap(texte), ...[...LOOK, ...LOOKM, ...Object.values(LUPE)].map(q => q.t), ...fixed]);
+const read = new Set([...ST.flatMap(texte), ...[...LOOK, ...LOOKM, ...Object.values(LUPE)].flatMap(q => [q.h, q.t].filter(Boolean)), ...fixed]);
 console.log(JSON.stringify([[...read].filter(t => !LESEN[t]), Object.keys(LESEN).filter(t => !read.has(t)), Object.values(LESEN), changed]));
 """
 
