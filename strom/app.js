@@ -110,7 +110,7 @@ try{const o=JSON.parse(localStorage.getItem('stromreise')||'null'),alt=JSON.pars
   /* Geänderte Baupläne: 105 seit v7, 104 und 109 seit v8 (keine Leiste über den Batterien). Nur ganz geschaffte Stationen bleiben, wie sie sind. Alle anderen beginnen wieder beim Bauen */
   for(const[bis,n,neu]of[[8,104,6],[7,105,14],[8,109,17]]){const r=v<bis&&o.p&&o.p[n];if(r){const d=r.done=r.done||[0,0,0];if(d[1]&&d[2])r.build=neu;else{r.build=d[0]=0;if(o.st===n)o.tab=0}}}
   /* 101 und 102 seit v9: Stütze als siebtes Teil. Fertig gebaut bleibt fertig, wer schon weiter war, macht bei der Stütze weiter */
-  if(v<9)for(const n of[101,102]){const r=o.p&&o.p[n];if(r&&r.build>6)r.build=r.build>11?13:6}
+  if(v<9)for(const n of[101,102]){const r=o.p&&o.p[n];if(r){if(r.build>6)r.build=r.build>11?13:6;if(r.von>6)r.von=6}}
   o.v=9;Object.assign(S,o);if(!KR[S.k])S.k=0}else if(alt)S.p[59]={build:alt.build||0,step:alt.step||0,quiz:alt.quiz||0,done:alt.done||[0,0,0]}}catch(e){}
 const save=()=>{try{localStorage.setItem('stromreise',JSON.stringify(S))}catch(e){}};
 const me=()=>S.p[X.nr]||(S.p[X.nr]={build:0,step:0,quiz:0,done:[0,0,0]});
