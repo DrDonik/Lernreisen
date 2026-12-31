@@ -251,11 +251,11 @@ const ST=[
  free:'Tippe auf den Magnet.'},
 
 {nr:101,name:'Der Magnet, der festhält',ic:'halt',quer:1,
- parts:[{t:'batt',x:300,y:400,l:1},{t:'spule',x:500,y:400,rot:90,l:1},{t:'lamp',x:700,y:400,rot:90,l:1},{w:[3,7,7,7],l:1},{t:'kern',x:400,y:500,l:2,wo:'Schiebe ihn in die Spule.'},{w:[3,4,5,4],l:2},{w:[6,4,7,4],l:2},{w:[7,6,7,7],l:2},{w:[3,6,3,7],l:2},{w:[5,6,5,6],l:2,tip:'Darauf kommt gleich der Schalter.'},
+ parts:[{t:'batt',x:300,y:400,l:1},{t:'spule',x:500,y:400,rot:90,l:1},{t:'lamp',x:700,y:400,rot:90,l:1},{w:[3,7,7,7],l:1},{t:'kern',x:400,y:500,l:2,wo:'Schiebe ihn in die Spule.'},{w:[3,4,5,4],l:2},{w:[6,4,6,4],l:1,tip:'Darauf kommt gleich eine Leiste.'},{w:[6,4,7,4],l:2},{w:[7,6,7,7],l:2},{w:[3,6,3,7],l:2},{w:[5,6,5,6],l:2,tip:'Darauf kommt gleich der Schalter.'},
  {t:'reed',x:400,y:400,l:3},{t:'schalter',x:300,y:600,l:3,id:'last',tip:'Stelle ihn auf Aus.'}],
  paths:[{w:[[300,600],[500,600],[500,400],[300,400],[300,600]],on:c=>c.sw,coil:1,f:'#c58bff'},
  {w:[[300,600],[300,700],[700,700],[700,400],[300,400],[300,600]],on:c=>c.zu,lamp:1}],
- built:'Alle 12 Teile stecken. Es ist noch dunkel. Lege deinen Magnet bereit.',
+ built:'Alle 13 Teile stecken. Es ist noch dunkel. Lege deinen Magnet bereit.',
  steps:[
  {s:{power:1},h:'Zwei Magnete',t:'Einer ist die Spule mit dem Eisen. Der andere ist dein Magnet. Schaffen sie es, das Lämpchen einzuschalten?'},
  {s:{power:1},h:'Spule an',t:'Stelle den Schalter auf Ein.',act:'sw'},
@@ -274,11 +274,11 @@ const ST=[
  free:'Tippe auf den Magnet und auf den Schalter.'},
 
 {nr:102,name:'Unser eigenes Relais',ic:'eigen',quer:1,wie:101,
- parts:[{t:'batt',x:300,y:400,l:1},{t:'spule',x:500,y:400,rot:90,l:1},{t:'lamp',x:700,y:400,rot:90,l:1},{w:[3,7,7,7],l:1},{t:'kern',x:400,y:500,l:2,wo:'Schiebe ihn in die Spule.'},{w:[3,4,5,4],l:2},{w:[6,4,7,4],l:2},{w:[7,6,7,7],l:2},{w:[3,6,3,7],l:2},{w:[5,6,5,6],l:2,tip:'Darauf kommt gleich der Schalter.'},
+ parts:[{t:'batt',x:300,y:400,l:1},{t:'spule',x:500,y:400,rot:90,l:1},{t:'lamp',x:700,y:400,rot:90,l:1},{w:[3,7,7,7],l:1},{t:'kern',x:400,y:500,l:2,wo:'Schiebe ihn in die Spule.'},{w:[3,4,5,4],l:2},{w:[6,4,6,4],l:1,tip:'Darauf kommt gleich eine Leiste.'},{w:[6,4,7,4],l:2},{w:[7,6,7,7],l:2},{w:[3,6,3,7],l:2},{w:[5,6,5,6],l:2,tip:'Darauf kommt gleich der Schalter.'},
  {t:'reed',x:400,y:400,l:3},{t:'schalter',x:300,y:600,l:3,id:'last',tip:'Stelle ihn auf Aus.'}],
  paths:[{w:[[300,600],[500,600],[500,400],[300,400],[300,600]],on:c=>c.sw,coil:1,f:'#c58bff'},
  {w:[[300,600],[300,700],[700,700],[700,400],[300,400],[300,600]],on:c=>c.zu,lamp:1}],
- built:'Alle 12 Teile stecken. Lege deinen Magnet weit weg.',
+ built:'Alle 13 Teile stecken. Lege deinen Magnet weit weg.',
  steps:[
  {s:{power:1},h:'Geht es auch allein?',t:'Bisher musstest du der Spule mit der Hand helfen. Jetzt soll der Schalter allein das Licht an- und ausmachen.'},
  {s:{power:1},h:'Langsam näher',t:'Schiebe deinen Magnet näher. In echt suchst du die Stelle, wo es gerade noch dunkel bleibt.',act:'leg'},
