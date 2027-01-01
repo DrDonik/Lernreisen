@@ -371,7 +371,6 @@ const LESEN={
 "Stecke es auf F3 bis G3.":'120c8dca',
 "Stecke es auf F5. Darauf kommt gleich der Schalter.":'7dfe4e67',
 "Stecke es auf F3 und F5. Stelle ihn auf Aus.":'64894168',
-"Alle 12 Teile stecken. Es ist noch dunkel. Lege deinen Magnet bereit.":'46c74f67',
 "Einer ist die Spule mit dem Eisen. Der andere ist dein Magnet. Schaffen sie es, das Lämpchen einzuschalten?":'c04d25b7',
 "Stelle den Schalter auf Ein.":'62727984',
 "Die Spule ist jetzt ein Magnet. Aber allein ist sie zu schwach, um den Magnetschalter zuzumachen.":'f1505423',
@@ -401,7 +400,6 @@ const LESEN={
 "Von selber heisst: ohne Hilfe. Was hält die Türe offen?":'e8ff8cfb',
 "Lass alles stehen! Mit dem gleichen Aufbau geht es an der nächsten Station weiter.":'f69e9c26',
 "Tippe auf den Magnet und auf den Schalter.":'60d6db21',
-"Alle 12 Teile stecken. Lege deinen Magnet weit weg.":'4cb2a92b',
 "Bisher musstest du der Spule mit der Hand helfen. Jetzt soll der Schalter allein das Licht an- und ausmachen.":'6d05595f',
 "Schiebe deinen Magnet näher. In echt suchst du die Stelle, wo es gerade noch dunkel bleibt.":'1f8a6ddf',
 "Dein Magnet liegt still. Du stellst den Schalter auf Ein. Was macht das Lämpchen?":'8792ec1b',
@@ -1543,4 +1541,7 @@ const LESEN={
 "Geschafft!":'6e1a4d6e',
 "Frei spielen":'972469bc',
 "Lupe":'d62005a7',
-"Von vorn?":'78e9d81f'};
+"Von vorn?":'78e9d81f',
+"Stecke es auf D6. Darauf kommt gleich eine Leiste.":'41fc64b3',
+"Alle 13 Teile stecken. Es ist noch dunkel. Lege deinen Magnet bereit.":'496a5331',
+"Alle 13 Teile stecken. Lege deinen Magnet weit weg.":'35475059'};
